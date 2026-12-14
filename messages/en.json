@@ -1,0 +1,14 @@
+{
+  "Metadata": {
+    "title": "Beacon — jobs and CV analysis",
+    "description": "Browse fresh jobs, track your applications and check how well your CV fits each offer, with your own AI key."
+  },
+  "Header": {
+    "home": "Beacon, go to home",
+    "language": "Language"
+  },
+  "Home": {
+    "title": "Find jobs and check your fit",
+    "subtitle": "Fresh offers from several sources, a private application tracker and CV analysis with your own AI key. Nothing leaves your browser except what you choose to analyze."
+  }
+}

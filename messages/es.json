@@ -1,0 +1,14 @@
+{
+  "Metadata": {
+    "title": "Beacon — ofertas y análisis de CV",
+    "description": "Explora ofertas recientes, sigue tus candidaturas y comprueba cuánto encaja tu CV con cada oferta, con tu propia key de IA."
+  },
+  "Header": {
+    "home": "Beacon, ir al inicio",
+    "language": "Idioma"
+  },
+  "Home": {
+    "title": "Encuentra ofertas y comprueba tu encaje",
+    "subtitle": "Ofertas recientes de varias fuentes, un tracker privado de candidaturas y análisis de tu CV con tu propia key de IA. Nada sale de tu navegador salvo lo que decidas analizar."
+  }
+}

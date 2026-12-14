@@ -1,0 +1,6 @@
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+  # next-intl's message extractor (unused here); prebuilt binaries ship as optional deps
+  '@parcel/watcher': false
+  '@swc/core': false

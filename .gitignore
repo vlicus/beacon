@@ -41,6 +41,12 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# deferred work notes, local only
+PENDIENTES.md
+
+# Claude Code personal settings
+.claude/settings.local.json
+
 # cache
 .cache
 .eslintcache
