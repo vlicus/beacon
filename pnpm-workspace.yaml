@@ -4,6 +4,8 @@ allowBuilds:
   # next-intl's message extractor (unused here); prebuilt binaries ship as optional deps
   "@parcel/watcher": false
   "@swc/core": false
+  # tsx's bundler; its binary also ships as an optional dep per platform
+  esbuild: false
 permissions:
   ai:
     skills: false

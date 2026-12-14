@@ -7,6 +7,9 @@ import { SOURCE_IDS } from "@lib/sources";
 
 export const SourceIdSchema = z.enum(SOURCE_IDS);
 
+/** The scraper cuts longer descriptions to this length. */
+export const DESCRIPTION_MAX = 20_000;
+
 /** What a source adapter produces. Descriptions are already plain text. */
 export const JobInputSchema = z.object({
   source: SourceIdSchema,
@@ -16,7 +19,7 @@ export const JobInputSchema = z.object({
   location: z.string().nullable(),
   remote: z.boolean(),
   url: z.httpUrl(),
-  description: z.string().max(20_000),
+  description: z.string().max(DESCRIPTION_MAX),
   tags: z.array(z.string()),
   salary: z.string().nullable(),
   published_at: z.iso.datetime({ offset: true }),
