@@ -41,11 +41,16 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# deferred work notes, local only
-PENDIENTES.md
+# local notes (summaries, deferred work), never committed
+/notas/
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# agent skills installed by `npx skills`; only skills-lock.json is committed.
+# Restore with `npx skills install -a claude-code` (without -a it also links Trae).
+/.agents/skills/
+/.claude/skills/ai-sdk/
 
 # cache
 .cache
