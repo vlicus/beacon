@@ -59,7 +59,7 @@ function LocaleLinks(context: Props) {
 					hrefLang={locale}
 					aria-label={LOCALE_NAMES[locale]}
 					aria-current={locale === current}
-					className='rounded-md px-1.5 py-1 font-medium uppercase sm:px-2 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=true]:text-foreground aria-[current=true]:underline aria-[current=true]:underline-offset-4'>
+					className='rounded-md px-1.5 py-1 font-medium uppercase sm:px-2 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-current:text-foreground aria-current:underline aria-current:underline-offset-4'>
 					{locale}
 				</a>
 			))}
