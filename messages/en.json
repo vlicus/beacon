@@ -1,102 +1,102 @@
 {
-  "Metadata": {
-    "title": "Beacon — jobs and CV analysis",
-    "description": "Remote tech jobs open to Spain, from Himalayas, with filters for technology, level, date and salary."
-  },
-  "Header": {
-    "home": "Beacon, go to home",
-    "language": "Language",
-    "ai": "Use Beacon with your AI",
-    "aiShort": "Your AI",
-    "mainNav": "Main"
-  },
-  "Home": {
-    "title": "Remote tech jobs open to Spain",
-    "subtitle": "Fresh jobs from Himalayas, updated twice a day. Filter by technology, level, date and salary."
-  },
-  "Jobs": {
-    "searchLabel": "Search jobs",
-    "searchPlaceholder": "Role, company or technology",
-    "searchButton": "Search",
-    "techLabel": "Technologies",
-    "techPlaceholder": "Search technologies",
-    "techEmpty": "No technology matches",
-    "removeTech": "Remove {tech}",
-    "levelLabel": "Level",
-    "levels": {
-      "JUNIOR": "Junior",
-      "MID": "Mid",
-      "SENIOR": "Senior",
-      "LEAD": "Lead"
-    },
-    "sinceLabel": "Published",
-    "anyDate": "Any date",
-    "since": {
-      "DAY": "Past 24 hours",
-      "WEEK": "Past week",
-      "MONTH": "Past month"
-    },
-    "salaryLabel": "Minimum salary",
-    "anySalary": "Any salary",
-    "salaryNote": "Many jobs don't state a salary; this filter hides them.",
-    "summary": "{count, plural, one {Showing # job} other {Showing # jobs}}. Query took {ms} ms.",
-    "openTo": "Open to {places}{more, plural, =0 {} other { +#}}",
-    "openToWorld": "Open to anywhere",
-    "salaryPerYear": "{salary} a year",
-    "workMode": {
-      "REMOTE": "Remote",
-      "HYBRID": "Hybrid",
-      "ONSITE": "On-site"
-    },
-    "uncategorized": "Uncategorized",
-    "via": "via <link>{source}</link>",
-    "newTab": "(opens in a new tab)",
-    "published": "Published on {date}",
-    "openJob": "View the job on {source}",
-    "close": "Close",
-    "loading": "Loading jobs…",
-    "loadMore": "Load more jobs",
-    "loadingMore": "Loading more jobs…",
-    "retryMore": "Couldn't load more jobs. Try again",
-    "end": "No more jobs match these filters.",
-    "emptyTitle": "No jobs match your search",
-    "emptyHint": "Try other words or remove a filter.",
-    "errorTitle": "Couldn't load jobs",
-    "errorHint": "Check your connection and try again.",
-    "retry": "Try again"
-  },
-  "Sources": {
-    "label": "Source status",
-    "updated": "{source}: {count, plural, one {# job} other {# jobs}}, updated {time}",
-    "failed": "{source}: last update failed {time}"
-  },
-  "AiPage": {
-    "metaTitle": "Use Beacon with your AI",
-    "metaDescription": "Your AI reads your CV and gives you a Beacon link with the right filters. Beacon never sees your CV.",
-    "title": "Use Beacon with your AI",
-    "intro": "Your AI reads your CV and gives you a link to Beacon with the technology, level and salary filters already set. Beacon never sees your CV: it stays in your chat.",
-    "stepsTitle": "How it works",
-    "steps": {
-      "open": "Open your AI chat: Claude, ChatGPT, Gemini or another.",
-      "paste": "Press “Show the text”, copy it and paste it into the chat.",
-      "cv": "Attach your CV or paste it after the text, then send.",
-      "link": "Open the link it gives you. You can change any filter afterwards."
-    },
-    "showPrompt": "Show the text",
-    "dialogTitle": "Text for your AI",
-    "dialogDescription": "This is exactly what gets copied. Paste it into your AI with your CV.",
-    "promptLabel": "Text for your AI",
-    "copy": "Copy",
-    "copied": "Copied",
-    "copyFailed": "Couldn't copy. Select the text and copy it by hand.",
-    "close": "Close",
-    "tipsTitle": "So your AI reads your CV well",
-    "tips": {
-      "names": "Name each technology the usual way: TypeScript, Kubernetes, PostgreSQL.",
-      "pdf": "Use a PDF with selectable text, not a scan or a photo.",
-      "years": "Give the dates of each job, so your years of experience are clear.",
-      "salary": "Add the salary you want, if you want the link to filter by it."
-    },
-    "prompt": "Read the CV I attach or paste below and build a link to Beacon, a list of remote tech jobs open to Spain, with the filters that fit me.\n\nRules:\n1. tech: up to 10 technologies from my CV, using only these ids, written exactly like this: {techIds}. Leave out anything that is not on the list.\n2. level: 1 or 2 of these values: {levels}. Less than 2 years of professional experience: JUNIOR. From 2 to 5 years: MID. More than 5 years: SENIOR. If I lead people or teams: LEAD.\n3. salary: only if my CV or I give a figure, as whole euros a year with no separators (for example 50000). Otherwise leave it out.\n4. Use no other parameter: no q, since or source.\n\nSeparate values with commas and no spaces. Reply only with the link, like this example:\n{baseUrl}?tech=react,typescript&level=SENIOR&salary=50000\nand then one line explaining what you chose."
-  }
+	"Metadata": {
+		"title": "Beacon — jobs and CV analysis",
+		"description": "Remote tech jobs open to Spain, from Himalayas, with filters for technology, level, date and salary."
+	},
+	"Header": {
+		"home": "Beacon, go to home",
+		"language": "Language",
+		"ai": "Use Beacon with your AI",
+		"aiShort": "Your AI",
+		"mainNav": "Main"
+	},
+	"Home": {
+		"title": "Remote tech jobs open to Spain",
+		"subtitle": "Fresh jobs from Himalayas, updated twice a day. Filter by technology, level, date and salary."
+	},
+	"Jobs": {
+		"searchLabel": "Search jobs",
+		"searchPlaceholder": "Role, company or technology",
+		"searchButton": "Search",
+		"techLabel": "Technologies",
+		"techPlaceholder": "Search technologies",
+		"techEmpty": "No technology matches",
+		"removeTech": "Remove {tech}",
+		"levelLabel": "Level",
+		"levels": {
+			"JUNIOR": "Junior",
+			"MID": "Mid",
+			"SENIOR": "Senior",
+			"LEAD": "Lead"
+		},
+		"sinceLabel": "Published",
+		"anyDate": "Any date",
+		"since": {
+			"DAY": "Past 24 hours",
+			"WEEK": "Past week",
+			"MONTH": "Past month"
+		},
+		"salaryLabel": "Minimum salary",
+		"anySalary": "Any salary",
+		"salaryNote": "Many jobs don't state a salary; this filter hides them.",
+		"summary": "{count, plural, one {Showing # job} other {Showing # jobs}}. Query took {ms} ms.",
+		"openTo": "Open to {places}{more, plural, =0 {} other { +#}}",
+		"openToWorld": "Open to anywhere",
+		"salaryPerYear": "{salary} a year",
+		"workMode": {
+			"REMOTE": "Remote",
+			"HYBRID": "Hybrid",
+			"ONSITE": "On-site"
+		},
+		"uncategorized": "Uncategorized",
+		"via": "via <link>{source}</link>",
+		"newTab": "(opens in a new tab)",
+		"published": "Published on {date}",
+		"openJob": "View the job on {source}",
+		"close": "Close",
+		"loading": "Loading jobs…",
+		"loadMore": "Load more jobs",
+		"loadingMore": "Loading more jobs…",
+		"retryMore": "Couldn't load more jobs. Try again",
+		"end": "No more jobs match these filters.",
+		"emptyTitle": "No jobs match your search",
+		"emptyHint": "Try other words or remove a filter.",
+		"errorTitle": "Couldn't load jobs",
+		"errorHint": "Check your connection and try again.",
+		"retry": "Try again"
+	},
+	"Sources": {
+		"label": "Source status",
+		"updated": "{source}: {count, plural, one {# job} other {# jobs}}, updated {time}",
+		"failed": "{source}: last update failed {time}"
+	},
+	"AiPage": {
+		"metaTitle": "Use Beacon with your AI",
+		"metaDescription": "Your AI reads your CV and gives you a Beacon link with the right filters. Beacon never sees your CV.",
+		"title": "Use Beacon with your AI",
+		"intro": "Your AI reads your CV and gives you a link to Beacon with the technology, level and salary filters already set. Beacon never sees your CV: it stays in your chat.",
+		"stepsTitle": "How it works",
+		"steps": {
+			"open": "Open your AI chat: Claude, ChatGPT, Gemini or another.",
+			"paste": "Press “Show the text”, copy it and paste it into the chat.",
+			"cv": "Attach your CV or paste it after the text, then send.",
+			"link": "Open the link it gives you. You can change any filter afterwards."
+		},
+		"showPrompt": "Show the text",
+		"dialogTitle": "Text for your AI",
+		"dialogDescription": "This is exactly what gets copied. Paste it into your AI with your CV.",
+		"promptLabel": "Text for your AI",
+		"copy": "Copy",
+		"copied": "Copied",
+		"copyFailed": "Couldn't copy. Select the text and copy it by hand.",
+		"close": "Close",
+		"tipsTitle": "So your AI reads your CV well",
+		"tips": {
+			"names": "Name each technology the usual way: TypeScript, Kubernetes, PostgreSQL.",
+			"pdf": "Use a PDF with selectable text, not a scan or a photo.",
+			"years": "Give the dates of each job, so your years of experience are clear.",
+			"salary": "Add the salary you want, if you want the link to filter by it."
+		},
+		"prompt": "Read the CV I attach or paste below and build a link to Beacon, a list of remote tech jobs open to Spain, with the filters that fit me.\n\nRules:\n1. tech: up to 10 technologies from my CV, using only these ids, written exactly like this: {techIds}. Leave out anything that is not on the list.\n2. level: 1 or 2 of these values: {levels}. Less than 2 years of professional experience: JUNIOR. From 2 to 5 years: MID. More than 5 years: SENIOR. If I lead people or teams: LEAD.\n3. salary: only if my CV or I give a figure, as whole euros a year with no separators (for example 50000). Otherwise leave it out.\n4. Use no other parameter: no q, since or source.\n\nSeparate values with commas and no spaces. Reply only with the link, like this example:\n{baseUrl}?tech=react,typescript&level=SENIOR&salary=50000\nand then one line explaining what you chose."
+	}
 }
