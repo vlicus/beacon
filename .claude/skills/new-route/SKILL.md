@@ -1,56 +1,66 @@
 ---
 name: new-route
-description: Use when adding a new page or route to the app, renaming or removing one, or when a page is missing its title, description, nav link or smoke-test entry. Lists every file a route touches so none is left half done.
+description: Use when adding a new page or API route to the app, renaming or removing one, or when a page is missing its copy, metadata, link or Suspense boundary. Lists every file a route touches so none is left half done.
 ---
 
 # Adding a route
 
-A page is spread over seven places. Missing one does not break the build: it leaves a page with the wrong title, no translation, or no test. Do them in this order.
+This is Next.js 16.5 with `cacheComponents` on. Its APIs differ from older versions: read the guide for any Next API you use in `node_modules/next/dist/docs/` before writing it (see `AGENTS.md`).
 
-## Checklist
+## A page
 
-1. **Route file**: `app/routes/<name>.tsx`. Copy the shape of `app/routes/about.tsx`:
+Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` answers at `/en/<name>` and `/es/<name>`. The locale layout already provides `<html lang>`, the header, `NextIntlClientProvider` and `generateStaticParams` for both locales. The planned pages are `tracker` and `settings` (phase 4).
+
+1. **Page file.** A Server Component shaped like `src/app/[locale]/page.tsx`:
 
    ```tsx
-   export const Route = createFileRoute('/<name>')({
-   	validateSearch: validateRootSearch,
-   	loaderDeps: ({ search }) => ({ lang: search.lang }),
-   	loader: ({ deps }) => deps.lang ?? defaultLocale,
-   	head: ({ loaderData }) => createPageHead(loaderData ?? defaultLocale, '/<name>', '<pageKey>'),
-   	component: NamePage
-   })
+   export default async function TrackerPage() {
+     const t = await getTranslations("Tracker");
+     return (
+       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:py-10">
+         <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{t("title")}</h1>
+         …
+       </main>
+     );
+   }
    ```
 
-   The component wraps its content in `<Page className='max-w-6xl gap-16'>` from `@components/page-shell`, which provides the `<main id='main-content'>` the skip link targets. Never edit `app/routeTree.gen.ts`: the dev server and the build regenerate it.
+   One `<main>` and one `h1` per page.
 
-2. **Page key**: add `<pageKey>` to the `PageKey` type and to `pageKeyByPath` in `app/lib/metadata.ts`.
+2. **Copy.** A PascalCase namespace named after the page, in `messages/en.json` and `messages/es.json`. No hardcoded text in the components, `aria-label` and `sr-only` included. See the `i18n` skill.
 
-3. **Metadata copy**: `metadata.pages.<pageKey>.title` and `.description` in `app/messages/en.json`, `ca.json` and `es.json`. See the `i18n` skill for the catalog rules.
+3. **Metadata.** The locale layout sets the site-wide title and description (`Metadata.title`, `Metadata.description`). A page that needs its own exports `generateMetadata`, reading `getTranslations` with keys in its own namespace.
 
-4. **Page copy**: a top-level namespace named after the page in the three catalogs. No hardcoded text in the components, `aria-label` and `alt` included.
+4. **Runtime data and Suspense.** With Cache Components, the page is prerendered unless something stops it:
+   - A Client Component that calls `useSearchParams`, reads `localStorage`, or calls `Date.now()` or `new Date()` while rendering goes inside `<Suspense>` with a stable fallback. See `JobBoard` in `src/app/[locale]/page.tsx`.
+   - A Server Component that reads `cookies()`, `headers()`, `searchParams` or the database without `use cache` also goes inside `<Suspense>`.
+   - `pnpm build` fails when a boundary is missing.
 
-5. **Navigation** (only if the page should be linked):
-   - `SITE_NAV_ITEMS` in `app/lib/constants.ts`
-   - `nav.items.<labelKey>` in the three catalogs
-   - an icon for that key in `navIcons` in `app/components/site-header.tsx`
+5. **Link.** The header has only the logo and the language switcher. The first page that needs a link adds a nav to `src/components/site-header.tsx`, with `Link` from `@i18n/navigation` and `aria-current` on the current page, plus its labels in both catalogs.
 
-   The same list feeds the header pill and the mobile bottom dock. The dock has room for about five items at 320 px: check it when adding one.
+6. **Components.** Put them in `src/components/<name>.tsx`, composed from `src/components/ui` (shadcn on Base UI) first. Imports use `@components/…`, `@lib/…` and `@hooks/…`, never `@/…`. Conditional JSX in Client Components uses `Render` (`src/components/render.tsx`), and values are chosen with `if` blocks, not ternaries.
 
-6. **Smoke test**: add `'/<name>': '<pageKey>'` to `routePageKeys` in `scripts/smoke-routes.mjs`.
+## An API route
 
-7. **Page components**: `app/components/<name>/`, composed from `app/components/ui` first. Use the `app-panel` utility for cards.
+Route Handlers live outside the locale: `src/app/api/<name>/route.ts`. `src/proxy.ts` skips `/api`, so they have no locale and return data, not copy.
 
-## Hiding or removing a route
+- Export only HTTP methods (`GET`, …) and Next's route config. Next rejects other exports in a `route.ts`, so shared constants go in `src/lib/` (as `CACHE_CONTROL` in `src/lib/jobs.ts`).
+- Validate the input with a Zod schema from `src/lib/schemas.ts`, and validate database rows before returning them.
+- Put the query in `src/lib/` and pass it the client as a parameter, so a test can hand it a fake one. `src/lib/supabase.ts` is `server-only`, and tsx cannot import it (see `src/lib/jobs.test.ts`).
+- Set `Cache-Control` on purpose: public data gets `CACHE_CONTROL`; anything per-user must not be cached by the CDN.
+- An upstream failure returns `502 {"error":"upstream"}` and logs the error without keys.
 
-- **Hide** means comment the nav item out in place with a `shortcut:` note that says how to bring it back. The route file, its copy and its smoke entry stay, so the URL still answers.
-- **Remove** means undoing all seven steps, including the catalog keys in the three locales.
+## Removing a route
+
+Delete its folder, its catalog namespace in both files, its nav link and its tests. `src/app/[locale]/dev/ai-check/` is due for removal once the AI check of phase 1 is recorded (keep `src/lib/ai.ts`).
 
 ## Check
 
 ```sh
-pnpm typecheck   # missing catalog keys in ca/es, wrong page key
+pnpm test                 # tsx --test: logic and query builders
+pnpm exec tsc --noEmit    # catalog keys missing from en.json, wrong types
 pnpm lint
-pnpm smoke       # status, title and description of every route in every locale
+pnpm build                # Suspense boundaries; the route table shows ○ static, ◐ partial, ƒ dynamic
 ```
 
-Then open the page in the browser in the three locales (see the `visual-check` skill), and confirm the header link shows as active on it.
+Then open the page in `/en` and `/es` (see the `visual-check` skill). For anything interactive, run the `a11y-review` skill.

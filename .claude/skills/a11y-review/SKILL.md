@@ -1,51 +1,67 @@
 ---
 name: a11y-review
-description: Use when adding or changing an interactive or animated component (links, buttons, menus, accordions, tooltips, images, hover effects), when reviewing a component for accessibility, or when asked about keyboard, screen-reader, contrast or reduced-motion behaviour.
+description: Use when adding or changing an interactive or animated component (links, buttons, menus, dialogs, sheets, selects, switches, infinite lists, hover effects), when reviewing a component for accessibility, or when asked about keyboard, screen-reader, contrast or reduced-motion behaviour.
 ---
 
 # Accessibility review
 
-The rules this project already follows, as a checklist to run against a new or changed component. Each one names where the existing code does it, so there is a pattern to copy.
+The rules this project already follows, as a checklist to run against a new or changed component. Each one names where the existing code does it, so there is a pattern to copy. The UI primitives are shadcn components built on Base UI (`@base-ui/react`), in `src/components/ui`.
 
 ## Keyboard
 
-- Everything clickable is a real `<a>`, `<button>` or a Radix primitive from `app/components/ui`. No `onClick` on a `div` or `span`.
-- Tab to the element: a focus ring must be visible on both themes. Use `focus-visible:` (as in `ui/accordion.tsx`), never `outline-none` on its own.
-- React to keyboard focus on a container with `has-focus-visible:`, not `focus-within:`. The header uses it to reappear when a link inside is tabbed to; `focus-within:` also fires on mouse clicks and keeps it stuck open.
-- Keep Radix's built-in behaviour (arrow keys, Escape, focus return). Do not replace a primitive with a hand-made version to get a look.
+- Everything clickable is a real `<a>`, a `<button>` or a Base UI primitive from `src/components/ui`. No `onClick` on a `div` or `span`. A job title, for example, is the Sheet's trigger, which is a button (`job-sheet.tsx`).
+- Tab to the element: a focus ring must be visible in both themes. Write `outline-none` only together with `focus-visible:ring-3 focus-visible:ring-ring/50`, as in `locale-switcher.tsx` and the job title in `job-sheet.tsx`.
+- Keep Base UI's built-in behaviour: the Sheet and Dialog trap focus, close with Escape and return focus to their trigger; the Select moves with the arrow keys; the Switch toggles with Space. Do not replace a primitive with a hand-made version to get a look.
+- A button that is disabled while it works keeps keyboard focus with `focusableWhenDisabled`, as "Cargar más" in `job-list.tsx` does. A plain `disabled` drops focus to `<body>`.
+- Anything loaded on scroll also has a button. The infinite list's sentinel holds "Cargar más" (`job-list.tsx`), so the keyboard can always reach the next page.
 - Plain text is not a control: no `cursor-pointer` or hover style on something that does nothing.
 
 ## Names and text
 
-- Every `aria-label`, `alt` and `title` comes from the message catalogs in the three locales. See the `i18n` skill.
-- An icon-only control has an `aria-label`. A label hidden at some widths uses `sr-only` (the header's source button uses `max-xl:sr-only`), not `hidden`, so it is still announced.
-- A link that opens a new tab says so in its accessible name with `common.newTabSuffix`, and carries `rel='noopener noreferrer'` (see `site-footer.tsx`).
-- Decorative elements (glows, grid overlays, corner brackets, the brand watermark) have `aria-hidden`. An image that carries meaning has a translated `alt`.
-- Headings follow the page order: one `h1` per page, cards use `h2`.
+- Every `aria-label`, `title` and `sr-only` text comes from `messages/en.json` and `messages/es.json` (`useTranslations` or `getTranslations`), with the key in both files. Examples: `Header.home` on the logo link, `Sources.label` on the source status list.
+- Check that the name reaches the control. Base UI's Switch renders a `<span role="switch">` and a hidden input, so a `<Label htmlFor>` alone does not name it. Point `aria-labelledby` at the visible label, as `search-form.tsx` does. A Select trigger without a visible label gets an `aria-label`.
+- shadcn ships some screen-reader text in English. `SheetContent` takes `closeLabel={t("close")}`. `ui/dialog.tsx` still has a fixed "Close" and needs the same prop before the first Dialog is used.
+- An icon-only control has an `aria-label`. A label hidden at some widths uses `sr-only`, not `hidden`, so it is still announced.
+- A link that opens a new tab:
+  - says so with a `sr-only` span that starts with a space: `<span className="sr-only"> {t("newTab")}</span>`;
+  - carries `target="_blank" rel="noopener"`;
+  - hides its icon with `aria-hidden` (see `job-card.tsx`).
+- Decorative elements have `aria-hidden`: lucide icons, the status dots in `sources-status.tsx`, the skeleton rows in `job-list.tsx`.
+- Headings follow the page order: one `h1` per page (`src/app/[locale]/page.tsx`), job cards use `h2`. The Sheet's title is an `h2` inside its dialog.
+- A change the user did not see happen gets announced through `role="status"`: the list summary ("Mostrando 40 ofertas"), the empty state and the loading text in `job-list.tsx`. An error that needs action uses `Alert`, which is `role="alert"`, and offers a retry button.
 
 ## Motion
 
-- New animation only runs without "reduce motion": `motion-safe:` on utilities, or `@media (prefers-reduced-motion: no-preference)` inside a custom `@utility` in `app/styles/global.css` (see `app-scan-once`).
+- Tailwind and tw-animate-css animations keep running with "reduce motion" on. A new animation or transition gets `motion-reduce:animate-none` or `motion-reduce:transition-none` (the skeleton in `job-list.tsx`, `SheetContent` in `job-sheet.tsx`), or runs only under `motion-safe:`.
 - The resting state must be the finished state. If an element starts at `opacity-0` and the animation is what reveals it, a visitor with reduced motion never sees it.
-- Opening or closing something should not push the content below it around. The about accordion reserves the height of its tallest state for this reason.
+- Loading something should not push the content around. The skeleton has the rhythm of the job rows, and the source status reserves one line (`min-h-5`).
 
 ## Colour and themes
 
-- Check contrast in both themes. Palette classes invert through the CSS variables in light mode; literal `rgba(...)` or hex values do not and need a `light:` counterpart.
-- State is never shown by colour alone: the active nav link changes border and background, and sets `aria-current`.
+- The theme follows the system (`prefers-color-scheme`; there is no switch yet). Colours go through the CSS variables in `src/app/globals.css`: use the semantic classes (`text-primary`, `text-muted-foreground`, `bg-destructive`, `border-border`). A palette class or a literal hex does not change with the theme and needs a `dark:` counterpart.
+- Brand contrast:
+  - In light, `--primary` is `#1d4ed8`, with white text at 6.7:1. The lighter logo blues (`#0284c7`, `#06b6d4`) stay decorative on white.
+  - In dark, `--primary` is `#06b6d4`, with `#020617` text at 8.4:1.
+- Controls and their states need 3:1 against what surrounds them (WCAG 1.4.11). shadcn's `bg-input` / `border-input` (`#ebebeb`) is only about 1.2:1 on white:
+  - The Switch fixes it with `data-unchecked:bg-muted-foreground` (`search-form.tsx`).
+  - The borders of Input and Select are still pending (`notas/PENDIENTES.md`).
+- State is never shown by colour alone:
+  - The date of a fresh job is in the primary colour, and its text already says "hace 3 horas".
+  - A failed source has a red dot and the word "falló".
+  - The current language is underlined and sets `aria-current`.
 
 ## Structure
 
-- The page content sits in `<main id='main-content'>` (the `Page` shell provides it), which is the target of the skip link in `app/routes/__root.tsx`.
-- `<html lang>` follows the locale. Do not hardcode a language anywhere else.
-- Icon-only controls are at least 44 px (`size-11`, as the header's CV button), so they can be hit on a phone.
+- Each page renders its own `<main>` (`src/app/[locale]/page.tsx`). There is no skip link yet; the header has three links before the content.
+- `<html lang>` follows the locale (`src/app/[locale]/layout.tsx`). Do not hardcode a language anywhere else. A link to another language carries its own `lang` and `hrefLang` (`locale-switcher.tsx`).
+- Targets are at least 24×24 px (WCAG 2.5.8), and icon-only controls aim for 44 px on touch. The Switch widens its hit area with an `after:` pseudo-element (`ui/switch.tsx`). The Sheet's close button is 28 px, which is noted as pending.
 
 ## How to check
 
-1. Tab through the page from the address bar: order is logical, focus is always visible, nothing is unreachable, nothing traps focus.
-2. Operate the component with Enter, Space, the arrow keys and Escape.
-3. Turn on "reduce motion" in the OS (or emulate it in DevTools, Rendering panel) and reload.
-4. Switch the theme and look again (see the `visual-check` skill).
-5. Read the accessibility tree of the component in DevTools: each control has a role and a name in the page's language.
+1. Tab through the page from the address bar. On the home page the order is logo, EN, ES, search box, Search, source, "Solo remoto", then each job's title and its "vía" link. Order is logical, focus is always visible, nothing is unreachable, and nothing traps focus except an open Sheet or Dialog.
+2. Operate the component with Enter, Space, the arrow keys and Escape. For a Sheet: Enter on a title opens it, focus moves inside, Escape closes it and focus is back on the title.
+3. Turn on "reduce motion": in the OS, in DevTools (Rendering panel), or with `reducedMotion: "reduce"` on a Playwright context. Reload.
+4. Look at both themes (see the `visual-check` skill).
+5. Read the accessibility tree: each control has a role and a name in the page's language. In Playwright, `page.getByRole("switch", { name: "Solo remoto" })` and similar locators fail when the name is missing, so they double as the check.
 
 Report what was checked and what was not. An automated audit (Lighthouse, axe) is a useful extra, but it does not replace steps 1 to 3.

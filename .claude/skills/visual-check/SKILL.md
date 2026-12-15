@@ -1,70 +1,93 @@
 ---
 name: visual-check
-description: Use after changing anything visible (layout, spacing, colours, a component, copy that can wrap) to look at the result in a browser across both themes, four widths and three locales before calling it done. Also use when asked to check, compare or measure how a page looks.
+description: Use after changing anything visible (layout, spacing, colours, a component, copy that can wrap) to look at the result in a browser across both themes, four widths and both locales before calling it done. Also use when asked to check, compare or measure how a page looks.
 ---
 
 # Visual check (themes × widths × locales)
 
-`pnpm typecheck`, `pnpm lint` and `pnpm smoke` say nothing about how a page looks. A visible change is not done until it has been seen in the browser. This skill is the matrix to cover and how to reach each cell.
+`pnpm test`, `pnpm lint` and `pnpm exec tsc --noEmit` say nothing about how a page looks. A visible change is not done until it has been seen in the browser. This skill is the matrix to cover and how to reach each cell.
 
 ## The matrix
 
 | Axis | Values | How to set it |
 | --- | --- | --- |
-| Theme | dark, light | the `theme` cookie (see below) |
-| Width | 1440, 820, 390, 320 px | browser window, or an iframe for the narrow ones |
-| Locale | en, es, ca | `?lang=es`, `?lang=ca`; `en` has no param |
+| Theme | light, dark | emulate `prefers-color-scheme` (see below) |
+| Width | 1440, 820, 390, 320 px | the browser viewport |
+| Locale | en, es | the path prefix: `/en`, `/es` |
 
-Not every change needs all 24 cells. Cover what the change can affect:
+Not every change needs all 16 cells. Cover what the change can affect:
 
-- **Layout or spacing**: every width, one theme, the locale with the longest copy (usually `es` or `ca`).
+- **Layout or spacing**: every width, one theme, `es` (its copy is usually the longest).
 - **Colour, border, shadow, background**: both themes, one width.
-- **Copy**: all three locales at 390 and 1440 px, to catch wrapping and overflow.
+- **Copy**: both locales at 390 and 1440 px, to catch wrapping and overflow.
 - **A new component**: everything.
 
-The breakpoints that change the layout are `sm` (640 px) and `lg` (1024 px): the header splits into two pills at `lg`, and below it the bottom dock replaces the nav links.
+The only breakpoint Beacon's own components use is `sm` (640 px). Below it, a job card's date drops under the title and the job Sheet takes the full width. `md` (768 px) only changes the input font size (shadcn's `md:text-sm`).
+
+The search form wraps with `flex-wrap`, not at a breakpoint: it fits one row at 820 px and takes three at 390 px.
+
+## States of the job list
+
+The home page (`/[locale]`) shows data from Supabase, so `.env` needs `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (it reads only, with RLS). Each state has its own way in:
+
+| State | How to reach it |
+| --- | --- |
+| Loading (skeleton) | the first paint; throttle the network, or delay `/api/jobs` with `page.route` |
+| Results | `/es` |
+| End of the list | `/es?source=remotive` (a single page), or scroll to the end |
+| Empty | `/es?q=zzqqxx` |
+| Error | `page.route("**/api/jobs**", (r) => r.fulfill({ status: 502 }))` before loading |
+| Job details | click a job title; wait about 300 ms for the Sheet's slide-in before a screenshot |
+
+The list only renders in the browser: the prerendered HTML holds just the skeleton. A check of the HTML alone says nothing about the list.
 
 ## How to reach each cell
 
-The dev server is `pnpm dev` on `http://localhost:3002`. Check whether it is already running before starting another one.
+The dev server is `pnpm dev` on `http://localhost:3000` (or the port you gave with `--port`). Check whether one is already running before starting another one, and stop only the ones you started.
 
-**Theme.** The server reads the `theme` cookie and puts the class on `<html>`, so set the cookie and reload; toggling a class by hand skips the server render and the themed favicon.
+**Driving a browser.** If no browser tool is connected, use `playwright-core` with the installed Chrome (`C:/Program Files/Google/Chrome/Application/chrome.exe`). Install it outside the repo, in a temp folder, and run the script from there:
 
 ```js
-document.cookie = 'theme=light; path=/'
-location.reload()
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe" });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });
+await page.goto("http://localhost:3000/es");
+await page.getByRole("status").filter({ hasText: "Mostrando" }).waitFor();
+await page.screenshot({ path: "es-390-dark.png" });
 ```
 
-Put the cookie back to what it was when you finish. With no cookie the page follows the browser's colour scheme.
+**Theme.** There is no theme switch yet: the page follows the system through `prefers-color-scheme` (the `dark` variant in `src/app/globals.css`). In Playwright set `colorScheme: "dark"` or `"light"` on the context, or call `page.emulateMedia({ colorScheme })`. In a desktop browser, use DevTools → Rendering → "Emulate CSS media feature prefers-color-scheme".
 
-**Narrow widths.** Resizing the window is unreliable (browsers refuse to go below about 500 px, and headless Chrome clips instead of reflowing). Load the page inside a fixed-width iframe instead, which gives a real viewport of that width:
+**Widths.** A Playwright viewport is a real viewport, so any width works. In a desktop window that cannot go below about 500 px, load the page inside a fixed-width iframe instead:
 
 ```js
-const frame = document.createElement('iframe')
-frame.src = location.pathname + location.search
-frame.style.cssText = 'position:fixed;inset:0 auto 0 0;width:390px;height:100vh;z-index:9999;border:0;background:#000'
-document.body.append(frame)
+const frame = document.createElement("iframe");
+frame.src = location.pathname + location.search;
+frame.style.cssText = "position:fixed;inset:0 auto 0 0;width:390px;height:100vh;z-index:9999;border:0;background:#fff";
+document.body.append(frame);
 ```
 
 Read measurements from `frame.contentDocument`, and remove the iframe afterwards.
 
-**Measuring instead of eyeballing.** When the question is "does it move" or "are these aligned", compare numbers:
+**Measuring instead of eyeballing.** When the question is "does it move", "is it aligned" or "does it overflow", compare numbers:
 
 ```js
-const box = selector => document.querySelector(selector).getBoundingClientRect()
+const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+const overflow = document.documentElement.scrollWidth - innerWidth; // > 0 means horizontal scroll
 ```
 
 Take the value before and after the interaction (or on each page) and report the numbers.
 
 ## What to look for
 
-- Text that overflows its box, is cut off, or wraps into a single orphaned word.
+- Text that overflows its box, is cut off, or wraps into a single orphaned word. Job titles and company names come from the sources and can be long.
 - Anything wider than the viewport at 320 px (horizontal scroll).
-- Light theme: palette classes (`bg-slate-950/55`, `text-cyan-300`) invert on their own, literal `rgba(...)` and hex values do not. A new literal colour needs a `light:` counterpart.
-- Content hidden behind the sticky header or the bottom dock.
-- Layout shift when something opens, closes or finishes loading.
-- Hover and focus states: tab to the element and check the focus ring is visible on both themes.
-- With "reduce motion" on, nothing animates and nothing is left invisible at its animation start state.
+- Colours that do not follow the theme. The semantic classes (`text-primary`, `text-muted-foreground`, `bg-destructive`, `border-border`) switch through the CSS variables in `globals.css`. A palette class (`text-cyan-300`) or a literal hex does not, and needs a `dark:` counterpart.
+- The primary colour changes with the theme: blue `#1d4ed8` in light, cyan `#06b6d4` in dark. Anything in `text-primary`, such as the date of a job from the last 24 hours, must read well in both.
+- Layout shift when something finishes loading: the skeleton is replaced by the list, and the source status line fills its reserved line and can wrap onto more on a phone.
+- Hover and focus states: tab to the element and check that the focus ring is visible in both themes.
+- With "reduce motion" on (`reducedMotion: "reduce"` in Playwright), the skeleton does not pulse, the Sheet does not slide, and nothing stays invisible at its animation start state.
+- The round "N" button in the bottom-left corner is the Next.js dev indicator, not part of the page.
 
 ## Report
 
