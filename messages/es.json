@@ -51,6 +51,7 @@
 			"ONSITE": "Presencial"
 		},
 		"uncategorized": "Sin categoría",
+		"uncategorizedHint": "{source} no le ha puesto ninguna categoría a esta oferta (como {categories}). La mostramos por si es de tecnología.",
 		"via": "vía <link>{source}</link>",
 		"newTab": "(se abre en una pestaña nueva)",
 		"workModeLabel": "Modalidad",

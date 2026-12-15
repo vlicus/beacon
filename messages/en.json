@@ -51,6 +51,7 @@
 			"ONSITE": "On-site"
 		},
 		"uncategorized": "Uncategorized",
+		"uncategorizedHint": "{source} didn't give this job a category (such as {categories}). It's listed in case it's a tech job.",
 		"via": "via <link>{source}</link>",
 		"newTab": "(opens in a new tab)",
 		"workModeLabel": "Work mode",

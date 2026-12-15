@@ -4,6 +4,7 @@ import { useId } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { BanknoteIcon, ChevronDownIcon, ExternalLinkIcon, LaptopIcon, SignalIcon } from 'lucide-react'
 import Render from '@components/render'
+import { UncategorizedBadge } from '@components/jobs/uncategorized-badge'
 import Badge from '@components/ui/badge'
 import { buttonVariants } from '@components/ui/button'
 import { Sheet } from '@components/ui/sheet'
@@ -53,8 +54,6 @@ export function JobSheet(context: Props) {
 		shownPlaces = places.names.slice(0, PLACES_SHOWN).join(', ')
 		hiddenPlaces = places.names.slice(PLACES_SHOWN)
 	}
-	let categories = job.tags
-	if (categories.length === 0) categories = [t('uncategorized')]
 	// A technology the reader searched for is filled with the brand colour; the rest are outlined, as on the card.
 	const techItems = cardTechs(job.technologies, selectedTechs, Infinity).map(tech => {
 		let variant: BadgeVariant = 'outline'
@@ -64,7 +63,13 @@ export function JobSheet(context: Props) {
 	const blocks = descriptionBlocks(job.description)
 
 	return (
-		<Sheet>
+		<Sheet
+			onOpenChange={(_, details) => {
+				// A popover opened by hover holds no focus, so the sheet gets its Escape first: stay open and pass the key on to it.
+				if (details.reason !== 'escape-key' || !document.querySelector('[data-slot=popover-content]')) return
+				details.cancel()
+				details.allowPropagation()
+			}}>
 			<Sheet.Trigger className='cursor-pointer rounded-sm text-left underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50'>
 				{job.title}
 			</Sheet.Trigger>
@@ -132,7 +137,14 @@ export function JobSheet(context: Props) {
 								</Render>
 							</Detail>
 							<Detail label={t('categoriesLabel')}>
-								<BadgeList items={categories.map(category => ({ key: category, label: category, variant: 'secondary' }))} />
+								<Render value={job.tags.length}>
+									<Render.If>
+										<BadgeList items={job.tags.map(category => ({ key: category, label: category, variant: 'secondary' }))} />
+									</Render.If>
+									<Render.Else>
+										<UncategorizedBadge source={job.source} />
+									</Render.Else>
+								</Render>
 							</Detail>
 							<Render value={techItems.length}>
 								<Render.If>

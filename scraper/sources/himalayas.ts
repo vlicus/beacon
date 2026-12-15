@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { LEVELS } from '@lib/schemas/job'
+import { SOURCES } from '@lib/sources'
 import { findTechnologies } from '@lib/technologies'
 import { PartialFetchError, toText, type Source } from '../ingest'
 import { normalizeSalary } from '../salary'
@@ -14,8 +15,8 @@ const MAX_ATTEMPTS = 3
 // About 300 pages today; far past that means the feed never ends.
 const MAX_PAGES = 1000
 
-/** Categories kept as tech, from a full pass on 2026-12-15. Jobs with no category are kept too. */
-const TECH_CATEGORIES = new Set(['Developer', 'Data Science', 'Hardware Engineer'])
+/** Categories kept as tech. Jobs with no category are kept too. */
+const TECH_CATEGORIES = new Set(SOURCES.himalayas.techCategories)
 
 const LEVEL_BY_SENIORITY: Record<string, (typeof LEVELS)[number]> = {
 	'Entry-level': 'JUNIOR',

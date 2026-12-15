@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { BanknoteIcon, LaptopIcon, SignalIcon } from 'lucide-react'
 import Render from '@components/render'
 import Badge from '@components/ui/badge'
+import { UncategorizedBadge } from '@components/jobs/uncategorized-badge'
 import { cardTechs, formatSalary, shortLocation } from '@lib/job-display'
 import type { Job } from '@lib/schemas/job'
 type Props = { job: Job; selectedTechs: string[] }
@@ -29,9 +30,6 @@ export function JobMeta(context: Props) {
 	if (job.levels.length > 0) facts.push({ key: 'level', icon: SignalIcon, text: job.levels.map(level => t(`levels.${level}`)).join(', ') })
 	if (job.work_mode !== 'UNKNOWN') facts.push({ key: 'mode', icon: LaptopIcon, text: t(`workMode.${job.work_mode}`) })
 
-	let categories = job.tags
-	if (categories.length === 0) categories = [t('uncategorized')]
-
 	return (
 		<Fragment>
 			<p className='text-sm text-muted-foreground'>{line}</p>
@@ -48,11 +46,18 @@ export function JobMeta(context: Props) {
 				</Render.If>
 			</Render>
 			<ul className='flex flex-wrap gap-1.5 pt-1'>
-				{categories.map(category => (
+				{job.tags.map(category => (
 					<li key={`category-${category}`}>
 						<Badge variant='secondary'>{category}</Badge>
 					</li>
 				))}
+				<Render value={job.tags.length}>
+					<Render.Else>
+						<li>
+							<UncategorizedBadge source={job.source} />
+						</li>
+					</Render.Else>
+				</Render>
 				{cardTechs(job.technologies, selectedTechs).map(tech => {
 					// A technology the reader searched for is filled with the brand colour; the rest are outlined.
 					let variant: 'default' | 'outline' = 'outline'
