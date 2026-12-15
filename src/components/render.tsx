@@ -11,7 +11,6 @@ type RenderProps<T extends RenderValue> = PropsWithChildren<{
 
 type RenderContextValue = {
 	value?: RenderValue
-	provider: boolean
 	fallback: boolean
 	active: Set<RenderValue>
 	set: (active: RenderValue) => void
@@ -21,7 +20,6 @@ type RenderContextValue = {
 const RenderContext = createContext<RenderContextValue>({
 	active: new Set(),
 	fallback: false,
-	provider: false,
 	set: () => {},
 	remove: () => {}
 })
@@ -30,7 +28,7 @@ function useRender() {
 	return use(RenderContext)
 }
 
-export function Render<T extends RenderValue>(context: RenderProps<T>) {
+function Render<T extends RenderValue>(context: RenderProps<T>) {
 	const { children, value } = context
 	const [active, setActive] = useState(() => new Set<RenderValue>())
 
@@ -51,7 +49,7 @@ export function Render<T extends RenderValue>(context: RenderProps<T>) {
 	}
 
 	const fallback = !active.has(value)
-	return <RenderContext.Provider value={{ value, fallback, provider: true, active, set, remove }}>{children}</RenderContext.Provider>
+	return <RenderContext.Provider value={{ value, fallback, active, set, remove }}>{children}</RenderContext.Provider>
 }
 
 type RenderContentProps<T extends RenderValue> = PropsWithChildren<{

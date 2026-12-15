@@ -57,7 +57,7 @@ The rules this project already follows, as a checklist to run against a new or c
 
 - Each page renders its own `<main>` (`src/app/[locale]/page.tsx`). There is no skip link yet; the header has three links before the content.
 - `<html lang>` follows the locale (`src/app/[locale]/layout.tsx`). Do not hardcode a language anywhere else. A link to another language carries its own `lang` and `hrefLang` (`locale-switcher.tsx`).
-- Targets are at least 24×24 px (WCAG 2.5.8), and icon-only controls aim for 44 px on touch. The Switch widens its hit area with an `after:` pseudo-element (`ui/switch.tsx`). The Sheet's close button is 28 px, which is noted as pending.
+- Targets are at least 24×24 px (WCAG 2.5.8), and icon-only controls aim for 44 px on touch. A small control can widen its hit area with an `after:` pseudo-element, as shadcn's Switch does. The Sheet's close button is 28 px, which is noted as pending.
 
 ## How to check
 

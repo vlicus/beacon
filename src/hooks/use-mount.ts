@@ -17,5 +17,3 @@ export function useMount(callback: EffectCallback | Callback) {
 		}
 	}, [])
 }
-
-export default useMount

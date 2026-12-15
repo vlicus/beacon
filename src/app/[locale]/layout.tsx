@@ -5,7 +5,6 @@ import * as rootParams from 'next/root-params'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import { SiteHeader } from '@components/site-header'
-import { TooltipProvider } from '@components/ui/tooltip'
 import { routing } from '@i18n/routing'
 import { cn } from '@lib/utils'
 import '../globals.css'
@@ -32,10 +31,8 @@ export default async function LocaleLayout(context: LayoutProps<'/[locale]'>) {
 		<html lang={locale} className={cn(geistSans.variable, geistMono.variable, 'h-full antialiased')}>
 			<body className='flex min-h-full flex-col'>
 				<NextIntlClientProvider>
-					<TooltipProvider>
-						<SiteHeader />
-						{children}
-					</TooltipProvider>
+					<SiteHeader />
+					{children}
 				</NextIntlClientProvider>
 			</body>
 		</html>

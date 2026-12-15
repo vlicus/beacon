@@ -57,6 +57,7 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+.fallow/
 
 # prettier
 .prettierrc
