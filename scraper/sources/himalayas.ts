@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { LEVELS } from '@lib/schemas/job'
 import { findTechnologies } from '@lib/technologies'
-import { toText, type Source } from '../ingest'
+import { PartialFetchError, toText, type Source } from '../ingest'
 import { normalizeSalary } from '../salary'
 
 // `country=ES` already keeps the jobs open to applicants in Spain, worldwide ones included. `sort=recent`
@@ -88,13 +88,21 @@ function toJobInput(job: HimalayasJob) {
 
 type Deps = { fetch: typeof fetch; sleep: (ms: number) => Promise<void>; key: string }
 
-/** Walks every search page until an empty one. A short page can come before the end, so it doesn't stop. */
+/**
+ * Walks every search page until an empty one. A short page can come before the end, so it doesn't stop.
+ * A page that fails ends the walk with a PartialFetchError holding the pages already read.
+ */
 export async function fetchAllJobs(deps: Deps): Promise<unknown[]> {
 	const jobs: unknown[] = []
 	for (let page = 1; page <= MAX_PAGES; page++) {
-		const { jobs: pageJobs, received } = normalize(await getPage(page, deps))
-		if (received === 0) return jobs
-		jobs.push(...pageJobs)
+		let result: ReturnType<typeof normalize>
+		try {
+			result = normalize(await getPage(page, deps))
+		} catch (error) {
+			throw new PartialFetchError(jobs, error)
+		}
+		if (result.received === 0) return jobs
+		jobs.push(...result.jobs)
 		await deps.sleep(PAGE_GAP_MS)
 	}
 	throw new Error(`Himalayas: no empty page after ${MAX_PAGES} pages`)

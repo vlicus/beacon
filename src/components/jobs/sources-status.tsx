@@ -15,9 +15,12 @@ export function SourcesStatus() {
 	const t = useTranslations('Sources')
 	const { data } = useQuery({ queryKey: ['sources'], queryFn: ({ signal }) => fetchSources(signal) })
 
+	// An empty <ul> with a name reads as "list, 0 items": until there are runs, only hold the line.
+	if (!data?.runs.length) return <div className='min-h-5' />
+
 	return (
 		<ul aria-label={t('label')} className='flex min-h-5 flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground'>
-			{data?.runs.map(run => (
+			{data.runs.map(run => (
 				<SourceRun key={run.source} run={run} />
 			))}
 		</ul>

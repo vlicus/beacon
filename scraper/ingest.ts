@@ -10,8 +10,22 @@ const TEXT_OPTIONS: HtmlToTextOptions = {
 	wordwrap: false,
 	selectors: [
 		{ selector: 'a', options: { ignoreHref: true } },
-		{ selector: 'img', format: 'skip' }
+		{ selector: 'img', format: 'skip' },
+		// html-to-text shouts headings ("JOB DESCRIPTION") by default.
+		...['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].map(selector => ({ selector, options: { uppercase: false } }))
 	]
+}
+
+/** A source that failed partway. The runner still saves `jobs`, those fetched before the failure, and logs the run as failed. */
+export class PartialFetchError extends Error {
+	jobs: unknown[]
+
+	constructor(jobs: unknown[], cause: unknown) {
+		let reason = String(cause)
+		if (cause instanceof Error) reason = cause.message
+		super(`${reason}; saved the ${jobs.length} jobs fetched before it`, { cause })
+		this.jobs = jobs
+	}
 }
 
 /** Plain text keeps markup out of the database and spends fewer AI tokens. */

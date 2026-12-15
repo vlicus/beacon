@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import type { ScraperLog } from '@lib/schemas/scraper-log'
-import { prepare, type Source } from './ingest'
+import { PartialFetchError, prepare, type Source } from './ingest'
 import { sources } from './sources'
 
 // `pnpm ingest`: GitHub Actions runs it twice a day; locally it reads .env.
@@ -38,7 +38,16 @@ async function ingest(source: Source, seenAt: string) {
 		error: null
 	}
 	try {
-		const items = await source.fetchJobs()
+		let items: unknown[]
+		let failure: PartialFetchError | undefined
+		try {
+			items = await source.fetchJobs()
+		} catch (error) {
+			// Pages read before a failure still refresh their jobs' last_seen_at; the run is still logged as failed.
+			if (!(error instanceof PartialFetchError)) throw error
+			items = error.jobs
+			failure = error
+		}
 		// Both counts go in first: prepare() throws when no job is valid, so then every job found is invalid.
 		log.jobs_found = items.length
 		log.jobs_invalid = items.length
@@ -51,6 +60,7 @@ async function ingest(source: Source, seenAt: string) {
 			if (error) throw new Error(`upsert failed: ${error.message}`)
 			log.jobs_upserted += batch.length
 		}
+		if (failure) throw failure
 	} catch (error) {
 		log.status = 'error'
 		log.error = String(error)

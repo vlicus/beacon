@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { DESCRIPTION_MAX, JobInputSchema, JobSchema, type JobInput } from '@lib/schemas/job'
 import { findTechnologies } from '@lib/technologies'
 import body from './fixtures/himalayas.json'
-import { prepare, toText } from './ingest'
+import { PartialFetchError, prepare, toText } from './ingest'
 import { fetchAllJobs, normalize } from './sources/himalayas'
 
 // A real search response from 2026-12-15, trimmed to four jobs: a tech job with a yearly salary, a tech job
@@ -108,6 +108,20 @@ test('fetchAllJobs waits Retry-After on a 429 and asks for the same page again',
 test('fetchAllJobs fails on a server error', async () => {
 	const { fetch } = fakeFetch([new Response(null, { status: 500 })])
 	await assert.rejects(fetchAllJobs({ fetch, sleep: async () => {}, key: 'k' }), /500/)
+})
+
+test('fetchAllJobs that fails partway hands over the pages it already read', async () => {
+	const { fetch } = fakeFetch([page(3), page(2), new Response(null, { status: 503 })])
+	await assert.rejects(fetchAllJobs({ fetch, sleep: async () => {}, key: 'k' }), (error: unknown) => {
+		assert.ok(error instanceof PartialFetchError)
+		assert.equal(error.jobs.length, 5)
+		assert.match(error.message, /page 3 answered 503; saved the 5 jobs/)
+		return true
+	})
+})
+
+test('toText keeps the case of headings', () => {
+	assert.equal(toText('<h2>Job description</h2><p>Remote.</p>'), 'Job description\n\nRemote.')
 })
 
 test('JobSchema still reads a row whose technology left the dictionary', () => {
