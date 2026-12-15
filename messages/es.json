@@ -37,13 +37,14 @@
 			"WEEK": "Última semana",
 			"MONTH": "Último mes"
 		},
-		"salaryLabel": "Salario mínimo",
+		"salaryLabel": "Salario bruto anual",
 		"anySalary": "Cualquier salario",
+		"salaryFrom": "Desde {amount}",
 		"salaryNote": "Muchas ofertas no indican salario; con este filtro no aparecen.",
 		"summary": "{count, plural, one {Mostrando # oferta} other {Mostrando # ofertas}}. Consulta en {ms} ms.",
 		"openTo": "Abierta a {places}{more, plural, =0 {} other { +#}}",
 		"openToWorld": "Abierta a cualquier país",
-		"salaryPerYear": "{salary} al año",
+		"salaryPerYear": "{salary} brutos al año",
 		"workMode": {
 			"REMOTE": "Remoto",
 			"HYBRID": "Híbrido",
@@ -98,6 +99,6 @@
 			"years": "Pon las fechas de cada puesto, para que se vean tus años de experiencia.",
 			"salary": "Indica el salario que buscas, si quieres que el enlace filtre por él."
 		},
-		"prompt": "Lee el CV que te adjunto o pego abajo y crea un enlace a Beacon, una lista de ofertas de tecnología en remoto abiertas a España, con los filtros que encajan conmigo.\n\nReglas:\n1. tech: hasta 10 tecnologías de mi CV, usando solo estos ids y escritos tal cual: {techIds}. Deja fuera lo que no esté en la lista.\n2. level: 1 o 2 de estos valores: {levels}. Menos de 2 años de experiencia profesional: JUNIOR. De 2 a 5 años: MID. Más de 5 años: SENIOR. Si dirijo personas o equipos: LEAD.\n3. salary: solo si mi CV o yo damos una cifra, en euros al año, sin puntos ni espacios (por ejemplo 50000). Si no, no lo pongas.\n4. No uses ningún otro parámetro: ni q, ni since, ni source.\n\nSepara los valores con comas y sin espacios. Responde solo con el enlace, como en este ejemplo:\n{baseUrl}?tech=react,typescript&level=SENIOR&salary=50000\ny después una línea que explique qué elegiste."
+		"prompt": "Lee el CV que te adjunto o pego abajo y crea un enlace a Beacon, una lista de ofertas de tecnología en remoto abiertas a España, con los filtros que encajan conmigo.\n\nReglas:\n1. tech: hasta 10 tecnologías de mi CV, usando solo estos ids y escritos tal cual: {techIds}. Deja fuera lo que no esté en la lista.\n2. level: 1 o 2 de estos valores: {levels}. Menos de 2 años de experiencia profesional: JUNIOR. De 2 a 5 años: MID. Más de 5 años: SENIOR. Si dirijo personas o equipos: LEAD.\n3. salary: solo si mi CV o yo damos una cifra, en euros brutos al año, sin puntos ni espacios (por ejemplo 50000). Si no, no lo pongas.\n4. No uses ningún otro parámetro: ni q, ni since, ni source.\n\nSepara los valores con comas y sin espacios. Responde solo con el enlace, como en este ejemplo:\n{baseUrl}?tech=react,typescript&level=SENIOR&salary=50000\ny después una línea que explique qué elegiste."
 	}
 }

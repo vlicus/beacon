@@ -37,13 +37,14 @@
 			"WEEK": "Past week",
 			"MONTH": "Past month"
 		},
-		"salaryLabel": "Minimum salary",
+		"salaryLabel": "Gross yearly salary",
 		"anySalary": "Any salary",
+		"salaryFrom": "From {amount}",
 		"salaryNote": "Many jobs don't state a salary; this filter hides them.",
 		"summary": "{count, plural, one {Showing # job} other {Showing # jobs}}. Query took {ms} ms.",
 		"openTo": "Open to {places}{more, plural, =0 {} other { +#}}",
 		"openToWorld": "Open to anywhere",
-		"salaryPerYear": "{salary} a year",
+		"salaryPerYear": "{salary} a year, gross",
 		"workMode": {
 			"REMOTE": "Remote",
 			"HYBRID": "Hybrid",
@@ -98,6 +99,6 @@
 			"years": "Give the dates of each job, so your years of experience are clear.",
 			"salary": "Add the salary you want, if you want the link to filter by it."
 		},
-		"prompt": "Read the CV I attach or paste below and build a link to Beacon, a list of remote tech jobs open to Spain, with the filters that fit me.\n\nRules:\n1. tech: up to 10 technologies from my CV, using only these ids, written exactly like this: {techIds}. Leave out anything that is not on the list.\n2. level: 1 or 2 of these values: {levels}. Less than 2 years of professional experience: JUNIOR. From 2 to 5 years: MID. More than 5 years: SENIOR. If I lead people or teams: LEAD.\n3. salary: only if my CV or I give a figure, as whole euros a year with no separators (for example 50000). Otherwise leave it out.\n4. Use no other parameter: no q, since or source.\n\nSeparate values with commas and no spaces. Reply only with the link, like this example:\n{baseUrl}?tech=react,typescript&level=SENIOR&salary=50000\nand then one line explaining what you chose."
+		"prompt": "Read the CV I attach or paste below and build a link to Beacon, a list of remote tech jobs open to Spain, with the filters that fit me.\n\nRules:\n1. tech: up to 10 technologies from my CV, using only these ids, written exactly like this: {techIds}. Leave out anything that is not on the list.\n2. level: 1 or 2 of these values: {levels}. Less than 2 years of professional experience: JUNIOR. From 2 to 5 years: MID. More than 5 years: SENIOR. If I lead people or teams: LEAD.\n3. salary: only if my CV or I give a figure, as whole gross euros a year with no separators (for example 50000). Otherwise leave it out.\n4. Use no other parameter: no q, since or source.\n\nSeparate values with commas and no spaces. Reply only with the link, like this example:\n{baseUrl}?tech=react,typescript&level=SENIOR&salary=50000\nand then one line explaining what you chose."
 	}
 }

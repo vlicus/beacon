@@ -55,7 +55,7 @@ export function SearchForm(context: Props) {
 		{ value: null, label: t('anySalary') },
 		...salarySteps.map(amount => ({
 			value: amount,
-			label: format.number(amount, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+			label: t('salaryFrom', { amount: format.number(amount, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }) })
 		}))
 	]
 
