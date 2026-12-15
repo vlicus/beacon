@@ -57,13 +57,14 @@ function SheetContent(
 					className
 				)}
 				{...props}>
-				{children}
+				{/* First in the DOM so the tab order matches its place at the top; `after:` widens the 28 px button to a 46 px target (it insets from inside the 1 px border). */}
 				{showCloseButton && (
-					<SheetPrimitive.Close data-slot='sheet-close' render={<Button variant='ghost' className='absolute top-3 right-3' size='icon-sm' />}>
+					<SheetPrimitive.Close data-slot='sheet-close' render={<Button variant='ghost' className='absolute top-3 right-3 after:absolute after:-inset-2.5' size='icon-sm' />}>
 						<XIcon />
 						<span className='sr-only'>{closeLabel}</span>
 					</SheetPrimitive.Close>
 				)}
+				{children}
 			</SheetPrimitive.Popup>
 		</SheetPortal>
 	)

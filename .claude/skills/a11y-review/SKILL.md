@@ -45,9 +45,9 @@ The rules this project already follows, as a checklist to run against a new or c
 - Brand contrast:
   - In light, `--primary` is `#1d4ed8`, with white text at 6.7:1. The lighter logo blues (`#0284c7`, `#06b6d4`) stay decorative on white.
   - In dark, `--primary` is `#06b6d4`, with `#020617` text at 8.4:1.
-- Controls and their states need 3:1 against what surrounds them (WCAG 1.4.11). shadcn's `bg-input` / `border-input` (`#ebebeb`) is only about 1.2:1 on white:
+- Controls and their states need 3:1 against what surrounds them (WCAG 1.4.11):
+  - Control borders use `border-input`. shadcn ships `--input` at about 1.2:1 on white; `globals.css` raises it to 3.36:1 in light and 3.77:1 in dark, measured on Input, Select, the technology chips box and an unpressed level toggle. Use `border-input`, not `border-border`, for a new control's edge.
   - A pressed toggle in shadcn is `bg-muted`, about 1.1:1 on white. The level toggles in `search-form.tsx` fill the pressed state with the primary colour instead (6.7:1 light, 8.2:1 dark), like the searched technologies on a job card.
-  - The borders of Input and Select are still pending (`notas/PENDIENTES.md`).
 - State is never shown by colour alone:
   - The date of a fresh job is in the primary colour, and its text already says "hace 3 horas".
   - A failed source has a red dot and the word "falló".
@@ -57,7 +57,7 @@ The rules this project already follows, as a checklist to run against a new or c
 
 - Each page renders its own `<main>` (`src/app/[locale]/page.tsx`). There is no skip link yet; the header has three links before the content.
 - `<html lang>` follows the locale (`src/app/[locale]/layout.tsx`). Do not hardcode a language anywhere else. A link to another language carries its own `lang` and `hrefLang` (`locale-switcher.tsx`).
-- Targets are at least 24×24 px (WCAG 2.5.8), and icon-only controls aim for 44 px on touch. A small control can widen its hit area with an `after:` pseudo-element, as shadcn's Switch does. The Sheet's close button is 28 px, which is noted as pending.
+- Targets are at least 24×24 px (WCAG 2.5.8), and icon-only controls aim for 44 px on touch. A small control widens its hit area with an `after:` pseudo-element instead of growing: the 28 px close buttons of the Sheet and the Dialog reach 46 px with `after:absolute after:-inset-2.5` (the inset counts from inside the 1 px border). They also come first in the popup's DOM, so the tab order matches their place at the top, and the popup focuses them on open.
 
 ## How to check
 

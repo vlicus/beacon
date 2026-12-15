@@ -55,13 +55,14 @@ function DialogContent(
 					className
 				)}
 				{...props}>
-				{children}
+				{/* First in the DOM so the tab order matches its place at the top; `after:` widens the 28 px button to a 46 px target (it insets from inside the 1 px border). */}
 				{showCloseButton && (
-					<DialogPrimitive.Close data-slot='dialog-close' render={<Button variant='ghost' className='absolute top-2 right-2' size='icon-sm' />}>
+					<DialogPrimitive.Close data-slot='dialog-close' render={<Button variant='ghost' className='absolute top-2 right-2 after:absolute after:-inset-2.5' size='icon-sm' />}>
 						<XIcon aria-hidden />
 						<span className='sr-only'>{closeLabel}</span>
 					</DialogPrimitive.Close>
 				)}
+				{children}
 			</DialogPrimitive.Popup>
 		</DialogPortal>
 	)
