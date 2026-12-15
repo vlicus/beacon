@@ -6,7 +6,7 @@ Remote tech jobs you can apply to from Spain, with filters that live in the URL.
 
 Beacon lists tech jobs from [Himalayas](https://himalayas.app) that are open to applicants in Spain, worldwide-remote ones included. You filter by technology, seniority, posting date and minimum salary. Every filter is part of the URL, so a search can be bookmarked, shared, or written by someone else.
 
-That last part is what the **Use Beacon with your AI** page (`/en/ai`) is for. It gives you a text to paste into your own AI chat (Claude, ChatGPT, Gemini…) along with your CV, and the AI answers with a Beacon link that has your filters set. Beacon itself never calls an AI and never sees your CV.
+That last part is what the **Use Beacon with your AI** page (`/ai`) is for. It gives you a text to paste into your own AI chat (Claude, ChatGPT, Gemini…) along with your CV, and the AI answers with a Beacon link that has your filters set. Beacon itself never calls an AI and never sees your CV.
 
 ## Source and attribution
 
@@ -31,13 +31,13 @@ Supabase Postgres: jobs, scraper_logs        written with the secret key, by the
 /api/jobs, /api/sources                      Next.js Route Handlers, cached by the CDN for 5 minutes
       ▲
       │  the same filters always give the same query string
-Browser: /es?tech=react,typescript&level=SENIOR    filter form and an infinite job list
+Browser: /?tech=react,typescript&level=SENIOR      filter form and an infinite job list
 ```
 
 The AI page sits beside it:
 
 ```
-/ai ──copy the text──▶ your AI chat, with your CV ──▶ /es?tech=…&level=…&salary=… ──▶ Beacon
+/ai ──copy the text──▶ your AI chat, with your CV ──▶ /?tech=…&level=…&salary=… ──▶ Beacon
 ```
 
 - **Technologies** are found without AI, by matching the title and description against a fixed dictionary ([`src/lib/technologies.ts`](src/lib/technologies.ts)). Himalayas tags are categories, not technologies.
@@ -83,7 +83,7 @@ You need Node.js 26 (the version CI and Vercel use), pnpm, a Supabase project an
    pnpm ingest
    ```
 
-5. Start the app and open http://localhost:3000, which sends you to `/en` or `/es` by your browser's language:
+5. Start the app and open http://localhost:3000. It shows your browser's language until you pick one in the header, which a cookie remembers:
 
    ```sh
    pnpm dev

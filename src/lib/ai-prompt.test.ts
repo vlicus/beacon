@@ -8,8 +8,8 @@ import { JobsQuerySchema, paramsToQuery } from "@lib/schemas";
 import { TECH_IDS } from "@lib/technologies";
 
 test("aiPromptValues gives the page URL, every technology id and the levels", () => {
-  assert.deepEqual(aiPromptValues("https://x.test", "es"), {
-    baseUrl: "https://x.test/es",
+  assert.deepEqual(aiPromptValues("https://x.test"), {
+    baseUrl: "https://x.test/",
     techIds: TECH_IDS.join(", "),
     levels: "JUNIOR, MID, SENIOR, LEAD",
   });
@@ -23,7 +23,7 @@ for (const [locale, messages] of [
     for (const name of ["{baseUrl}", "{techIds}", "{levels}"]) assert.ok(messages.AiPage.prompt.includes(name), name);
 
     // Formatting it also catches ICU syntax errors in the long text.
-    const values = aiPromptValues("https://x.test", locale);
+    const values = aiPromptValues("https://x.test");
     const prompt = createTranslator({ locale, messages, namespace: "AiPage" })("prompt", values);
     const example = `${values.baseUrl}?tech=react,typescript&level=SENIOR&salary=50000`;
     assert.ok(prompt.includes(example), "the example URL");

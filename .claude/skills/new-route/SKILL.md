@@ -9,7 +9,7 @@ This is Next.js 16.5 with `cacheComponents` on. Its APIs differ from older versi
 
 ## A page
 
-Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` answers at `/en/<name>` and `/es/<name>`. The locale layout already provides `<html lang>`, the header, `NextIntlClientProvider` and `generateStaticParams` for both locales. `src/app/[locale]/ai/page.tsx` is a complete example: static, with its own `generateMetadata`, sections with `h2`s, and a Client Component (`AiPromptDialog`) inside a Server Component page.
+Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` answers at `/<name>`, in the language of the reader's cookie (see the `i18n` skill). The locale layout already provides `<html lang>`, the header, `NextIntlClientProvider` and `generateStaticParams` for both locales. `src/app/[locale]/ai/page.tsx` is a complete example: static, with its own `generateMetadata`, sections with `h2`s, and a Client Component (`AiPromptDialog`) inside a Server Component page.
 
 1. **Page file.** A Server Component shaped like `src/app/[locale]/page.tsx`:
 
@@ -63,4 +63,4 @@ pnpm lint
 pnpm build                # Suspense boundaries; the route table shows ○ static, ◐ partial, ƒ dynamic
 ```
 
-Then open the page in `/en` and `/es` (see the `visual-check` skill). For anything interactive, run the `a11y-review` skill.
+Then open the page in both languages (see the `visual-check` skill). For anything interactive, run the `a11y-review` skill.

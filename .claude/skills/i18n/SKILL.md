@@ -9,7 +9,7 @@ All user-facing copy lives in `messages/en.json` and `messages/es.json`: one nes
 
 ## How it works
 
-- **Locales and URLs.** `src/i18n/routing.ts` defines the locales (`en`, `es`; the default is `en`) and `LOCALE_NAMES`. Every page URL carries its locale: `/en/…`, `/es/…`. `src/proxy.ts` sends `/` to the reader's language, and its matcher skips `/api`, Next's internals and files with an extension.
+- **Locales and URLs.** `src/i18n/routing.ts` defines the locales (`en`, `es`; the default is `en`) and `LOCALE_NAMES`. URLs carry no locale (`localePrefix: "never"`): `src/proxy.ts` reads the `NEXT_LOCALE` cookie, else the browser's `Accept-Language`, and rewrites `/ai` to the prerendered `/es/ai` internally, so pages stay static. A prefixed URL (`/es/ai?…`) stores the cookie for a year and redirects to the bare one with the query's commas kept; that is how the language switcher works, with a full page load. The proxy's matcher skips `/api`, Next's internals and files with an extension.
 - **Loading.** `src/i18n/request.ts` takes the locale from the root param (`next/root-params`) and imports that locale's catalog. Route Handlers have no locale: the API returns data, never copy.
 - **Types.** `src/global.d.ts` types the messages from `en.json`, so `t("missingKey")` fails `pnpm exec tsc --noEmit`. Nothing checks `es.json` against `en.json`: run the script below.
 - **Reading copy:**
@@ -19,7 +19,7 @@ All user-facing copy lives in `messages/en.json` and `messages/es.json`: one nes
   - Placeholders: `"summary": "… Consulta en {ms} ms."`.
   - Plurals: `{count, plural, one {# oferta} other {# ofertas}}`.
   - Rich text: `t.rich("via", { source, link: (chunks) => <a …>{chunks}</a> })` for `"vía <link>{source}</link>"` (see `job-card.tsx`).
-- **Links between pages** use `Link`, `usePathname` and `useRouter` from `@i18n/navigation`, which keep the locale. `next/navigation`'s `usePathname` includes the locale prefix.
+- **Links between pages** use `Link`, `usePathname` and `useRouter` from `@i18n/navigation`, which keep the locale. `next/navigation`'s `usePathname` gives `/es/ai` while prerendering and `/ai` in the browser; next-intl's gives `/ai` in both.
 
 ## Dates and numbers
 
@@ -57,4 +57,4 @@ Then look at the copy in both locales at 390 and 1440 px (see the `visual-check`
 
 1. Add it to `locales` and `LOCALE_NAMES` in `src/i18n/routing.ts`. `generateStaticParams` and the language switcher pick it up from there.
 2. Create `messages/<locale>.json` with every key from `en.json`, and add the locale to the check script above.
-3. The `/ai` page's prompt (`AiPage.prompt`) links to Beacon in the reader's locale: add the new locale to the loop in `src/lib/ai-prompt.test.ts`, which checks every catalog's prompt.
+3. The `/ai` page's prompt (`AiPage.prompt`) is checked for every catalog: add the new locale to the loop in `src/lib/ai-prompt.test.ts`.

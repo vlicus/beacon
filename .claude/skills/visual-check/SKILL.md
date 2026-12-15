@@ -13,7 +13,7 @@ description: Use after changing anything visible (layout, spacing, colours, a co
 | --- | --- | --- |
 | Theme | light, dark | emulate `prefers-color-scheme` (see below) |
 | Width | 1440, 820, 390, 320 px | the browser viewport |
-| Locale | en, es | the path prefix: `/en`, `/es` |
+| Locale | en, es | open `/en/…` or `/es/…`: the proxy stores the `NEXT_LOCALE` cookie and redirects to the bare URL |
 
 Not every change needs all 16 cells. Cover what the change can affect:
 
@@ -57,7 +57,7 @@ await page.getByRole("status").filter({ hasText: "Mostrando" }).waitFor();
 await page.screenshot({ path: "es-390-dark.png" });
 ```
 
-After a client-side navigation (a link, the language switcher), Next keeps the previous page in the DOM, hidden with `display: none` by React's `<Activity>`. A CSS locator then counts both pages: add `:visible` (`page.locator("[data-slot=combobox-chip]:visible")`) or use `getByRole`, which skips hidden content.
+After a client-side navigation (a link; the language switcher reloads the page), Next keeps the previous page in the DOM, hidden with `display: none` by React's `<Activity>`. A CSS locator then counts both pages: add `:visible` (`page.locator("[data-slot=combobox-chip]:visible")`) or use `getByRole`, which skips hidden content.
 
 **Theme.** There is no theme switch yet: the page follows the system through `prefers-color-scheme` (the `dark` variant in `src/app/globals.css`). In Playwright set `colorScheme: "dark"` or `"light"` on the context, or call `page.emulateMedia({ colorScheme })`. In a desktop browser, use DevTools → Rendering → "Emulate CSS media feature prefers-color-scheme".
 

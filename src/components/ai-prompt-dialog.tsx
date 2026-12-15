@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { CopyIcon } from "lucide-react";
 import { Button } from "@components/ui/button";
 import {
@@ -19,13 +19,12 @@ type CopyState = "IDLE" | "COPIED" | "FAILED";
 /** Shows the text for the reader's AI before they copy it, so they know exactly what they paste. */
 export function AiPromptDialog() {
   const t = useTranslations("AiPage");
-  const locale = useLocale();
   const [text, setText] = useState("");
   const [copy, setCopy] = useState<CopyState>("IDLE");
 
   function onOpenChange(open: boolean) {
     // Built on open: the origin is only known in the browser (localhost, a preview or production).
-    if (open) setText(t("prompt", aiPromptValues(window.location.origin, locale)));
+    if (open) setText(t("prompt", aiPromptValues(window.location.origin)));
     setCopy("IDLE");
   }
 

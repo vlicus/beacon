@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Link, usePathname } from "@i18n/navigation";
+import { getPathname, usePathname } from "@i18n/navigation";
 import { LOCALE_NAMES, routing } from "@i18n/routing";
 import { toQueryString } from "@lib/schemas";
 
@@ -29,11 +29,12 @@ function LocaleLinks({ query }: { query: string }) {
 
   return (
     <nav aria-label={t("language")} className="flex items-center gap-1 text-sm">
+      {/* A full page load of /es/…: the proxy stores the cookie and redirects to the bare URL. Next's client
+          navigation would re-encode the query's commas when it follows that redirect. */}
       {routing.locales.map((locale) => (
-        <Link
+        <a
           key={locale}
-          href={href}
-          locale={locale}
+          href={getPathname({ href, locale, forcePrefix: true })}
           lang={locale}
           hrefLang={locale}
           aria-label={LOCALE_NAMES[locale]}
@@ -41,7 +42,7 @@ function LocaleLinks({ query }: { query: string }) {
           className="rounded-md px-2 py-1 font-medium uppercase text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=true]:text-foreground aria-[current=true]:underline aria-[current=true]:underline-offset-4"
         >
           {locale}
-        </Link>
+        </a>
       ))}
     </nav>
   );
