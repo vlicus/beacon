@@ -104,6 +104,14 @@ export function paramsToQuery(params: URLSearchParams) {
   };
 }
 
+/**
+ * Search params as a query string whose lists keep their commas, as people and AIs write them: a query
+ * needs no escaping for ",", and a typed "%" is already "%25", so every "%2C" here was a comma.
+ */
+export function toQueryString(params: URLSearchParams) {
+  return params.toString().replaceAll("%2C", ",");
+}
+
 export const ScraperLogSchema = z.object({
   id: z.number().int(),
   source: SourceIdSchema,

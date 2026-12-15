@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { JobsQuerySchema, type JobsPage, type SourcesResponse } from "@lib/schemas";
+import { JobsQuerySchema, toQueryString, type JobsPage, type SourcesResponse } from "@lib/schemas";
 
 // Browser side of /api. The responses come from our own Route Handlers, which already validated the rows.
 
@@ -17,9 +17,7 @@ export function filtersToQuery({ q, tech, level, since, salary, source, page }: 
   if (salary) params.set("salary", String(salary));
   if (source) params.set("source", source);
   if (page) params.set("page", String(page));
-  // Lists keep their commas, as people and AIs write them: a query needs no escaping for ",", and a
-  // typed "%" is already "%25", so every "%2C" here was a comma.
-  return params.toString().replaceAll("%2C", ",");
+  return toQueryString(params);
 }
 
 async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {

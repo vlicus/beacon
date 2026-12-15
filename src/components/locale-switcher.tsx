@@ -1,20 +1,38 @@
 "use client";
 
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@i18n/navigation";
 import { LOCALE_NAMES, routing } from "@i18n/routing";
+import { toQueryString } from "@lib/schemas";
 
+/** Switching language keeps the page's query, such as the job filters a link from an AI brings. */
 export function LocaleSwitcher() {
+  // The prerendered header can't know the query: it ships the bare links and the browser adds the query.
+  return (
+    <Suspense fallback={<LocaleLinks query="" />}>
+      <LocaleLinksWithQuery />
+    </Suspense>
+  );
+}
+
+function LocaleLinksWithQuery() {
+  return <LocaleLinks query={toQueryString(useSearchParams())} />;
+}
+
+function LocaleLinks({ query }: { query: string }) {
   const t = useTranslations("Header");
   const current = useLocale();
-  const pathname = usePathname();
+  let href = usePathname();
+  if (query) href += `?${query}`;
 
   return (
     <nav aria-label={t("language")} className="flex items-center gap-1 text-sm">
       {routing.locales.map((locale) => (
         <Link
           key={locale}
-          href={pathname}
+          href={href}
           locale={locale}
           lang={locale}
           hrefLang={locale}
