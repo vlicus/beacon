@@ -1,6 +1,6 @@
-import { CACHE_CONTROL, queryJobs } from '@lib/jobs'
+import { CACHE_CONTROL, queryJobs } from '@lib/server/jobs'
 import { JobsQuerySchema, paramsToQuery } from '@lib/schemas/jobs-query'
-import { db } from '@lib/supabase'
+import { db } from '@lib/server/supabase'
 
 export async function GET(request: Request) {
 	// Every field has a .catch() fallback, so a hand-edited URL still gets jobs instead of a 400.

@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import type { Job } from '@lib/schemas/job'
 import { JobsQuerySchema, MAX_PAGE } from '@lib/schemas/jobs-query'
 import type { ScraperLog } from '@lib/schemas/scraper-log'
-import { PAGE_SIZE, queryJobs, queryLatestRuns } from '@lib/jobs'
+import { PAGE_SIZE, queryJobs, queryLatestRuns } from '@lib/server/jobs'
 
 /** A client whose requests never leave the process: it records each URL and JSON body and answers with `rows`. */
 function fakeDb(rows: unknown[]) {

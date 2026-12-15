@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server'
-import { BeaconLogo } from '@components/beacon-logo'
-import { LocaleSwitcher } from '@components/locale-switcher'
-import { SiteNav } from '@components/site-nav'
+import { BeaconLogo } from '@components/layout/beacon-logo'
+import { LocaleSwitcher } from '@components/layout/locale-switcher'
+import { SiteNav } from '@components/layout/site-nav'
 import { Link } from '@i18n/navigation'
 
 export async function SiteHeader() {

@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { getTranslations } from 'next-intl/server'
-import { JobBoard } from '@components/job-board'
-import { JobListSkeleton } from '@components/job-list'
+import { JobBoard } from '@components/jobs/job-board'
+import { JobListSkeleton } from '@components/jobs/job-list'
 
 export default async function HomePage() {
 	const t = await getTranslations('Home')

@@ -1,5 +1,5 @@
-import { CACHE_CONTROL, queryLatestRuns } from '@lib/jobs'
-import { db } from '@lib/supabase'
+import { CACHE_CONTROL, queryLatestRuns } from '@lib/server/jobs'
+import { db } from '@lib/server/supabase'
 
 export async function GET() {
 	try {

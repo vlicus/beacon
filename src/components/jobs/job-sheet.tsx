@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { ExternalLinkIcon } from 'lucide-react'
-import { JobMeta } from '@components/job-meta'
+import { JobMeta } from '@components/jobs/job-meta'
 import { buttonVariants } from '@components/ui/button'
 import { Sheet } from '@components/ui/sheet'
 import { SOURCES } from '@lib/sources'

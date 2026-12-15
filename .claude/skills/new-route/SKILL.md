@@ -36,7 +36,7 @@ Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` answers 
    - A Server Component that reads `cookies()`, `headers()`, `searchParams` or the database without `use cache` also goes inside `<Suspense>`.
    - `pnpm build` fails when a boundary is missing.
 
-5. **Link.** Page links live in `SiteNav` (`src/components/site-nav.tsx`, in the header next to the language switcher): `Link` from `@i18n/navigation`, `aria-current="page"` on the current one, and labels under `Header` in both catalogs. The header is tight at 320 px: a long label gets a short visible version below `sm`, with the full one kept as the accessible name (see `Header.ai` and `Header.aiShort`).
+5. **Link.** Page links live in `SiteNav` (`src/components/layout/site-nav.tsx`, in the header next to the language switcher): `Link` from `@i18n/navigation`, `aria-current="page"` on the current one, and labels under `Header` in both catalogs. The header is tight at 320 px: a long label gets a short visible version below `sm`, with the full one kept as the accessible name (see `Header.ai` and `Header.aiShort`).
 
 6. **Components.** Put them in `src/components/<name>.tsx`, composed from `src/components/ui` (shadcn on Base UI) first. Imports use `@components/…`, `@lib/…` and `@hooks/…`, never `@/…`. Conditional JSX in Client Components uses `Render` (`src/components/render.tsx`), and values are chosen with `if` blocks, not ternaries.
 
@@ -44,9 +44,9 @@ Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` answers 
 
 Route Handlers live outside the locale: `src/app/api/<name>/route.ts`. `src/proxy.ts` skips `/api`, so they have no locale and return data, not copy.
 
-- Export only HTTP methods (`GET`, …) and Next's route config. Next rejects other exports in a `route.ts`, so shared constants go in `src/lib/` (as `CACHE_CONTROL` in `src/lib/jobs.ts`).
+- Export only HTTP methods (`GET`, …) and Next's route config. Next rejects other exports in a `route.ts`, so shared constants go in `src/lib/` (as `CACHE_CONTROL` in `src/lib/server/jobs.ts`).
 - Validate the input with a Zod schema in `src/lib/schemas/` (one file per shape, such as `jobs-query.ts`), and validate database rows before returning them.
-- Put the query in `src/lib/` and pass it the client as a parameter, so a test can hand it a fake one. `src/lib/supabase.ts` is `server-only`, and tsx cannot import it (see `src/lib/jobs.test.ts`).
+- Put the query in `src/lib/` and pass it the client as a parameter, so a test can hand it a fake one. `src/lib/server/supabase.ts` is `server-only`, and tsx cannot import it (see `src/lib/server/jobs.test.ts`).
 - Set `Cache-Control` on purpose: public data gets `CACHE_CONTROL`; anything per-user must not be cached by the CDN.
 - An upstream failure returns `502 {"error":"upstream"}` and logs the error without keys.
 

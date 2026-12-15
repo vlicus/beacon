@@ -2,9 +2,9 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useSearchParams } from 'next/navigation'
-import { JobList } from '@components/job-list'
-import { SearchForm } from '@components/search-form'
-import { SourcesStatus } from '@components/sources-status'
+import { JobList } from '@components/jobs/job-list'
+import { SearchForm } from '@components/jobs/search-form'
+import { SourcesStatus } from '@components/jobs/sources-status'
 import { JobFiltersSchema } from '@lib/api'
 import { paramsToQuery } from '@lib/schemas/jobs-query'
 
