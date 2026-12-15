@@ -7,7 +7,7 @@ import { buttonVariants } from '@components/ui/button'
 import { Sheet } from '@components/ui/sheet'
 import { SOURCES } from '@lib/sources'
 
-import type { Job } from '@lib/schemas'
+import type { Job } from '@lib/schemas/job'
 
 type Props = { job: Job; selectedTechs: string[] }
 

@@ -4,7 +4,7 @@ import { createTranslator } from 'next-intl'
 import en from '../../messages/en.json'
 import es from '../../messages/es.json'
 import { aiPromptValues } from '@lib/ai-prompt'
-import { JobsQuerySchema, paramsToQuery } from '@lib/schemas'
+import { JobsQuerySchema, paramsToQuery } from '@lib/schemas/jobs-query'
 import { TECH_IDS } from '@lib/technologies'
 
 test('aiPromptValues gives the page URL, every technology id and the levels', () => {

@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { z } from 'zod'
-import type { ScraperLog } from '@lib/schemas'
+import type { ScraperLog } from '@lib/schemas/scraper-log'
 import { prepare, type Source } from './ingest'
 import { sources } from './sources'
 

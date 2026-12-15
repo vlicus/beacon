@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { LEVELS } from '@lib/schemas'
+import { LEVELS } from '@lib/schemas/job'
 import { findTechnologies } from '@lib/technologies'
 import { toText, type Source } from '../ingest'
 import { normalizeSalary } from '../salary'

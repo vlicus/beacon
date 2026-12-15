@@ -6,7 +6,7 @@ import Render from '@components/render'
 import Badge from '@components/ui/badge'
 import { cardTechs, formatSalary, shortLocation } from '@lib/job-display'
 
-import type { Job } from '@lib/schemas'
+import type { Job } from '@lib/schemas/job'
 type Props = { job: Job; selectedTechs: string[]; full?: boolean }
 
 /**

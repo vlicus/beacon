@@ -1,5 +1,5 @@
 import { CACHE_CONTROL, queryJobs } from '@lib/jobs'
-import { JobsQuerySchema, paramsToQuery } from '@lib/schemas'
+import { JobsQuerySchema, paramsToQuery } from '@lib/schemas/jobs-query'
 import { db } from '@lib/supabase'
 
 export async function GET(request: Request) {

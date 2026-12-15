@@ -1,4 +1,4 @@
-import { LEVELS } from '@lib/schemas'
+import { LEVELS } from '@lib/schemas/job'
 import { TECH_IDS } from '@lib/technologies'
 
 /** The values the AiPage.prompt message needs: the page to link to and the only ids the AI may use. */

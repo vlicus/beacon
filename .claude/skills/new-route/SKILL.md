@@ -45,7 +45,7 @@ Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` answers 
 Route Handlers live outside the locale: `src/app/api/<name>/route.ts`. `src/proxy.ts` skips `/api`, so they have no locale and return data, not copy.
 
 - Export only HTTP methods (`GET`, …) and Next's route config. Next rejects other exports in a `route.ts`, so shared constants go in `src/lib/` (as `CACHE_CONTROL` in `src/lib/jobs.ts`).
-- Validate the input with a Zod schema from `src/lib/schemas.ts`, and validate database rows before returning them.
+- Validate the input with a Zod schema in `src/lib/schemas/` (one file per shape, such as `jobs-query.ts`), and validate database rows before returning them.
 - Put the query in `src/lib/` and pass it the client as a parameter, so a test can hand it a fake one. `src/lib/supabase.ts` is `server-only`, and tsx cannot import it (see `src/lib/jobs.test.ts`).
 - Set `Cache-Control` on purpose: public data gets `CACHE_CONTROL`; anything per-user must not be cached by the CDN.
 - An upstream failure returns `502 {"error":"upstream"}` and logs the error without keys.

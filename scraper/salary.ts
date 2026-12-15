@@ -1,4 +1,4 @@
-import { PG_INT_MAX } from '@lib/schemas'
+import { PG_INT_MAX } from '@lib/schemas/job'
 
 // Salaries are stored yearly in the job's own currency, which is what the reader sees. salary_eur only
 // serves the "at least X €/year" filter, so a USD or GBP job can be compared with it.

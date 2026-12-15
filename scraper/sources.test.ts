@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { DESCRIPTION_MAX, JobInputSchema, JobSchema, type JobInput } from '@lib/schemas'
+import { DESCRIPTION_MAX, JobInputSchema, JobSchema, type JobInput } from '@lib/schemas/job'
 import { findTechnologies } from '@lib/technologies'
 import body from './fixtures/himalayas.json'
 import { prepare, toText } from './ingest'

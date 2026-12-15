@@ -1,4 +1,4 @@
-import type { Job } from '@lib/schemas'
+import type { Job } from '@lib/schemas/job'
 import { TECHNOLOGIES, type TechId } from '@lib/technologies'
 
 /** Every job comes from Himalayas' search for jobs open to Spain, so Spain leads a long country list. */

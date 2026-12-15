@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
 import { fetchSources } from '@lib/api'
-import type { ScraperLog } from '@lib/schemas'
+import type { ScraperLog } from '@lib/schemas/scraper-log'
 import { SOURCES } from '@lib/sources'
 import { cn } from '@lib/utils'
 

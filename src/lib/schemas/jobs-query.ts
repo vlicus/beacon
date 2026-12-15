@@ -1,0 +1,66 @@
+import { z } from 'zod'
+import { LEVELS, SourceIdSchema, type Job } from '@lib/schemas/job'
+import { TECH_IDS } from '@lib/technologies'
+
+/** The deepest /api/jobs page: 250 pages of 20 jobs. */
+export const MAX_PAGE = 250
+
+export const SinceSchema = z.enum(['DAY', 'WEEK', 'MONTH'])
+export const SINCE_DAYS: Record<z.infer<typeof SinceSchema>, number> = { DAY: 1, WEEK: 7, MONTH: 30 }
+
+/**
+ * A comma-separated URL list, as people and AIs write it: trimmed, case fixed, unknown and repeated
+ * values dropped, in `allowed` order (so the same filters always make the same URL).
+ */
+function csvList<const T extends string>(allowed: readonly T[], fixCase: (value: string) => string) {
+	return z
+		.string()
+		.transform(value => {
+			const wanted = new Set(value.split(',').map(item => fixCase(item.trim())))
+			return allowed.filter(item => wanted.has(item))
+		})
+		.catch([])
+}
+
+/**
+ * /api/jobs search params. A bad value falls back to its default instead of
+ * failing, so a hand-edited URL, or one an AI wrote, still shows jobs. The
+ * client's URL filters use the same shape without `page`.
+ */
+export const JobsQuerySchema = z.object({
+	q: z.string().trim().max(100).catch(''),
+	tech: csvList([...TECH_IDS].sort(), value => value.toLowerCase()),
+	level: csvList(LEVELS, value => value.toUpperCase()),
+	since: z
+		.string()
+		.transform(value => value.toUpperCase())
+		.pipe(SinceSchema)
+		.optional()
+		.catch(undefined),
+	/** At least this many EUR a year. */
+	salary: z.coerce.number().int().min(1).max(1_000_000).optional().catch(undefined),
+	source: SourceIdSchema.optional().catch(undefined),
+	page: z.coerce.number().int().min(1).max(MAX_PAGE).catch(1)
+})
+
+/** A URL's search params as JobsQuerySchema reads them: a list may also repeat its key (tech=a&tech=b). */
+export function paramsToQuery(params: URLSearchParams) {
+	return {
+		...Object.fromEntries(params),
+		tech: params.getAll('tech').join(','),
+		level: params.getAll('level').join(',')
+	}
+}
+
+/**
+ * Search params as a query string whose lists keep their commas, as people and AIs write them: a query
+ * needs no escaping for ",", and a typed "%" is already "%25", so every "%2C" here was a comma.
+ */
+export function toQueryString(params: URLSearchParams) {
+	return params.toString().replaceAll('%2C', ',')
+}
+
+export type JobsQuery = z.infer<typeof JobsQuerySchema>
+
+/** One /api/jobs response. */
+export type JobsPage = { jobs: Job[]; page: number; has_more: boolean; took_ms: number }

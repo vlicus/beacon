@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createClient } from '@supabase/supabase-js'
-import { JobsQuerySchema, MAX_PAGE, type Job, type ScraperLog } from '@lib/schemas'
+import type { Job } from '@lib/schemas/job'
+import { JobsQuerySchema, MAX_PAGE } from '@lib/schemas/jobs-query'
+import type { ScraperLog } from '@lib/schemas/scraper-log'
 import { PAGE_SIZE, queryJobs, queryLatestRuns } from '@lib/jobs'
 
 /** A client whose requests never leave the process: it records each URL and JSON body and answers with `rows`. */

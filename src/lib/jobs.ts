@@ -1,7 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { SOURCE_IDS } from '@lib/sources'
-import { JobSchema, MAX_PAGE, ScraperLogSchema, SINCE_DAYS, type JobsPage, type JobsQuery, type ScraperLog, type SourcesResponse } from '@lib/schemas'
+import { JobSchema } from '@lib/schemas/job'
+import { MAX_PAGE, SINCE_DAYS, type JobsPage, type JobsQuery } from '@lib/schemas/jobs-query'
+import { ScraperLogSchema, type ScraperLog, type SourcesResponse } from '@lib/schemas/scraper-log'
 
 // Reads for /api/jobs and /api/sources. The client comes in as a parameter, so tests can pass a fake one.
 

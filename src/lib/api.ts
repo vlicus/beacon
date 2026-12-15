@@ -1,5 +1,6 @@
 import type { z } from 'zod'
-import { JobsQuerySchema, toQueryString, type JobsPage, type SourcesResponse } from '@lib/schemas'
+import { JobsQuerySchema, toQueryString, type JobsPage } from '@lib/schemas/jobs-query'
+import type { SourcesResponse } from '@lib/schemas/scraper-log'
 
 // Browser side of /api. The responses come from our own Route Handlers, which already validated the rows.
 

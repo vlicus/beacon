@@ -11,7 +11,8 @@ import { Label } from '@components/ui/label'
 import { Select } from '@components/ui/select'
 import { ToggleGroup } from '@components/ui/toggle-group'
 import { filtersToQuery, type JobFilters } from '@lib/api'
-import { LEVELS, SinceSchema } from '@lib/schemas'
+import { LEVELS } from '@lib/schemas/job'
+import { SinceSchema } from '@lib/schemas/jobs-query'
 
 /** Minimum yearly salary options, in EUR. */
 const SALARY_STEPS = [30_000, 40_000, 50_000, 60_000, 80_000, 100_000]

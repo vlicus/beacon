@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { getPathname, usePathname, useRouter } from '@i18n/navigation'
 import { LOCALE_COOKIE_MAX_AGE, LOCALE_NAMES, routing } from '@i18n/routing'
-import { toQueryString } from '@lib/schemas'
+import { toQueryString } from '@lib/schemas/jobs-query'
 
 /** Switching language keeps the page's query, such as the job filters a link from an AI brings. */
 export function LocaleSwitcher() {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { filtersToQuery, JobFiltersSchema } from '@lib/api'
-import { JobsQuerySchema, paramsToQuery } from '@lib/schemas'
+import { JobsQuerySchema, paramsToQuery } from '@lib/schemas/jobs-query'
 
 test("JobsQuerySchema tidies lists written by hand or by an AI and drops what it doesn't know", () => {
 	const query = JobsQuerySchema.parse({

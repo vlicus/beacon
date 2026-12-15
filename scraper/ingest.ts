@@ -1,6 +1,6 @@
 import { convert, type HtmlToTextOptions } from 'html-to-text'
 import { z } from 'zod'
-import { DESCRIPTION_MAX, JobInputSchema, type JobInput } from '@lib/schemas'
+import { DESCRIPTION_MAX, JobInputSchema, type JobInput } from '@lib/schemas/job'
 import type { SourceId } from '@lib/sources'
 
 /** A job source. fetchJobs returns jobs in JobInput's shape; the runner validates them. */

@@ -6,7 +6,7 @@ import { JobList } from '@components/job-list'
 import { SearchForm } from '@components/search-form'
 import { SourcesStatus } from '@components/sources-status'
 import { JobFiltersSchema } from '@lib/api'
-import { paramsToQuery } from '@lib/schemas'
+import { paramsToQuery } from '@lib/schemas/jobs-query'
 
 // staleTime matches the CDN's s-maxage. The data changes twice a day, so returning to the tab
 // does not refetch every loaded page.

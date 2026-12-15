@@ -4,7 +4,7 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { ExternalLinkIcon } from 'lucide-react'
 import { JobMeta } from '@components/job-meta'
 import { JobSheet } from '@components/job-sheet'
-import type { Job } from '@lib/schemas'
+import type { Job } from '@lib/schemas/job'
 import { SOURCES } from '@lib/sources'
 import { cn } from '@lib/utils'
 
