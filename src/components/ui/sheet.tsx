@@ -7,23 +7,24 @@ import { XIcon } from 'lucide-react'
 
 import type { ComponentProps } from 'react'
 
-function Root({ ...props }: SheetPrimitive.Root.Props) {
-	return <SheetPrimitive.Root data-slot='sheet' {...props} />
+function Root(context: SheetPrimitive.Root.Props) {
+	return <SheetPrimitive.Root data-slot='sheet' {...context} />
 }
 
-function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {
-	return <SheetPrimitive.Trigger data-slot='sheet-trigger' {...props} />
+function SheetTrigger(context: SheetPrimitive.Trigger.Props) {
+	return <SheetPrimitive.Trigger data-slot='sheet-trigger' {...context} />
 }
 
-function SheetClose({ ...props }: SheetPrimitive.Close.Props) {
-	return <SheetPrimitive.Close data-slot='sheet-close' {...props} />
+function SheetClose(context: SheetPrimitive.Close.Props) {
+	return <SheetPrimitive.Close data-slot='sheet-close' {...context} />
 }
 
-function SheetPortal({ ...props }: SheetPrimitive.Portal.Props) {
-	return <SheetPrimitive.Portal data-slot='sheet-portal' {...props} />
+function SheetPortal(context: SheetPrimitive.Portal.Props) {
+	return <SheetPrimitive.Portal data-slot='sheet-portal' {...context} />
 }
 
-function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
+function SheetOverlay(context: SheetPrimitive.Backdrop.Props) {
+	const { className, ...props } = context
 	return (
 		<SheetPrimitive.Backdrop
 			data-slot='sheet-overlay'
@@ -36,19 +37,15 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
 	)
 }
 
-function SheetContent({
-	className,
-	children,
-	side = 'right',
-	showCloseButton = true,
-	closeLabel = 'Close',
-	...props
-}: SheetPrimitive.Popup.Props & {
-	side?: 'top' | 'right' | 'bottom' | 'left'
-	showCloseButton?: boolean
-	/** The close button's accessible name, in the page's language. */
-	closeLabel?: string
-}) {
+function SheetContent(
+	context: SheetPrimitive.Popup.Props & {
+		side?: 'top' | 'right' | 'bottom' | 'left'
+		showCloseButton?: boolean
+		/** The close button's accessible name, in the page's language. */
+		closeLabel?: string
+	}
+) {
+	const { className, children, side = 'right', showCloseButton = true, closeLabel = 'Close', ...props } = context
 	return (
 		<SheetPortal>
 			<SheetOverlay />
@@ -72,19 +69,23 @@ function SheetContent({
 	)
 }
 
-function SheetHeader({ className, ...props }: ComponentProps<'div'>) {
+function SheetHeader(context: ComponentProps<'div'>) {
+	const { className, ...props } = context
 	return <div data-slot='sheet-header' className={cn('flex flex-col gap-0.5 p-4', className)} {...props} />
 }
 
-function SheetFooter({ className, ...props }: ComponentProps<'div'>) {
+function SheetFooter(context: ComponentProps<'div'>) {
+	const { className, ...props } = context
 	return <div data-slot='sheet-footer' className={cn('mt-auto flex flex-col gap-2 p-4', className)} {...props} />
 }
 
-function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
+function SheetTitle(context: SheetPrimitive.Title.Props) {
+	const { className, ...props } = context
 	return <SheetPrimitive.Title data-slot='sheet-title' className={cn('font-heading text-base font-medium text-foreground', className)} {...props} />
 }
 
-function SheetDescription({ className, ...props }: SheetPrimitive.Description.Props) {
+function SheetDescription(context: SheetPrimitive.Description.Props) {
+	const { className, ...props } = context
 	return <SheetPrimitive.Description data-slot='sheet-description' className={cn('text-sm text-muted-foreground', className)} {...props} />
 }
 

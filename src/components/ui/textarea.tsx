@@ -1,7 +1,8 @@
 import { ComponentProps } from 'react'
 import { cn } from 'cn'
 
-function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
+function Textarea(context: ComponentProps<'textarea'>) {
+	const { className, ...props } = context
 	return (
 		<textarea
 			data-slot='textarea'

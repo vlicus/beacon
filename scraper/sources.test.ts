@@ -1,148 +1,147 @@
-import assert from "node:assert/strict";
-import { test } from "node:test";
-import { DESCRIPTION_MAX, JobInputSchema, JobSchema, type JobInput } from "@lib/schemas";
-import { findTechnologies } from "@lib/technologies";
-import body from "./fixtures/himalayas.json";
-import { prepare, toText } from "./ingest";
-import { fetchAllJobs, normalize } from "./sources/himalayas";
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { DESCRIPTION_MAX, JobInputSchema, JobSchema, type JobInput } from '@lib/schemas'
+import { findTechnologies } from '@lib/technologies'
+import body from './fixtures/himalayas.json'
+import { prepare, toText } from './ingest'
+import { fetchAllJobs, normalize } from './sources/himalayas'
 
 // A real search response from 2026-12-15, trimmed to four jobs: a tech job with a yearly salary, a tech job
 // with two seniorities and several countries, a job with no category, and a Sales job.
-const LEFTOVER_HTML = /<\/?[a-z][^>]*>|&(?:[a-z]+|#\d+);/i;
-const [salaried, senior, uncategorized, sales] = body.jobs;
+const LEFTOVER_HTML = /<\/?[a-z][^>]*>|&(?:[a-z]+|#\d+);/i
+const [salaried, senior, uncategorized, sales] = body.jobs
 
-const normalized = normalize(body);
-const jobs = normalized.jobs.map((job) => JobInputSchema.parse(job));
-const byId = (raw: { guid: string }) => jobs.find((job) => job.external_id === raw.guid);
+const normalized = normalize(body)
+const jobs = normalized.jobs.map(job => JobInputSchema.parse(job))
+const byId = (raw: { guid: string }) => jobs.find(job => job.external_id === raw.guid)
 
-test("himalayas: keeps tech and uncategorized jobs and drops the rest", () => {
-  assert.equal(normalized.received, 4);
-  assert.deepEqual(
-    jobs.map((job) => job.external_id),
-    [salaried.guid, senior.guid, uncategorized.guid],
-  );
-  assert.equal(byId(sales), undefined);
-});
+test('himalayas: keeps tech and uncategorized jobs and drops the rest', () => {
+	assert.equal(normalized.received, 4)
+	assert.deepEqual(
+		jobs.map(job => job.external_id),
+		[salaried.guid, senior.guid, uncategorized.guid]
+	)
+	assert.equal(byId(sales), undefined)
+})
 
-test("himalayas: every kept job is plain text and links to its applicationLink", () => {
-  for (const [raw, job] of [salaried, senior, uncategorized].map((raw) => [raw, byId(raw)] as const)) {
-    assert.ok(job);
-    assert.ok(job.description.length > 0);
-    assert.doesNotMatch(job.description, LEFTOVER_HTML);
-    assert.equal(job.url, raw.applicationLink);
-    assert.equal(job.work_mode, "REMOTE");
-    assert.equal(job.published_at, new Date(raw.pubDate * 1000).toISOString());
-    assert.deepEqual(job.technologies, findTechnologies(`${job.title}\n${job.description}`));
-  }
-});
+test('himalayas: every kept job is plain text and links to its applicationLink', () => {
+	for (const [raw, job] of [salaried, senior, uncategorized].map(raw => [raw, byId(raw)] as const)) {
+		assert.ok(job)
+		assert.ok(job.description.length > 0)
+		assert.doesNotMatch(job.description, LEFTOVER_HTML)
+		assert.equal(job.url, raw.applicationLink)
+		assert.equal(job.work_mode, 'REMOTE')
+		assert.equal(job.published_at, new Date(raw.pubDate * 1000).toISOString())
+		assert.deepEqual(job.technologies, findTechnologies(`${job.title}\n${job.description}`))
+	}
+})
 
-test("himalayas: categories become tags, and a job without one has none", () => {
-  assert.deepEqual(byId(salaried)?.tags, salaried.parentCategories);
-  assert.deepEqual(byId(uncategorized)?.tags, []);
-});
+test('himalayas: categories become tags, and a job without one has none', () => {
+	assert.deepEqual(byId(salaried)?.tags, salaried.parentCategories)
+	assert.deepEqual(byId(uncategorized)?.tags, [])
+})
 
-test("himalayas: no location restriction means worldwide (null); countries are joined with semicolons", () => {
-  assert.equal(byId(salaried)?.location, null);
-  // Some country names hold a comma ("Palestine, State of"), so a comma could not split them again.
-  assert.ok(senior.locationRestrictions.some((country) => country.includes(",")));
-  assert.equal(byId(senior)?.location, senior.locationRestrictions.join("; "));
-});
+test('himalayas: no location restriction means worldwide (null); countries are joined with semicolons', () => {
+	assert.equal(byId(salaried)?.location, null)
+	// Some country names hold a comma ("Palestine, State of"), so a comma could not split them again.
+	assert.ok(senior.locationRestrictions.some(country => country.includes(',')))
+	assert.equal(byId(senior)?.location, senior.locationRestrictions.join('; '))
+})
 
-test("himalayas: seniorities map to levels in level order", () => {
-  assert.deepEqual(senior.seniority, ["Manager", "Senior"]);
-  assert.deepEqual(byId(senior)?.levels, ["SENIOR", "LEAD"]);
-});
+test('himalayas: seniorities map to levels in level order', () => {
+	assert.deepEqual(senior.seniority, ['Manager', 'Senior'])
+	assert.deepEqual(byId(senior)?.levels, ['SENIOR', 'LEAD'])
+})
 
-test("himalayas: a yearly salary is kept in its own currency", () => {
-  const job = byId(salaried);
-  assert.equal(job?.salary_min, salaried.minSalary);
-  assert.equal(job?.salary_max, salaried.maxSalary);
-  assert.equal(job?.salary_currency, salaried.currency);
-});
+test('himalayas: a yearly salary is kept in its own currency', () => {
+	const job = byId(salaried)
+	assert.equal(job?.salary_min, salaried.minSalary)
+	assert.equal(job?.salary_max, salaried.maxSalary)
+	assert.equal(job?.salary_currency, salaried.currency)
+})
 
 /** A fetch that answers each page from `pages` (1-based) and records every request. */
 function fakeFetch(pages: (Response | (() => Response))[]) {
-  const requests: Request[] = [];
-  const fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-    const request = new Request(input, init);
-    requests.push(request);
-    const page = Number(new URL(request.url).searchParams.get("page"));
-    const answer = pages[page - 1];
-    if (typeof answer === "function") return answer();
-    return answer.clone();
-  };
-  return { fetch, requests };
+	const requests: Request[] = []
+	const fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+		const request = new Request(input, init)
+		requests.push(request)
+		const page = Number(new URL(request.url).searchParams.get('page'))
+		const answer = pages[page - 1]
+		if (typeof answer === 'function') return answer()
+		return answer.clone()
+	}
+	return { fetch, requests }
 }
 
-const page = (count: number) =>
-  Response.json({ jobs: Array.from({ length: count }, (_, i) => ({ ...salaried, guid: `${salaried.guid}-${count}-${i}` })) });
+const page = (count: number) => Response.json({ jobs: Array.from({ length: count }, (_, i) => ({ ...salaried, guid: `${salaried.guid}-${count}-${i}` })) })
 
-test("fetchAllJobs pages past a short page until an empty one, with the key on every request", async () => {
-  const { fetch, requests } = fakeFetch([page(3), page(1), page(2), page(0)]);
-  const sleeps: number[] = [];
-  const found = await fetchAllJobs({ fetch, sleep: async (ms) => void sleeps.push(ms), key: "test-key" });
+test('fetchAllJobs pages past a short page until an empty one, with the key on every request', async () => {
+	const { fetch, requests } = fakeFetch([page(3), page(1), page(2), page(0)])
+	const sleeps: number[] = []
+	const found = await fetchAllJobs({ fetch, sleep: async ms => void sleeps.push(ms), key: 'test-key' })
 
-  assert.equal(found.length, 6);
-  assert.equal(requests.length, 4);
-  for (const request of requests) assert.equal(request.headers.get("authorization"), "Bearer test-key");
-  assert.ok(sleeps.every((ms) => ms >= 1000));
-});
+	assert.equal(found.length, 6)
+	assert.equal(requests.length, 4)
+	for (const request of requests) assert.equal(request.headers.get('authorization'), 'Bearer test-key')
+	assert.ok(sleeps.every(ms => ms >= 1000))
+})
 
-test("fetchAllJobs waits Retry-After on a 429 and asks for the same page again", async () => {
-  let calls = 0;
-  const first = () => {
-    calls++;
-    if (calls === 1) return new Response(null, { status: 429, headers: { "Retry-After": "2" } });
-    return page(0);
-  };
-  const { fetch, requests } = fakeFetch([first]);
-  const sleeps: number[] = [];
-  await fetchAllJobs({ fetch, sleep: async (ms) => void sleeps.push(ms), key: "k" });
+test('fetchAllJobs waits Retry-After on a 429 and asks for the same page again', async () => {
+	let calls = 0
+	const first = () => {
+		calls++
+		if (calls === 1) return new Response(null, { status: 429, headers: { 'Retry-After': '2' } })
+		return page(0)
+	}
+	const { fetch, requests } = fakeFetch([first])
+	const sleeps: number[] = []
+	await fetchAllJobs({ fetch, sleep: async ms => void sleeps.push(ms), key: 'k' })
 
-  assert.deepEqual(sleeps, [2000]);
-  assert.deepEqual(
-    requests.map((r) => new URL(r.url).searchParams.get("page")),
-    ["1", "1"],
-  );
-});
+	assert.deepEqual(sleeps, [2000])
+	assert.deepEqual(
+		requests.map(r => new URL(r.url).searchParams.get('page')),
+		['1', '1']
+	)
+})
 
-test("fetchAllJobs fails on a server error", async () => {
-  const { fetch } = fakeFetch([new Response(null, { status: 500 })]);
-  await assert.rejects(fetchAllJobs({ fetch, sleep: async () => {}, key: "k" }), /500/);
-});
+test('fetchAllJobs fails on a server error', async () => {
+	const { fetch } = fakeFetch([new Response(null, { status: 500 })])
+	await assert.rejects(fetchAllJobs({ fetch, sleep: async () => {}, key: 'k' }), /500/)
+})
 
-test("JobSchema still reads a row whose technology left the dictionary", () => {
-  const row = {
-    ...(jobs[0] as JobInput),
-    technologies: ["retirada"],
-    id: "00000000-0000-4000-8000-000000000001",
-    first_seen_at: "2026-12-15T06:17:00+00:00",
-    last_seen_at: "2026-12-15T06:17:00+00:00",
-  };
-  assert.deepEqual(JobSchema.parse(row).technologies, ["retirada"]);
-});
+test('JobSchema still reads a row whose technology left the dictionary', () => {
+	const row = {
+		...(jobs[0] as JobInput),
+		technologies: ['retirada'],
+		id: '00000000-0000-4000-8000-000000000001',
+		first_seen_at: '2026-12-15T06:17:00+00:00',
+		last_seen_at: '2026-12-15T06:17:00+00:00'
+	}
+	assert.deepEqual(JobSchema.parse(row).technologies, ['retirada'])
+})
 
 test("JobInputSchema refuses an amount the integer salary columns can't hold", () => {
-  assert.equal(JobInputSchema.safeParse({ ...jobs[0], salary_max: 2_147_483_647 }).success, true);
-  assert.equal(JobInputSchema.safeParse({ ...jobs[0], salary_max: 2_147_483_648 }).success, false);
-  assert.equal(JobInputSchema.safeParse({ ...jobs[0], salary_eur: 2_147_483_648 }).success, false);
-});
+	assert.equal(JobInputSchema.safeParse({ ...jobs[0], salary_max: 2_147_483_647 }).success, true)
+	assert.equal(JobInputSchema.safeParse({ ...jobs[0], salary_max: 2_147_483_648 }).success, false)
+	assert.equal(JobInputSchema.safeParse({ ...jobs[0], salary_eur: 2_147_483_648 }).success, false)
+})
 
-test("toText caps a description at the schema limit without splitting an emoji", () => {
-  const text = toText(`<p>${"a".repeat(DESCRIPTION_MAX - 1)}😀 and more</p>`);
-  assert.equal(text.length, DESCRIPTION_MAX);
-  assert.ok(text.isWellFormed());
-});
+test('toText caps a description at the schema limit without splitting an emoji', () => {
+	const text = toText(`<p>${'a'.repeat(DESCRIPTION_MAX - 1)}😀 and more</p>`)
+	assert.equal(text.length, DESCRIPTION_MAX)
+	assert.ok(text.isWellFormed())
+})
 
-test("prepare drops invalid items and repeated ids", () => {
-  const job = jobs[0];
-  const result = prepare([job, { ...job }, null, { ...job, url: "not a url" }]);
-  assert.equal(result.jobs.length, 1);
-  assert.equal(result.invalid, 2);
-});
+test('prepare drops invalid items and repeated ids', () => {
+	const job = jobs[0]
+	const result = prepare([job, { ...job }, null, { ...job, url: 'not a url' }])
+	assert.equal(result.jobs.length, 1)
+	assert.equal(result.invalid, 2)
+})
 
-test("prepare fails a source whose jobs are all invalid, and names the first problem", () => {
-  const job = jobs[0];
-  assert.throws(() => prepare([{ ...job, url: "not a url" }, null]), /all 2 jobs are invalid[\s\S]*url/);
-  assert.deepEqual(prepare([]), { jobs: [], invalid: 0 });
-});
+test('prepare fails a source whose jobs are all invalid, and names the first problem', () => {
+	const job = jobs[0]
+	assert.throws(() => prepare([{ ...job, url: 'not a url' }, null]), /all 2 jobs are invalid[\s\S]*url/)
+	assert.deepEqual(prepare([]), { jobs: [], invalid: 0 })
+})

@@ -10,7 +10,10 @@ import { Button } from '@components/ui/button'
 import { Skeleton } from '@components/ui/skeleton'
 import { fetchJobsPage, type JobFilters } from '@lib/api'
 
-export function JobList({ filters }: { filters: JobFilters }) {
+type Props = { filters: JobFilters }
+
+export function JobList(context: Props) {
+	const { filters } = context
 	const t = useTranslations('Jobs')
 	const now = useNow()
 	const sentinel = useRef<HTMLDivElement>(null)

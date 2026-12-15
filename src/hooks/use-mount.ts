@@ -1,21 +1,21 @@
-"use client";
+'use client'
 
-import { useEffect, useEffectEvent } from "react";
-import type { EffectCallback } from "react";
+import { useEffect, useEffectEvent } from 'react'
+import type { EffectCallback } from 'react'
 
-type Callback = () => Promise<unknown | (() => unknown | undefined)>;
+type Callback = () => Promise<unknown | (() => unknown | undefined)>
 
 export function useMount(callback: EffectCallback | Callback) {
-  const handler = useEffectEvent(callback);
+	const handler = useEffectEvent(callback)
 
-  useEffect(() => {
-    const result = handler();
+	useEffect(() => {
+		const result = handler()
 
-    return () => {
-      if (typeof result !== "function") return;
-      result();
-    };
-  }, []);
+		return () => {
+			if (typeof result !== 'function') return
+			result()
+		}
+	}, [])
 }
 
-export default useMount;
+export default useMount

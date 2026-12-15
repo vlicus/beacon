@@ -17,11 +17,13 @@ const alertVariants = cva(
 	}
 )
 
-function Root({ className, variant, ...props }: ComponentProps<'div'> & VariantProps<typeof alertVariants>) {
+function Root(context: ComponentProps<'div'> & VariantProps<typeof alertVariants>) {
+	const { className, variant, ...props } = context
 	return <div data-slot='alert' role='alert' className={cn(alertVariants({ variant }), className)} {...props} />
 }
 
-function AlertTitle({ className, ...props }: ComponentProps<'div'>) {
+function AlertTitle(context: ComponentProps<'div'>) {
+	const { className, ...props } = context
 	return (
 		<div
 			data-slot='alert-title'
@@ -31,7 +33,8 @@ function AlertTitle({ className, ...props }: ComponentProps<'div'>) {
 	)
 }
 
-function AlertDescription({ className, ...props }: ComponentProps<'div'>) {
+function AlertDescription(context: ComponentProps<'div'>) {
+	const { className, ...props } = context
 	return (
 		<div
 			data-slot='alert-description'
@@ -44,7 +47,8 @@ function AlertDescription({ className, ...props }: ComponentProps<'div'>) {
 	)
 }
 
-function AlertAction({ className, ...props }: ComponentProps<'div'>) {
+function AlertAction(context: ComponentProps<'div'>) {
+	const { className, ...props } = context
 	return <div data-slot='alert-action' className={cn('absolute top-2 right-2', className)} {...props} />
 }
 

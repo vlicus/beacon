@@ -7,23 +7,24 @@ import { XIcon } from 'lucide-react'
 
 import type { ComponentProps } from 'react'
 
-function Root({ ...props }: DialogPrimitive.Root.Props) {
-	return <DialogPrimitive.Root data-slot='dialog' {...props} />
+function Root(context: DialogPrimitive.Root.Props) {
+	return <DialogPrimitive.Root data-slot='dialog' {...context} />
 }
 
-function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
-	return <DialogPrimitive.Trigger data-slot='dialog-trigger' {...props} />
+function DialogTrigger(context: DialogPrimitive.Trigger.Props) {
+	return <DialogPrimitive.Trigger data-slot='dialog-trigger' {...context} />
 }
 
-function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
-	return <DialogPrimitive.Portal data-slot='dialog-portal' {...props} />
+function DialogPortal(context: DialogPrimitive.Portal.Props) {
+	return <DialogPrimitive.Portal data-slot='dialog-portal' {...context} />
 }
 
-function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
-	return <DialogPrimitive.Close data-slot='dialog-close' {...props} />
+function DialogClose(context: DialogPrimitive.Close.Props) {
+	return <DialogPrimitive.Close data-slot='dialog-close' {...context} />
 }
 
-function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
+function DialogOverlay(context: DialogPrimitive.Backdrop.Props) {
+	const { className, ...props } = context
 	return (
 		<DialogPrimitive.Backdrop
 			data-slot='dialog-overlay'
@@ -36,17 +37,14 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
 	)
 }
 
-function DialogContent({
-	className,
-	children,
-	showCloseButton = true,
-	closeLabel = 'Close',
-	...props
-}: DialogPrimitive.Popup.Props & {
-	showCloseButton?: boolean
-	/** The close button shows only an icon: pass its translated name, as SheetContent does. */
-	closeLabel?: string
-}) {
+function DialogContent(
+	context: DialogPrimitive.Popup.Props & {
+		showCloseButton?: boolean
+		/** The close button shows only an icon: pass its translated name, as SheetContent does. */
+		closeLabel?: string
+	}
+) {
+	const { className, children, showCloseButton = true, closeLabel = 'Close', ...props } = context
 	return (
 		<DialogPortal>
 			<DialogOverlay />
@@ -69,18 +67,17 @@ function DialogContent({
 	)
 }
 
-function DialogHeader({ className, ...props }: ComponentProps<'div'>) {
+function DialogHeader(context: ComponentProps<'div'>) {
+	const { className, ...props } = context
 	return <div data-slot='dialog-header' className={cn('flex flex-col gap-2', className)} {...props} />
 }
 
-function DialogFooter({
-	className,
-	showCloseButton = false,
-	children,
-	...props
-}: React.ComponentProps<'div'> & {
-	showCloseButton?: boolean
-}) {
+function DialogFooter(
+	context: React.ComponentProps<'div'> & {
+		showCloseButton?: boolean
+	}
+) {
+	const { className, showCloseButton = false, children, ...props } = context
 	return (
 		<div
 			data-slot='dialog-footer'
@@ -92,11 +89,13 @@ function DialogFooter({
 	)
 }
 
-function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
+function DialogTitle(context: DialogPrimitive.Title.Props) {
+	const { className, ...props } = context
 	return <DialogPrimitive.Title data-slot='dialog-title' className={cn('font-heading text-base leading-none font-medium', className)} {...props} />
 }
 
-function DialogDescription({ className, ...props }: DialogPrimitive.Description.Props) {
+function DialogDescription(context: DialogPrimitive.Description.Props) {
+	const { className, ...props } = context
 	return (
 		<DialogPrimitive.Description
 			data-slot='dialog-description'

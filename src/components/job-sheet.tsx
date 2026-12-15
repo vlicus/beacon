@@ -9,8 +9,11 @@ import { SOURCES } from '@lib/sources'
 
 import type { Job } from '@lib/schemas'
 
+type Props = { job: Job; selectedTechs: string[] }
+
 /** The job's title, which opens its details in a side sheet. */
-export function JobSheet({ job, selectedTechs }: { job: Job; selectedTechs: string[] }) {
+export function JobSheet(context: Props) {
+	const { job, selectedTechs } = context
 	const t = useTranslations('Jobs')
 	const locale = useLocale()
 	const source = SOURCES[job.source].label
