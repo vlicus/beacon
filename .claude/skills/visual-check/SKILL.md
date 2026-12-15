@@ -11,7 +11,7 @@ description: Use after changing anything visible (layout, spacing, colours, a co
 
 | Axis | Values | How to set it |
 | --- | --- | --- |
-| Theme | light, dark | emulate `prefers-color-scheme` (see below) |
+| Theme | light, dark | emulate `prefers-color-scheme`, or click the theme button (see below) |
 | Width | 1440, 820, 390, 320 px | the browser viewport |
 | Locale | en, es | open `/en/…` or `/es/…`: the proxy stores the `NEXT_LOCALE` cookie and redirects to the bare URL |
 
@@ -59,7 +59,7 @@ await page.screenshot({ path: "es-390-dark.png" });
 
 After a client-side navigation (a link, or the language switcher), Next keeps the previous page in the DOM, hidden with `display: none` by React's `<Activity>`. A CSS locator then counts both pages: add `:visible` (`page.locator("[data-slot=combobox-chip]:visible")`) or use `getByRole`, which skips hidden content.
 
-**Theme.** There is no theme switch yet: the page follows the system through `prefers-color-scheme` (the `dark` variant in `src/app/globals.css`). In Playwright set `colorScheme: "dark"` or `"light"` on the context, or call `page.emulateMedia({ colorScheme })`. In a desktop browser, use DevTools → Rendering → "Emulate CSS media feature prefers-color-scheme".
+**Theme.** The `dark` variant in `src/app/globals.css` follows `<html data-theme>`, which an inline script in `<head>` sets before the first paint (`src/lib/theme.ts`): the choice saved by the header's theme button (`localStorage.theme`), else the system's `prefers-color-scheme`. In a fresh Playwright context nothing is saved, so set `colorScheme: "dark"` or `"light"` on the context, or call `page.emulateMedia({ colorScheme })`; the page follows a change live. A saved choice wins over the system: clear it with `localStorage.removeItem("theme")`. In a desktop browser, use the button, or DevTools → Rendering → "Emulate CSS media feature prefers-color-scheme" with nothing saved.
 
 **Widths.** A Playwright viewport is a real viewport, so any width works. In a desktop window that cannot go below about 500 px, load the page inside a fixed-width iframe instead:
 

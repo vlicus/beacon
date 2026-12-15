@@ -36,7 +36,7 @@ Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` answers 
    - A Server Component that reads `cookies()`, `headers()`, `searchParams` or the database without `use cache` also goes inside `<Suspense>`.
    - `pnpm build` fails when a boundary is missing.
 
-5. **Link.** Page links live in `SiteNav` (`src/components/layout/site-nav.tsx`, in the header next to the language switcher): `Link` from `@i18n/navigation`, `aria-current="page"` on the current one, and labels under `Header` in both catalogs. The header is tight at 320 px: a long label gets a short visible version below `sm`, with the full one kept as the accessible name (see `Header.ai` and `Header.aiShort`).
+5. **Link.** Page links live in `SiteNav` (`src/components/layout/site-nav.tsx`, in the header next to the language switcher): `Link` from `@i18n/navigation`, `aria-current="page"` on the current one, and labels under `Header` in both catalogs. The header is tight at 320 px (logo, page link, EN ES and the theme button, with only about 5 px to spare in Spanish): a long label gets a short visible version below `sm`, with the full one kept as the accessible name (see `Header.ai` and `Header.aiShort`). A new header link needs room made for it; measure at 320 px in both locales.
 
 6. **Components.** Put them in `src/components/<name>.tsx`, composed from `src/components/ui` (shadcn on Base UI) first. Imports use `@components/…`, `@lib/…` and `@hooks/…`, never `@/…`. Conditional JSX in Client Components uses `Render` (`src/components/render.tsx`), and values are chosen with `if` blocks, not ternaries.
 

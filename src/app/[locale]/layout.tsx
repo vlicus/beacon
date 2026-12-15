@@ -6,6 +6,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import { SiteHeader } from '@components/layout/site-header'
 import { routing } from '@i18n/routing'
+import { applyTheme } from '@lib/theme'
 import { cn } from '@lib/utils'
 import '../globals.css'
 
@@ -28,7 +29,11 @@ export default async function LocaleLayout(context: LayoutProps<'/[locale]'>) {
 	if (!hasLocale(routing.locales, locale)) notFound()
 
 	return (
-		<html lang={locale} className={cn(geistSans.variable, geistMono.variable, 'h-full antialiased')}>
+		// The inline script sets data-theme before the first paint; suppressHydrationWarning lets React keep it.
+		<html lang={locale} className={cn(geistSans.variable, geistMono.variable, 'h-full antialiased')} suppressHydrationWarning>
+			<head>
+				<script dangerouslySetInnerHTML={{ __html: `(${applyTheme})()` }} />
+			</head>
 			<body className='flex min-h-full flex-col'>
 				<NextIntlClientProvider>
 					<SiteHeader />

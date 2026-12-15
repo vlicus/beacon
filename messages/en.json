@@ -7,8 +7,9 @@
 		"home": "Beacon, go to home",
 		"language": "Language",
 		"ai": "Use Beacon with your AI",
-		"aiShort": "Your AI",
-		"mainNav": "Main"
+		"aiShort": "AI",
+		"mainNav": "Main",
+		"darkTheme": "Dark theme"
 	},
 	"Home": {
 		"title": "Remote tech jobs open to Spain",

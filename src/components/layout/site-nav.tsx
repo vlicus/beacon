@@ -16,7 +16,7 @@ export function SiteNav() {
 			<Link
 				href='/ai'
 				aria-current={current}
-				className='rounded-md px-2 py-1 font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:underline-offset-4'>
+				className='rounded-md px-1.5 py-1 font-medium sm:px-2 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:underline-offset-4'>
 				<span aria-hidden className='sm:hidden'>
 					{t('aiShort')}
 				</span>

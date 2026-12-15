@@ -41,7 +41,7 @@ The rules this project already follows, as a checklist to run against a new or c
 
 ## Colour and themes
 
-- The theme follows the system (`prefers-color-scheme`; there is no switch yet). Colours go through the CSS variables in `src/app/globals.css`: use the semantic classes (`text-primary`, `text-muted-foreground`, `bg-destructive`, `border-border`). A palette class or a literal hex does not change with the theme and needs a `dark:` counterpart.
+- The theme is `<html data-theme>`: the header's theme button (`theme-toggle.tsx`, a toggle with `aria-pressed` named "Tema oscuro") saves a choice in `localStorage`, and with none saved the page follows the system. Colours go through the CSS variables in `src/app/globals.css`: use the semantic classes (`text-primary`, `text-muted-foreground`, `bg-destructive`, `border-border`). A palette class or a literal hex does not change with the theme and needs a `dark:` counterpart.
 - Brand contrast:
   - In light, `--primary` is `#1d4ed8`, with white text at 6.7:1. The lighter logo blues (`#0284c7`, `#06b6d4`) stay decorative on white.
   - In dark, `--primary` is `#06b6d4`, with `#020617` text at 8.4:1.
@@ -55,13 +55,13 @@ The rules this project already follows, as a checklist to run against a new or c
 
 ## Structure
 
-- Each page renders its own `<main>` (`src/app/[locale]/page.tsx`). There is no skip link yet; the header has three links before the content.
+- Each page renders its own `<main>` (`src/app/[locale]/page.tsx`). There is no skip link yet; the header has four links and the theme button before the content.
 - `<html lang>` follows the locale (`src/app/[locale]/layout.tsx`). Do not hardcode a language anywhere else. A link to another language carries its own `lang` and `hrefLang` (`locale-switcher.tsx`).
 - Targets are at least 24×24 px (WCAG 2.5.8), and icon-only controls aim for 44 px on touch. A small control widens its hit area with an `after:` pseudo-element instead of growing: the 28 px close buttons of the Sheet and the Dialog reach 46 px with `after:absolute after:-inset-2.5` (the inset counts from inside the 1 px border). They also come first in the popup's DOM, so the tab order matches their place at the top, and the popup focuses them on open.
 
 ## How to check
 
-1. Tab through the page from the address bar. On the home page the order is logo, EN, ES, search box, Search, Tecnologías, the level group (one stop), Publicada, Salario mínimo, then each job's title and its "vía" link. Order is logical, focus is always visible, nothing is unreachable, and nothing traps focus except an open Sheet or Dialog.
+1. Tab through the page from the address bar. On the home page the order is logo, "Usa Beacon con tu IA", EN, ES, the theme button, search box, Search, Tecnologías, the level group (one stop), Publicada, Salario mínimo, then each job's title and its "vía" link. Order is logical, focus is always visible, nothing is unreachable, and nothing traps focus except an open Sheet or Dialog.
 2. Operate the component with Enter, Space, the arrow keys and Escape. For a Sheet: Enter on a title opens it, focus moves inside, Escape closes it and focus is back on the title.
 3. Turn on "reduce motion": in the OS, in DevTools (Rendering panel), or with `reducedMotion: "reduce"` on a Playwright context. Reload.
 4. Look at both themes (see the `visual-check` skill).
