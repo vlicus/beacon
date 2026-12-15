@@ -2,28 +2,23 @@
 
 import { useId } from "react";
 import { useTranslations } from "next-intl";
-import {
-  Combobox,
-  ComboboxChip,
-  ComboboxChips,
-  ComboboxChipsInput,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxValue,
-  useComboboxAnchor,
-} from "@components/ui/combobox";
+import { Combobox } from "@components/ui/combobox";
 import { Label } from "@components/ui/label";
 import { TECH_IDS, TECHNOLOGIES, type TechId } from "@lib/technologies";
 
 const techLabel = (tech: TechId) => TECHNOLOGIES[tech].label;
 
+type Props = {
+  value: TechId[];
+  onChange(ids: TechId[]): void;
+};
+
 /** The technologies the ingest detects, as removable chips. Typing filters the list by name. */
-export function TechFilter({ value, onChange }: { value: TechId[]; onChange(ids: TechId[]): void }) {
+export function TechFilter(context: Props) {
+  const { value, onChange } = context;
   const t = useTranslations("Jobs");
   const id = useId();
-  const anchor = useComboboxAnchor();
+  const anchor = Combobox.Hook();
 
   // With chips in the box the input is narrow, and a placeholder there would be cut off.
   let placeholder: string | undefined;
@@ -32,31 +27,40 @@ export function TechFilter({ value, onChange }: { value: TechId[]; onChange(ids:
   return (
     <div className="grid min-w-64 flex-1 gap-1.5">
       <Label htmlFor={id}>{t("techLabel")}</Label>
-      <Combobox multiple items={TECH_IDS} value={value} onValueChange={onChange} itemToStringLabel={techLabel}>
-        <ComboboxChips ref={anchor}>
-          <ComboboxValue>
+      <Combobox
+        multiple
+        items={TECH_IDS}
+        value={value}
+        onValueChange={onChange}
+        itemToStringLabel={techLabel}
+      >
+        <Combobox.Chips ref={anchor}>
+          <Combobox.Value>
             {(selected: TechId[]) => (
               <>
                 {selected.map((tech) => (
-                  <ComboboxChip key={tech} removeLabel={t("removeTech", { tech: techLabel(tech) })}>
+                  <Combobox.Chip
+                    key={tech}
+                    removeLabel={t("removeTech", { tech: techLabel(tech) })}
+                  >
                     {techLabel(tech)}
-                  </ComboboxChip>
+                  </Combobox.Chip>
                 ))}
-                <ComboboxChipsInput id={id} placeholder={placeholder} />
+                <Combobox.ChipsInput id={id} placeholder={placeholder} />
               </>
             )}
-          </ComboboxValue>
-        </ComboboxChips>
-        <ComboboxContent anchor={anchor}>
-          <ComboboxEmpty>{t("techEmpty")}</ComboboxEmpty>
-          <ComboboxList>
+          </Combobox.Value>
+        </Combobox.Chips>
+        <Combobox.Content anchor={anchor}>
+          <Combobox.Empty>{t("techEmpty")}</Combobox.Empty>
+          <Combobox.List>
             {(tech: TechId) => (
-              <ComboboxItem key={tech} value={tech}>
+              <Combobox.Item key={tech} value={tech}>
                 {techLabel(tech)}
-              </ComboboxItem>
+              </Combobox.Item>
             )}
-          </ComboboxList>
-        </ComboboxContent>
+          </Combobox.List>
+        </Combobox.Content>
       </Combobox>
     </div>
   );
