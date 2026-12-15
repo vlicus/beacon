@@ -1,128 +1,123 @@
-"use client";
+'use client'
 
-import { useEffect, useRef } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { useNow, useTranslations } from "next-intl";
-import Render from "@components/render";
-import { JobCard } from "@components/job-card";
-import { Alert, AlertDescription, AlertTitle } from "@components/ui/alert";
-import { Button } from "@components/ui/button";
-import { Skeleton } from "@components/ui/skeleton";
-import { fetchJobsPage, type JobFilters } from "@lib/api";
+import { useEffect, useRef } from 'react'
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { useNow, useTranslations } from 'next-intl'
+import Render from '@components/render'
+import { JobCard } from '@components/job-card'
+import { Alert } from '@components/ui/alert'
+import { Button } from '@components/ui/button'
+import { Skeleton } from '@components/ui/skeleton'
+import { fetchJobsPage, type JobFilters } from '@lib/api'
 
 export function JobList({ filters }: { filters: JobFilters }) {
-  const t = useTranslations("Jobs");
-  const now = useNow();
-  const sentinel = useRef<HTMLDivElement>(null);
-  // A new filters object is a new key: the list starts again from page 1.
-  const query = useInfiniteQuery({
-    queryKey: ["jobs", filters],
-    queryFn: ({ pageParam, signal }) => fetchJobsPage(filters, pageParam, signal),
-    initialPageParam: 1,
-    getNextPageParam: (last) => {
-      if (!last.has_more) return undefined;
-      return last.page + 1;
-    },
-  });
-  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = query;
+	const t = useTranslations('Jobs')
+	const now = useNow()
+	const sentinel = useRef<HTMLDivElement>(null)
+	// A new filters object is a new key: the list starts again from page 1.
+	const query = useInfiniteQuery({
+		queryKey: ['jobs', filters],
+		queryFn: ({ pageParam, signal }) => fetchJobsPage(filters, pageParam, signal),
+		initialPageParam: 1,
+		getNextPageParam: last => {
+			if (!last.has_more) return undefined
+			return last.page + 1
+		}
+	})
+	const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = query
 
-  // Loads the next page before the reader reaches the end. After a failed page it waits for the button.
-  useEffect(() => {
-    const target = sentinel.current;
-    if (!target || !hasNextPage || isFetchingNextPage || isFetchNextPageError) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        // One call can carry several entries (out, then back in): the last one is the current state.
-        if (entries[entries.length - 1].isIntersecting) fetchNextPage();
-      },
-      { rootMargin: "0px 0px 800px 0px" },
-    );
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
+	// Loads the next page before the reader reaches the end. After a failed page it waits for the button.
+	useEffect(() => {
+		const target = sentinel.current
+		if (!target || !hasNextPage || isFetchingNextPage || isFetchNextPageError) return
+		const observer = new IntersectionObserver(
+			entries => {
+				// One call can carry several entries (out, then back in): the last one is the current state.
+				if (entries[entries.length - 1].isIntersecting) fetchNextPage()
+			},
+			{ rootMargin: '0px 0px 800px 0px' }
+		)
+		observer.observe(target)
+		return () => observer.disconnect()
+	}, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage])
 
-  if (query.isPending) return <JobListSkeleton />;
-  if (!query.data) {
-    return (
-      <Alert variant="destructive">
-        <AlertTitle>{t("errorTitle")}</AlertTitle>
-        <AlertDescription className="grid gap-3">
-          <p>{t("errorHint")}</p>
-          <Button variant="outline" className="w-fit" onClick={() => query.refetch()}>
-            {t("retry")}
-          </Button>
-        </AlertDescription>
-      </Alert>
-    );
-  }
+	if (query.isPending) return <JobListSkeleton />
+	if (!query.data) {
+		return (
+			<Alert variant='destructive'>
+				<Alert.Title>{t('errorTitle')}</Alert.Title>
+				<Alert.Description className='grid gap-3'>
+					<p>{t('errorHint')}</p>
+					<Button variant='outline' className='w-fit' onClick={() => query.refetch()}>
+						{t('retry')}
+					</Button>
+				</Alert.Description>
+			</Alert>
+		)
+	}
 
-  // Offset pages can repeat a job when the scraper adds rows between two requests.
-  const jobs = [...new Map(query.data.pages.flatMap((page) => page.jobs).map((job) => [job.id, job])).values()];
-  if (jobs.length === 0) {
-    return (
-      <div role="status" className="grid gap-1 border-t py-10">
-        <p className="font-medium">{t("emptyTitle")}</p>
-        <p className="text-sm text-muted-foreground">{t("emptyHint")}</p>
-      </div>
-    );
-  }
+	// Offset pages can repeat a job when the scraper adds rows between two requests.
+	const jobs = [...new Map(query.data.pages.flatMap(page => page.jobs).map(job => [job.id, job])).values()]
+	if (jobs.length === 0) {
+		return (
+			<div role='status' className='grid gap-1 border-t py-10'>
+				<p className='font-medium'>{t('emptyTitle')}</p>
+				<p className='text-sm text-muted-foreground'>{t('emptyHint')}</p>
+			</div>
+		)
+	}
 
-  let moreLabel = t("loadMore");
-  if (isFetchingNextPage) moreLabel = t("loadingMore");
-  else if (isFetchNextPageError) moreLabel = t("retryMore");
-  const lastPage = query.data.pages[query.data.pages.length - 1];
+	let moreLabel = t('loadMore')
+	if (isFetchingNextPage) moreLabel = t('loadingMore')
+	else if (isFetchNextPageError) moreLabel = t('retryMore')
+	const lastPage = query.data.pages[query.data.pages.length - 1]
 
-  return (
-    <div>
-      <p role="status" className="pb-2 text-sm text-muted-foreground">
-        {t("summary", { count: jobs.length, ms: lastPage.took_ms })}
-      </p>
-      <ul className="divide-y border-y">
-        {jobs.map((job) => (
-          <li key={job.id}>
-            <JobCard job={job} now={now} selectedTechs={filters.tech} />
-          </li>
-        ))}
-      </ul>
-      <div ref={sentinel} className="py-6">
-        <Render value={hasNextPage}>
-          <Render.If>
-            {/* Stays focusable while loading, so a keyboard user who pressed it keeps their place. */}
-            <Button
-              variant="outline"
-              disabled={isFetchingNextPage}
-              focusableWhenDisabled
-              onClick={() => fetchNextPage()}
-            >
-              {moreLabel}
-            </Button>
-          </Render.If>
-          <Render.Else>
-            <p className="text-sm text-muted-foreground">{t("end")}</p>
-          </Render.Else>
-        </Render>
-      </div>
-    </div>
-  );
+	return (
+		<div>
+			<p role='status' className='pb-2 text-sm text-muted-foreground'>
+				{t('summary', { count: jobs.length, ms: lastPage.took_ms })}
+			</p>
+			<ul className='divide-y border-y'>
+				{jobs.map(job => (
+					<li key={job.id}>
+						<JobCard job={job} now={now} selectedTechs={filters.tech} />
+					</li>
+				))}
+			</ul>
+			<div ref={sentinel} className='py-6'>
+				<Render value={hasNextPage}>
+					<Render.If>
+						{/* Stays focusable while loading, so a keyboard user who pressed it keeps their place. */}
+						<Button variant='outline' disabled={isFetchingNextPage} focusableWhenDisabled onClick={() => fetchNextPage()}>
+							{moreLabel}
+						</Button>
+					</Render.If>
+					<Render.Else>
+						<p className='text-sm text-muted-foreground'>{t('end')}</p>
+					</Render.Else>
+				</Render>
+			</div>
+		</div>
+	)
 }
 
 /** Stable placeholder rows: the page's prerendered shell shows them until the list loads in the browser. */
 export function JobListSkeleton() {
-  const t = useTranslations("Jobs");
-  return (
-    <div>
-      <p role="status" className="sr-only">
-        {t("loading")}
-      </p>
-      <ul aria-hidden className="divide-y border-y">
-        {[0, 1, 2, 3, 4, 5].map((row) => (
-          <li key={row} className="grid gap-2 py-4">
-            <Skeleton className="h-5 w-2/3 motion-reduce:animate-none" />
-            <Skeleton className="h-4 w-1/3 motion-reduce:animate-none" />
-            <Skeleton className="h-4 w-1/4 motion-reduce:animate-none" />
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
+	const t = useTranslations('Jobs')
+	return (
+		<div>
+			<p role='status' className='sr-only'>
+				{t('loading')}
+			</p>
+			<ul aria-hidden className='divide-y border-y'>
+				{[0, 1, 2, 3, 4, 5].map(row => (
+					<li key={row} className='grid gap-2 py-4'>
+						<Skeleton className='h-5 w-2/3 motion-reduce:animate-none' />
+						<Skeleton className='h-4 w-1/3 motion-reduce:animate-none' />
+						<Skeleton className='h-4 w-1/4 motion-reduce:animate-none' />
+					</li>
+				))}
+			</ul>
+		</div>
+	)
 }
