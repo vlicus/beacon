@@ -5,6 +5,7 @@ import {
   JobSchema,
   MAX_PAGE,
   ScraperLogSchema,
+  SINCE_DAYS,
   type JobsPage,
   type JobsQuery,
   type ScraperLog,
@@ -15,25 +16,40 @@ import {
 
 export const PAGE_SIZE = 20;
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 /** For both routes. The CDN keys on the full URL, so each filter and page combination is cached on its own. */
 export const CACHE_CONTROL = "public, s-maxage=300, stale-while-revalidate=3600";
 
 // Explicit columns: `search` (a tsvector) is large and not in JobSchema.
 const JOB_COLUMNS = Object.keys(JobSchema.shape).join(",");
 
-export async function queryJobs(db: SupabaseClient, { q, remote, source, page }: JobsQuery): Promise<JobsPage> {
+/**
+ * One page of jobs from the search_jobs function (supabase/migrations), which filters and orders by
+ * matching technologies, then newest first. `now` is a parameter so a test can fix the date filter.
+ */
+export async function queryJobs(
+  db: SupabaseClient,
+  { q, tech, level, since, salary, source, page }: JobsQuery,
+  now = new Date(),
+): Promise<JobsPage> {
   const started = performance.now();
-  let request = db.from("jobs").select(JOB_COLUMNS);
-  if (q) request = request.textSearch("search", q, { type: "websearch", config: "english" });
-  if (remote) request = request.eq("remote", true);
-  if (source) request = request.eq("source", source);
+  let publishedSince = null;
+  if (since) publishedSince = new Date(now.getTime() - SINCE_DAYS[since] * DAY_MS).toISOString();
 
-  const offset = (page - 1) * PAGE_SIZE;
-  // One row past the page tells whether another page exists; id breaks ties so offsets never repeat a job.
-  const { data, error } = await request
-    .order("published_at", { ascending: false })
-    .order("id", { ascending: false })
-    .range(offset, offset + PAGE_SIZE);
+  // One row past the page tells whether another page exists.
+  const { data, error } = await db
+    .rpc("search_jobs", {
+      query: q,
+      tech_ids: tech,
+      level_ids: level,
+      published_since: publishedSince,
+      min_salary_eur: salary ?? null,
+      source_id: source ?? null,
+      page_offset: (page - 1) * PAGE_SIZE,
+      page_limit: PAGE_SIZE + 1,
+    })
+    .select(JOB_COLUMNS);
   if (error) throw new Error(`jobs query failed: ${error.message}`);
 
   const rows = z.array(JobSchema).parse(data);

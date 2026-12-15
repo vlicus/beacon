@@ -8,10 +8,13 @@ export const JobFiltersSchema = JobsQuerySchema.omit({ page: true });
 export type JobFilters = z.infer<typeof JobFiltersSchema>;
 
 /** The same filters always give the same string, so the page URL stays tidy and the CDN reuses its entries. */
-export function filtersToParams({ q, remote, source }: JobFilters) {
+export function filtersToParams({ q, tech, level, since, salary, source }: JobFilters) {
   const params = new URLSearchParams();
   if (q) params.set("q", q);
-  if (remote) params.set("remote", "1");
+  if (tech.length > 0) params.set("tech", tech.join(","));
+  if (level.length > 0) params.set("level", level.join(","));
+  if (since) params.set("since", since);
+  if (salary) params.set("salary", String(salary));
   if (source) params.set("source", source);
   return params;
 }

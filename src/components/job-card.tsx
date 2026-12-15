@@ -2,9 +2,7 @@
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { ExternalLinkIcon } from "lucide-react";
-import Render from "@components/render";
 import { companyLine, JobSheet } from "@components/job-sheet";
-import { Badge } from "@components/ui/badge";
 import type { Job } from "@lib/schemas";
 import { SOURCES } from "@lib/sources";
 import { cn } from "@lib/utils";
@@ -29,11 +27,6 @@ export function JobCard({ job, now }: { job: Job; now: Date }) {
         </h2>
         <p className="text-sm text-muted-foreground">{companyLine(job)}</p>
         <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <Render value={job.remote}>
-            <Render.If>
-              <Badge variant="secondary">{t("remote")}</Badge>
-            </Render.If>
-          </Render>
           <span>
             {t.rich("via", {
               source: SOURCES[job.source].label,

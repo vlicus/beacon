@@ -1,10 +1,11 @@
-# Loads the latest jobs into Supabase. Needs the SUPABASE_URL and SUPABASE_SECRET_KEY repository secrets.
+# Loads the latest jobs into Supabase. Needs the SUPABASE_URL, SUPABASE_SECRET_KEY and HIMALAYAS_SECRET_KEY
+# repository secrets.
 name: Ingest jobs
 
 on:
-  # Remotive allows at most 4 requests a day.
+  # Not minute 0: GitHub drops scheduled runs at the top of the hour under load.
   schedule:
-    - cron: "0 6,18 * * *"
+    - cron: "17 6,18 * * *"
   workflow_dispatch:
 
 permissions:
@@ -13,7 +14,8 @@ permissions:
 jobs:
   ingest:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # A full Himalayas pass is ~380 pages at about one a second.
+    timeout-minutes: 20
     steps:
       # Pinned to commits: this job holds the key that writes to the database.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -29,3 +31,4 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          HIMALAYAS_SECRET_KEY: ${{ secrets.HIMALAYAS_SECRET_KEY }}

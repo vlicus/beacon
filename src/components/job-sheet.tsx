@@ -46,23 +46,11 @@ export function JobSheet({ job }: { job: Job }) {
         <div className="grid gap-5 px-4 pb-8">
           <div className="grid gap-1 text-sm text-muted-foreground">
             <p>{t("published", { date: published })}</p>
-            <Render value={job.salary}>
-              <Render.If>
-                <p>{t("salary", { salary: job.salary ?? "" })}</p>
-              </Render.If>
-            </Render>
           </div>
 
-          <Render value={job.remote || job.tags.length > 0}>
+          <Render value={job.tags.length > 0}>
             <Render.If>
               <ul className="flex flex-wrap gap-1.5">
-                <Render value={job.remote}>
-                  <Render.If>
-                    <li>
-                      <Badge variant="secondary">{t("remote")}</Badge>
-                    </li>
-                  </Render.If>
-                </Render>
                 {job.tags.map((tag, i) => (
                   <li key={i}>
                     <Badge variant="outline">{tag}</Badge>

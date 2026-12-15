@@ -7,7 +7,6 @@ import { Button } from "@components/ui/button";
 import { Input } from "@components/ui/input";
 import { Label } from "@components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@components/ui/select";
-import { Switch } from "@components/ui/switch";
 import { filtersToParams, type JobFilters } from "@lib/api";
 import { SOURCE_IDS, SOURCES } from "@lib/sources";
 
@@ -78,20 +77,6 @@ export function SearchForm({ filters }: { filters: JobFilters }) {
           ))}
         </SelectContent>
       </Select>
-
-      <div className="flex h-8 items-center gap-2">
-        <Switch
-          id={`${id}-remote`}
-          aria-labelledby={`${id}-remote-label`}
-          // The default light track is about 1.2:1 on white; this grey keeps the off switch visible (4.7:1).
-          className="data-unchecked:bg-muted-foreground"
-          checked={filters.remote}
-          onCheckedChange={(remote) => apply({ remote })}
-        />
-        <Label id={`${id}-remote-label`} htmlFor={`${id}-remote`}>
-          {t("remoteOnly")}
-        </Label>
-      </div>
     </form>
   );
 }

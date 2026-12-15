@@ -7,11 +7,16 @@ import { sources } from "./sources";
 // `pnpm ingest`: GitHub Actions runs it twice a day; locally it reads .env.
 
 const UPSERT_BATCH = 500;
-const KEEP_DAYS = 7;
+// Each run walks the whole feed, so a closed job stops being seen; two days ride out three failed runs.
+const KEEP_DAYS = 2;
 
-// A wrong key fails here, before the run spends one of Remotive's 4 daily requests.
+// A missing or wrong key fails here, before any request. The Himalayas adapter reads its key from the env.
 const env = z
-  .object({ SUPABASE_URL: z.httpUrl(), SUPABASE_SECRET_KEY: z.string().startsWith("sb_secret_") })
+  .object({
+    SUPABASE_URL: z.httpUrl(),
+    SUPABASE_SECRET_KEY: z.string().startsWith("sb_secret_"),
+    HIMALAYAS_SECRET_KEY: z.string().min(1),
+  })
   .parse(process.env);
 
 // The secret key bypasses RLS: the scraper is the only writer.
