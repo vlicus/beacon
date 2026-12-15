@@ -10,5 +10,36 @@
   "Home": {
     "title": "Encuentra ofertas y comprueba tu encaje",
     "subtitle": "Ofertas recientes de varias fuentes, un tracker privado de candidaturas y análisis de tu CV con tu propia key de IA. Nada sale de tu navegador salvo lo que decidas analizar."
+  },
+  "Jobs": {
+    "searchLabel": "Buscar ofertas",
+    "searchPlaceholder": "Puesto, empresa o tecnología",
+    "searchButton": "Buscar",
+    "sourceLabel": "Fuente",
+    "allSources": "Todas las fuentes",
+    "remoteOnly": "Solo remoto",
+    "summary": "{count, plural, one {Mostrando # oferta} other {Mostrando # ofertas}}. Consulta en {ms} ms.",
+    "remote": "Remoto",
+    "via": "vía <link>{source}</link>",
+    "newTab": "(se abre en una pestaña nueva)",
+    "published": "Publicada el {date}",
+    "salary": "Salario: {salary}",
+    "openJob": "Ver la oferta en {source}",
+    "close": "Cerrar",
+    "loading": "Cargando ofertas…",
+    "loadMore": "Cargar más ofertas",
+    "loadingMore": "Cargando más ofertas…",
+    "retryMore": "No se pudieron cargar más ofertas. Reintentar",
+    "end": "No hay más ofertas con estos filtros.",
+    "emptyTitle": "Ninguna oferta coincide con tu búsqueda",
+    "emptyHint": "Prueba con otras palabras, otra fuente o quita el filtro de remoto.",
+    "errorTitle": "No se pudieron cargar las ofertas",
+    "errorHint": "Comprueba tu conexión y vuelve a intentarlo.",
+    "retry": "Reintentar"
+  },
+  "Sources": {
+    "label": "Estado de las fuentes",
+    "updated": "{source}: {count, plural, one {# oferta} other {# ofertas}}, actualizada {time}",
+    "failed": "{source}: la última actualización falló {time}"
   }
 }

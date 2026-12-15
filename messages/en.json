@@ -10,5 +10,36 @@
   "Home": {
     "title": "Find jobs and check your fit",
     "subtitle": "Fresh offers from several sources, a private application tracker and CV analysis with your own AI key. Nothing leaves your browser except what you choose to analyze."
+  },
+  "Jobs": {
+    "searchLabel": "Search jobs",
+    "searchPlaceholder": "Role, company or technology",
+    "searchButton": "Search",
+    "sourceLabel": "Source",
+    "allSources": "All sources",
+    "remoteOnly": "Remote only",
+    "summary": "{count, plural, one {Showing # job} other {Showing # jobs}}. Query took {ms} ms.",
+    "remote": "Remote",
+    "via": "via <link>{source}</link>",
+    "newTab": "(opens in a new tab)",
+    "published": "Published on {date}",
+    "salary": "Salary: {salary}",
+    "openJob": "View the job on {source}",
+    "close": "Close",
+    "loading": "Loading jobs…",
+    "loadMore": "Load more jobs",
+    "loadingMore": "Loading more jobs…",
+    "retryMore": "Couldn't load more jobs. Try again",
+    "end": "No more jobs match these filters.",
+    "emptyTitle": "No jobs match your search",
+    "emptyHint": "Try other words, another source, or turn off the remote filter.",
+    "errorTitle": "Couldn't load jobs",
+    "errorHint": "Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "Sources": {
+    "label": "Source status",
+    "updated": "{source}: {count, plural, one {# job} other {# jobs}}, updated {time}",
+    "failed": "{source}: last update failed {time}"
   }
 }

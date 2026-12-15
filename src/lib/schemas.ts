@@ -32,6 +32,9 @@ export const JobSchema = JobInputSchema.extend({
   last_seen_at: z.iso.datetime({ offset: true }),
 });
 
+/** The deepest /api/jobs page: 250 pages of 20 jobs. */
+export const MAX_PAGE = 250;
+
 /**
  * /api/jobs search params. A bad value falls back to its default instead of
  * failing, so a hand-edited URL still shows jobs. The client's URL filters use
@@ -41,7 +44,7 @@ export const JobsQuerySchema = z.object({
   q: z.string().trim().max(100).catch(""),
   remote: z.stringbool().catch(false),
   source: SourceIdSchema.optional().catch(undefined),
-  page: z.coerce.number().int().min(1).max(250).catch(1),
+  page: z.coerce.number().int().min(1).max(MAX_PAGE).catch(1),
 });
 
 export const ScraperLogSchema = z.object({

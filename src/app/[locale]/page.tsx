@@ -1,12 +1,20 @@
+import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
+import { JobBoard } from "@components/job-board";
+import { JobListSkeleton } from "@components/job-list";
 
 export default async function HomePage() {
   const t = await getTranslations("Home");
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-16">
-      <h1 className="text-3xl font-semibold tracking-tight text-balance">{t("title")}</h1>
-      <p className="mt-4 max-w-2xl text-lg text-pretty text-muted-foreground">{t("subtitle")}</p>
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:py-10">
+      <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{t("title")}</h1>
+      <p className="mt-2 max-w-2xl text-pretty text-muted-foreground">{t("subtitle")}</p>
+      <div className="mt-8">
+        <Suspense fallback={<JobListSkeleton />}>
+          <JobBoard />
+        </Suspense>
+      </div>
     </main>
   );
 }
