@@ -51,3 +51,9 @@ test("prepare drops invalid items and repeated ids", () => {
   assert.equal(jobs.length, 1);
   assert.equal(invalid, 2);
 });
+
+test("prepare fails a source whose jobs are all invalid, and names the first problem", () => {
+  const job = fixtures.remotive[0];
+  assert.throws(() => prepare([{ ...job, url: "not a url" }, null]), /all 2 jobs are invalid[\s\S]*url/);
+  assert.deepEqual(prepare([]), { jobs: [], invalid: 0 });
+});

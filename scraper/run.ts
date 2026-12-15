@@ -34,8 +34,10 @@ async function ingest(source: Source, seenAt: string) {
   };
   try {
     const items = await source.fetchJobs();
-    const { jobs, invalid } = prepare(items);
+    // Both counts go in first: prepare() throws when no job is valid, so then every job found is invalid.
     log.jobs_found = items.length;
+    log.jobs_invalid = items.length;
+    const { jobs, invalid } = prepare(items);
     log.jobs_invalid = invalid;
     for (let i = 0; i < jobs.length; i += UPSERT_BATCH) {
       // first_seen_at stays out of the payload, so an update keeps the first sighting.
