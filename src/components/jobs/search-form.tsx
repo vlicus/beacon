@@ -118,11 +118,13 @@ export function SearchForm(context: Props) {
 							<Select.Value />
 						</Select.Trigger>
 						<Select.Content>
-							{sinceItems.map(item => (
-								<Select.Item key={item.label} value={item.value}>
-									{item.label}
-								</Select.Item>
-							))}
+							<Select.Group>
+								{sinceItems.map(item => (
+									<Select.Item key={item.label} value={item.value}>
+										{item.label}
+									</Select.Item>
+								))}
+							</Select.Group>
 						</Select.Content>
 					</Select>
 				</div>
@@ -134,11 +136,13 @@ export function SearchForm(context: Props) {
 							<Select.Value />
 						</Select.Trigger>
 						<Select.Content>
-							{salaryItems.map(item => (
-								<Select.Item key={item.label} value={item.value}>
-									{item.label}
-								</Select.Item>
-							))}
+							<Select.Group>
+								{salaryItems.map(item => (
+									<Select.Item key={item.label} value={item.value}>
+										{item.label}
+									</Select.Item>
+								))}
+							</Select.Group>
 						</Select.Content>
 					</Select>
 				</div>
