@@ -125,11 +125,16 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    scrollbar-width: thin;
   }
   body {
     @apply bg-background text-foreground;
   }
   html {
     @apply font-sans;
+    /* The job list scrolls and /ai doesn't: without this, a classic scrollbar shifts the page when moving between them. */
+    scrollbar-gutter: stable;
+    /* Inherited by every scroller. The thumb is the control-border grey, 3:1 on the background in both themes. */
+    scrollbar-color: var(--input) transparent;
   }
 }
