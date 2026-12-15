@@ -4,6 +4,7 @@ import * as React from 'react'
 import { Combobox as ComboboxPrimitive } from '@base-ui/react'
 import { cn } from 'cn'
 
+import Render from '@components/render'
 import { Button } from '@components/ui/button'
 import { InputGroup } from '@components/ui/input-group'
 import { ChevronDownIcon, XIcon, CheckIcon } from 'lucide-react'
@@ -44,7 +45,7 @@ function ComboboxInput(
 		<InputGroup className={cn('w-auto', className)}>
 			<ComboboxPrimitive.Input render={<InputGroup.GroupInput disabled={disabled} />} {...props} />
 			<InputGroup.Addon align='inline-end'>
-				{showTrigger && (
+				<Render.If value={showTrigger}>
 					<InputGroup.Button
 						size='icon-xs'
 						variant='ghost'
@@ -53,8 +54,10 @@ function ComboboxInput(
 						className='group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent'
 						disabled={disabled}
 					/>
-				)}
-				{showClear && <ComboboxClear disabled={disabled} />}
+				</Render.If>
+				<Render.If value={showClear}>
+					<ComboboxClear disabled={disabled} />
+				</Render.If>
 			</InputGroup.Addon>
 			{children}
 		</InputGroup>
@@ -175,7 +178,7 @@ function ComboboxChip(
 			)}
 			{...props}>
 			{children}
-			{showRemove && (
+			<Render.If value={showRemove}>
 				<ComboboxPrimitive.ChipRemove
 					render={<Button variant='ghost' size='icon-xs' />}
 					className='-ml-1 opacity-50 hover:opacity-100'
@@ -183,7 +186,7 @@ function ComboboxChip(
 					aria-label={removeLabel}>
 					<XIcon className='pointer-events-none' />
 				</ComboboxPrimitive.ChipRemove>
-			)}
+			</Render.If>
 		</ComboboxPrimitive.Chip>
 	)
 }

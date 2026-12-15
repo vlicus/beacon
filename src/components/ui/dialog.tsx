@@ -2,6 +2,7 @@
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { cn } from 'cn'
+import Render from '@components/render'
 import { Button } from '@components/ui/button'
 import { XIcon } from 'lucide-react'
 
@@ -56,12 +57,12 @@ function DialogContent(
 				)}
 				{...props}>
 				{/* First in the DOM so the tab order matches its place at the top; `after:` widens the 28 px button to a 46 px target (it insets from inside the 1 px border). */}
-				{showCloseButton && (
+				<Render.If value={showCloseButton}>
 					<DialogPrimitive.Close data-slot='dialog-close' render={<Button variant='ghost' className='absolute top-2 right-2 after:absolute after:-inset-2.5' size='icon-sm' />}>
 						<XIcon aria-hidden />
 						<span className='sr-only'>{closeLabel}</span>
 					</DialogPrimitive.Close>
-				)}
+				</Render.If>
 				{children}
 			</DialogPrimitive.Popup>
 		</DialogPortal>
@@ -85,7 +86,9 @@ function DialogFooter(
 			className={cn('-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end', className)}
 			{...props}>
 			{children}
-			{showCloseButton && <DialogPrimitive.Close render={<Button variant='outline' />}>Close</DialogPrimitive.Close>}
+			<Render.If value={showCloseButton}>
+				<DialogPrimitive.Close render={<Button variant='outline' />}>Close</DialogPrimitive.Close>
+			</Render.If>
 		</div>
 	)
 }

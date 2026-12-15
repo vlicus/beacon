@@ -26,7 +26,8 @@ export function ThemeToggle() {
 	}, [])
 
 	function toggle() {
-		const next = dark ? 'light' : 'dark'
+		let next = 'dark'
+		if (dark) next = 'light'
 		localStorage.setItem('theme', next)
 		document.documentElement.dataset.theme = next
 	}
