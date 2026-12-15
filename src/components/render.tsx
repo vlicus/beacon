@@ -73,15 +73,15 @@ function RenderContent<T extends RenderValue>(context: RenderContentProps<T>) {
 
 function RenderIf(context: PropsWithChildren<{ value?: RenderValue }>) {
 	const { children } = context
-	const { value, provider } = useRender()
-
-	if (!provider && value) return children
+	let { value } = useRender()
+	if ('value' in context) value = context.value
 	if (value) return children
 }
 
-function RenderElse(context: PropsWithChildren) {
+function RenderElse(context: PropsWithChildren<{ value?: RenderValue }>) {
 	const { children } = context
-	const { value } = useRender()
+	let { value } = useRender()
+	if ('value' in context) value = context.value
 	if (!value) return children
 }
 

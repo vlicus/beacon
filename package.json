@@ -8,7 +8,7 @@
 		"start": "next start",
 		"lint": "eslint",
 		"typecheck": "tsc --noEmit",
-		"test": "tsx --test",
+		"test": "tsx --test \"**/*.test.ts\" \"**/*.test.tsx\"",
 		"ingest": "tsx --env-file-if-exists=.env scraper/run.ts"
 	},
 	"dependencies": {
