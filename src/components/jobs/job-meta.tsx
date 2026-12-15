@@ -2,40 +2,32 @@
 
 import { Fragment } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
+import { BanknoteIcon, LaptopIcon, SignalIcon } from 'lucide-react'
 import Render from '@components/render'
 import Badge from '@components/ui/badge'
 import { cardTechs, formatSalary, shortLocation } from '@lib/job-display'
-
 import type { Job } from '@lib/schemas/job'
-type Props = { job: Job; selectedTechs: string[]; full?: boolean }
+type Props = { job: Job; selectedTechs: string[] }
 
 /**
- * Where a job is open to, its salary and its badges (work mode, categories, levels, technologies).
- * The card shows a short version under the company; the Sheet, with `full`, every place and technology.
+ * The card's summary under the title: company and where it's open to, the facts the Sheet leads with (salary, level,
+ * work mode; a missing one is left out), then badges for the categories and technologies.
  */
 export function JobMeta(context: Props) {
-	const { job, full, selectedTechs } = context
+	const { job, selectedTechs } = context
 	const t = useTranslations('Jobs')
 	const locale = useLocale()
 
-	let placesMax = 3
-	let techsMax = 5
-	if (full) {
-		placesMax = Infinity
-		techsMax = Infinity
-	}
-
-	const places = shortLocation(job.location, placesMax)
+	const places = shortLocation(job.location)
 	let where = t('openToWorld')
 	if (places) where = t('openTo', { places: places.names.join(', '), more: places.more })
-	// The Sheet has the company in its header already.
-	let line = `${job.company} · ${where}`
-	if (full) line = where
+	const line = `${job.company} · ${where}`
 
+	const facts = []
 	const salary = formatSalary(job, locale)
-
-	let workMode
-	if (job.work_mode !== 'UNKNOWN') workMode = t(`workMode.${job.work_mode}`)
+	if (salary) facts.push({ key: 'salary', icon: BanknoteIcon, text: t('salaryPerYear', { salary }) })
+	if (job.levels.length > 0) facts.push({ key: 'level', icon: SignalIcon, text: job.levels.map(level => t(`levels.${level}`)).join(', ') })
+	if (job.work_mode !== 'UNKNOWN') facts.push({ key: 'mode', icon: LaptopIcon, text: t(`workMode.${job.work_mode}`) })
 
 	let categories = job.tags
 	if (categories.length === 0) categories = [t('uncategorized')]
@@ -43,30 +35,25 @@ export function JobMeta(context: Props) {
 	return (
 		<Fragment>
 			<p className='text-sm text-muted-foreground'>{line}</p>
-			<Render value={salary}>
+			<Render value={facts.length}>
 				<Render.If>
-					<p className='text-sm'>{t('salaryPerYear', { salary: salary ?? '' })}</p>
+					<ul className='flex flex-wrap gap-x-4 gap-y-1 pt-0.5 text-sm'>
+						{facts.map(fact => (
+							<li key={fact.key} className='inline-flex items-center gap-1.5'>
+								<fact.icon aria-hidden className='size-4 shrink-0 text-primary' />
+								{fact.text}
+							</li>
+						))}
+					</ul>
 				</Render.If>
 			</Render>
 			<ul className='flex flex-wrap gap-1.5 pt-1'>
-				<Render value={workMode}>
-					<Render.If>
-						<li>
-							<Badge variant='secondary'>{workMode}</Badge>
-						</li>
-					</Render.If>
-				</Render>
 				{categories.map(category => (
 					<li key={`category-${category}`}>
 						<Badge variant='secondary'>{category}</Badge>
 					</li>
 				))}
-				{job.levels.map(level => (
-					<li key={`level-${level}`}>
-						<Badge variant='secondary'>{t(`levels.${level}`)}</Badge>
-					</li>
-				))}
-				{cardTechs(job.technologies, selectedTechs, techsMax).map(tech => {
+				{cardTechs(job.technologies, selectedTechs).map(tech => {
 					// A technology the reader searched for is filled with the brand colour; the rest are outlined.
 					let variant: 'default' | 'outline' = 'outline'
 					if (tech.selected) variant = 'default'

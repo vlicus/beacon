@@ -1,24 +1,67 @@
 'use client'
 
+import { useId } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { ExternalLinkIcon } from 'lucide-react'
-import { JobMeta } from '@components/jobs/job-meta'
+import { BanknoteIcon, ChevronDownIcon, ExternalLinkIcon, LaptopIcon, SignalIcon } from 'lucide-react'
+import Render from '@components/render'
+import Badge from '@components/ui/badge'
 import { buttonVariants } from '@components/ui/button'
 import { Sheet } from '@components/ui/sheet'
+import { cardTechs, descriptionBlocks, formatSalary, shortLocation, type DescriptionBlock } from '@lib/job-display'
 import { SOURCES } from '@lib/sources'
+import { cn } from '@lib/utils'
 
+import type { ComponentProps, ReactNode } from 'react'
 import type { Job } from '@lib/schemas/job'
 
 type Props = { job: Job; selectedTechs: string[] }
+type BadgeVariant = ComponentProps<typeof Badge>['variant']
 
-/** The job's title, which opens its details in a side sheet. */
+/** Countries listed before the rest fold away: a job can be open to more than a hundred. */
+const PLACES_SHOWN = 6
+
+const SECTION_TITLE = 'flex items-center gap-2 text-base font-semibold before:h-4 before:w-1 before:rounded-full before:bg-primary'
+
+/**
+ * The job's title, which opens its details in a side sheet: the three facts that decide a click first (salary, level,
+ * work mode), then the description, then what the card already showed, with every country and technology.
+ */
 export function JobSheet(context: Props) {
 	const { job, selectedTechs } = context
 	const t = useTranslations('Jobs')
 	const locale = useLocale()
+	const id = useId()
 	const source = SOURCES[job.source].label
 	// The browser's own Intl uses the reader's time zone; next-intl's would use the server's.
 	const published = new Date(job.published_at).toLocaleString(locale, { dateStyle: 'long', timeStyle: 'short' })
+
+	const salary = formatSalary(job, locale)
+	let level
+	if (job.levels.length > 0) level = job.levels.map(item => t(`levels.${item}`)).join(', ')
+	let workMode
+	if (job.work_mode !== 'UNKNOWN') workMode = t(`workMode.${job.work_mode}`)
+	const facts = [
+		{ key: 'salary', icon: BanknoteIcon, label: t('salaryLabel'), value: salary, wide: true },
+		{ key: 'level', icon: SignalIcon, label: t('levelLabel'), value: level, wide: false },
+		{ key: 'mode', icon: LaptopIcon, label: t('workModeLabel'), value: workMode, wide: false }
+	]
+
+	const places = shortLocation(job.location, Infinity)
+	let shownPlaces = t('anywhere')
+	let hiddenPlaces: string[] = []
+	if (places) {
+		shownPlaces = places.names.slice(0, PLACES_SHOWN).join(', ')
+		hiddenPlaces = places.names.slice(PLACES_SHOWN)
+	}
+	let categories = job.tags
+	if (categories.length === 0) categories = [t('uncategorized')]
+	// A technology the reader searched for is filled with the brand colour; the rest are outlined, as on the card.
+	const techItems = cardTechs(job.technologies, selectedTechs, Infinity).map(tech => {
+		let variant: BadgeVariant = 'outline'
+		if (tech.selected) variant = 'default'
+		return { key: tech.id, label: tech.label, variant }
+	})
+	const blocks = descriptionBlocks(job.description)
 
 	return (
 		<Sheet>
@@ -26,27 +69,138 @@ export function JobSheet(context: Props) {
 				{job.title}
 			</Sheet.Trigger>
 			<Sheet.Content closeLabel={t('close')} className='overflow-y-auto motion-reduce:transition-none data-[side=right]:w-full data-[side=right]:sm:max-w-xl'>
-				<Sheet.Header className='pr-12'>
+				<Sheet.Header className='pr-12 pb-0'>
 					<Sheet.Title className='text-lg leading-snug text-pretty'>{job.title}</Sheet.Title>
 					<Sheet.Description>{job.company}</Sheet.Description>
 				</Sheet.Header>
 
-				<div className='grid gap-5 px-4 pb-8'>
-					<div className='grid gap-1'>
-						<JobMeta job={job} selectedTechs={selectedTechs} full />
-						<p className='pt-1 text-sm text-muted-foreground'>{t('published', { date: published })}</p>
-					</div>
+				<div className='grid gap-8 px-4 pb-2'>
+					<dl className='grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg border border-primary/25 bg-primary/5 p-3 sm:grid-cols-[1.4fr_1fr_1fr]'>
+						{facts.map(fact => (
+							// The icon sits in the padding: a dl's div may hold only its dt and dd.
+							<div key={fact.key} className={cn('relative grid min-h-8 content-start gap-0.5 pl-10', fact.wide && 'col-span-2 sm:col-span-1')}>
+								<dt className='text-xs text-muted-foreground'>
+									<span aria-hidden className='absolute top-0 left-0 grid size-8 place-items-center rounded-md bg-primary/10 text-primary'>
+										<fact.icon className='size-4' />
+									</span>
+									{fact.label}
+								</dt>
+								<Render value={fact.value}>
+									<Render.If>
+										<dd className='font-medium'>{fact.value}</dd>
+									</Render.If>
+									<Render.Else>
+										<dd className='text-muted-foreground'>{t('notStated')}</dd>
+									</Render.Else>
+								</Render>
+							</div>
+						))}
+					</dl>
 
-					<a href={job.url} target='_blank' rel='noopener' className={buttonVariants({ className: 'w-fit' })}>
+					<Render value={blocks.length}>
+						<Render.If>
+							<section aria-labelledby={`${id}-description`} className='grid gap-3'>
+								<h3 id={`${id}-description`} className={SECTION_TITLE}>
+									{t('descriptionTitle')}
+								</h3>
+								<div className='grid gap-3 leading-relaxed text-pretty'>
+									{blocks.map((block, index) => (
+										<DescriptionPart key={index} block={block} />
+									))}
+								</div>
+							</section>
+						</Render.If>
+					</Render>
+
+					<section aria-labelledby={`${id}-details`} className='grid gap-4 border-t pt-6'>
+						<h3 id={`${id}-details`} className={SECTION_TITLE}>
+							{t('detailsTitle')}
+						</h3>
+						<dl className='grid gap-4'>
+							<Detail label={t('openToLabel')}>
+								<p>{shownPlaces}</p>
+								<Render value={hiddenPlaces.length}>
+									<Render.If>
+										<details className='group'>
+											<summary className='flex w-fit cursor-pointer list-none items-center gap-1 rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden'>
+												{t('morePlaces', { count: hiddenPlaces.length })}
+												<ChevronDownIcon aria-hidden className='size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none' />
+											</summary>
+											<p className='pt-1.5 text-muted-foreground'>{hiddenPlaces.join(', ')}</p>
+										</details>
+									</Render.If>
+								</Render>
+							</Detail>
+							<Detail label={t('categoriesLabel')}>
+								<BadgeList items={categories.map(category => ({ key: category, label: category, variant: 'secondary' }))} />
+							</Detail>
+							<Render value={techItems.length}>
+								<Render.If>
+									<Detail label={t('techLabel')}>
+										<BadgeList items={techItems} />
+									</Detail>
+								</Render.If>
+							</Render>
+							<Detail label={t('sinceLabel')}>
+								<p>{published}</p>
+							</Detail>
+						</dl>
+					</section>
+				</div>
+
+				{/* Stays in view however long the description is. */}
+				<Sheet.Footer className='sticky bottom-0 border-t bg-popover'>
+					<a href={job.url} target='_blank' rel='noopener' className={buttonVariants({ className: 'w-full' })}>
 						{t('openJob', { source })}
 						<ExternalLinkIcon aria-hidden />
 						<span className='sr-only'> {t('newTab')}</span>
 					</a>
-
-					{/* html-to-text can leave runs of blank lines; one is enough between paragraphs. */}
-					<div className='text-sm leading-relaxed whitespace-pre-line'>{job.description.replace(/\n{3,}/g, '\n\n')}</div>
-				</div>
+				</Sheet.Footer>
 			</Sheet.Content>
 		</Sheet>
+	)
+}
+
+function DescriptionPart(context: { block: DescriptionBlock }) {
+	const { block } = context
+	if (block.type === 'heading') return <h4 className='pt-2 font-semibold text-primary'>{block.text}</h4>
+	if (block.type === 'paragraph') return <p className='whitespace-pre-line'>{block.text}</p>
+	let List: 'ul' | 'ol' = 'ul'
+	let marker = 'list-disc'
+	if (block.ordered) {
+		List = 'ol'
+		marker = 'list-decimal'
+	}
+	return (
+		<List className={cn('grid gap-1.5 pl-5 marker:text-primary', marker)}>
+			{block.items.map((item, index) => (
+				<li key={index} className={cn(item.nested && 'ml-5 list-[circle]')}>
+					{item.text}
+				</li>
+			))}
+		</List>
+	)
+}
+
+function Detail(context: { label: string; children: ReactNode }) {
+	const { label, children } = context
+	return (
+		<div className='grid gap-1.5'>
+			<dt className='text-xs text-muted-foreground'>{label}</dt>
+			<dd className='grid gap-1.5'>{children}</dd>
+		</div>
+	)
+}
+
+function BadgeList(context: { items: { key: string; label: string; variant: BadgeVariant }[] }) {
+	const { items } = context
+	return (
+		<ul className='flex flex-wrap gap-1.5'>
+			{items.map(item => (
+				<li key={item.key}>
+					<Badge variant={item.variant}>{item.label}</Badge>
+				</li>
+			))}
+		</ul>
 	)
 }

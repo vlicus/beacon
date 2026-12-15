@@ -30,6 +30,47 @@ export function shortLocation(location: string | null, max = 3) {
 	return { names, more: places.length - names.length }
 }
 
+export type DescriptionBlock =
+	| { type: 'heading'; text: string }
+	| { type: 'paragraph'; text: string }
+	| { type: 'list'; ordered: boolean; items: { text: string; nested: boolean }[] }
+
+// html-to-text writes " * " (nested items indented further) and " 1. "; boards also paste "-", "•" and "·".
+const LIST_ITEM = /^(\s*)(?:[*•·-]|(\d+)[.)])\s+(.+)$/
+
+/** A paragraph that reads as a heading: one short line with no closing punctuation. A lead-in ending in ":" stays a paragraph. */
+const looksLikeHeading = (text: string) => !text.includes('\n') && text.length <= 60 && !/[.!?:;,]$/.test(text)
+
+/**
+ * The structure in a description stored as plain text: paragraphs split by blank lines, list items, and headings.
+ * A heading needs text after it, so a closing line like "Originally posted on Himalayas" stays a paragraph.
+ */
+export function descriptionBlocks(text: string) {
+	const blocks: DescriptionBlock[] = []
+	let afterBlank = true
+	for (const line of text.split('\n')) {
+		if (!line.trim()) {
+			afterBlank = true
+			continue
+		}
+		const last = blocks.at(-1)
+		const item = line.match(LIST_ITEM)
+		if (item) {
+			const ordered = item[2] !== undefined
+			const entry = { text: item[3].trim(), nested: item[1].length > 1 }
+			// Blank lines between items don't split a list.
+			if (last?.type === 'list' && last.ordered === ordered) last.items.push(entry)
+			else blocks.push({ type: 'list', ordered, items: [entry] })
+		} else if (last?.type === 'paragraph' && !afterBlank) last.text += `\n${line.trim()}`
+		else blocks.push({ type: 'paragraph', text: line.trim() })
+		afterBlank = false
+	}
+	return blocks.map((block, index) => {
+		if (block.type === 'paragraph' && index < blocks.length - 1 && looksLikeHeading(block.text)) return { ...block, type: 'heading' as const }
+		return block
+	})
+}
+
 /** The yearly salary in the job's own currency ("$60,000–$80,000"), or null if the job gives none. */
 export function formatSalary({ salary_min, salary_max, salary_currency }: Pick<Job, 'salary_min' | 'salary_max' | 'salary_currency'>, locale: string) {
 	const low = salary_min ?? salary_max
