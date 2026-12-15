@@ -57,7 +57,7 @@ await page.getByRole("status").filter({ hasText: "Mostrando" }).waitFor();
 await page.screenshot({ path: "es-390-dark.png" });
 ```
 
-After a client-side navigation (a link; the language switcher reloads the page), Next keeps the previous page in the DOM, hidden with `display: none` by React's `<Activity>`. A CSS locator then counts both pages: add `:visible` (`page.locator("[data-slot=combobox-chip]:visible")`) or use `getByRole`, which skips hidden content.
+After a client-side navigation (a link, or the language switcher), Next keeps the previous page in the DOM, hidden with `display: none` by React's `<Activity>`. A CSS locator then counts both pages: add `:visible` (`page.locator("[data-slot=combobox-chip]:visible")`) or use `getByRole`, which skips hidden content.
 
 **Theme.** There is no theme switch yet: the page follows the system through `prefers-color-scheme` (the `dark` variant in `src/app/globals.css`). In Playwright set `colorScheme: "dark"` or `"light"` on the context, or call `page.emulateMedia({ colorScheme })`. In a desktop browser, use DevTools → Rendering → "Emulate CSS media feature prefers-color-scheme".
 

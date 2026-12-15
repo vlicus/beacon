@@ -1,10 +1,10 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, type MouseEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { getPathname, usePathname } from "@i18n/navigation";
-import { LOCALE_NAMES, routing } from "@i18n/routing";
+import { getPathname, usePathname, useRouter } from "@i18n/navigation";
+import { LOCALE_COOKIE_MAX_AGE, LOCALE_NAMES, routing } from "@i18n/routing";
 import { toQueryString } from "@lib/schemas";
 
 /** Switching language keeps the page's query, such as the job filters a link from an AI brings. */
@@ -21,20 +21,37 @@ function LocaleLinksWithQuery() {
   return <LocaleLinks query={toQueryString(useSearchParams())} />;
 }
 
+// The same cookie the proxy writes (next-intl's name and SameSite), so either can overwrite the other.
+function storeLocale(locale: string) {
+  document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`;
+}
+
 function LocaleLinks({ query }: { query: string }) {
   const t = useTranslations("Header");
   const current = useLocale();
+  const router = useRouter();
   let href = usePathname();
   if (query) href += `?${query}`;
 
+  // Same URL, new cookie: the proxy now rewrites to the other language's prerendered page, and refresh
+  // swaps it in without a page load. No redirect, so the query's commas stay as they are.
+  function switchTo(event: MouseEvent, locale: string) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (locale === current) return;
+    storeLocale(locale);
+    router.refresh();
+  }
+
   return (
     <nav aria-label={t("language")} className="flex items-center gap-1 text-sm">
-      {/* A full page load of /es/…: the proxy stores the cookie and redirects to the bare URL. Next's client
-          navigation would re-encode the query's commas when it follows that redirect. */}
+      {/* The href is for a new tab or no JS: a full load of /es/…, where the proxy stores the cookie and
+          redirects to the bare URL. */}
       {routing.locales.map((locale) => (
         <a
           key={locale}
           href={getPathname({ href, locale, forcePrefix: true })}
+          onClick={(event) => switchTo(event, locale)}
           lang={locale}
           hrefLang={locale}
           aria-label={LOCALE_NAMES[locale]}
