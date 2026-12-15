@@ -31,7 +31,7 @@ All user-facing copy lives in `messages/en.json` and `messages/es.json`: one nes
 
 1. Every key goes in **both** files at the same nested path. Keep the two-space JSON indentation, and don't reorder or reformat unrelated keys.
 2. Write each locale naturally. Don't leave English text in `es.json`.
-3. No hardcoded user-facing text in components, including `aria-label`, `title`, `alt` and `sr-only` text. The temporary page `src/app/[locale]/dev/ai-check/` is the one exception: it is in Spanish and will be deleted.
+3. No hardcoded user-facing text in components, including `aria-label`, `title`, `alt` and `sr-only` text.
 4. Namespaces are PascalCase, one per area: `Metadata`, `Header`, `Home`, `Jobs`, `Sources`. Keys are camelCase. Look for an existing key before adding one.
 5. Values that are the same in every language stay in code, not in the catalogs. Source names and home pages live in `SOURCES` (`src/lib/sources.ts`), and locale names in `LOCALE_NAMES`.
 6. Metadata: `Metadata.title` and `Metadata.description` feed `generateMetadata` in the locale layout.
@@ -57,4 +57,4 @@ Then look at the copy in both locales at 390 and 1440 px (see the `visual-check`
 
 1. Add it to `locales` and `LOCALE_NAMES` in `src/i18n/routing.ts`. `generateStaticParams` and the language switcher pick it up from there.
 2. Create `messages/<locale>.json` with every key from `en.json`, and add the locale to the check script above.
-3. The AI analysis (phase 5) answers in the active locale: check its prompt handles the new one.
+3. The `/ai` page's prompt (`AiPage.prompt`) links to Beacon in the reader's locale: add the new locale to the loop in `src/lib/ai-prompt.test.ts`, which checks every catalog's prompt.

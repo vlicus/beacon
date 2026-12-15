@@ -6,6 +6,3 @@ allowBuilds:
   "@swc/core": false
   # tsx's bundler; its binary also ships as an optional dep per platform
   esbuild: false
-permissions:
-  ai:
-    skills: false

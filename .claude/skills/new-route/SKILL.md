@@ -52,7 +52,7 @@ Route Handlers live outside the locale: `src/app/api/<name>/route.ts`. `src/prox
 
 ## Removing a route
 
-Delete its folder, its catalog namespace in both files, its nav link and its tests. `src/app/[locale]/dev/ai-check/` is due for removal once the AI check of phase 1 is recorded (keep `src/lib/ai.ts`).
+Delete its folder, its catalog namespace in both files, its nav link and its tests.
 
 ## Check
 

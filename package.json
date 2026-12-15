@@ -11,13 +11,9 @@
     "ingest": "tsx --env-file-if-exists=.env scraper/run.ts"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.120",
-    "@ai-sdk/google": "^4.0.139",
-    "@ai-sdk/openai": "^4.0.134",
     "@base-ui/react": "^1.9.0",
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.7",
-    "ai": "^7.1.5",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.91.0",
