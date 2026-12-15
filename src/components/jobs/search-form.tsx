@@ -114,7 +114,7 @@ export function SearchForm(context: Props) {
 				<div className='grid gap-1.5'>
 					<Label htmlFor={`${id}-since`}>{t('sinceLabel')}</Label>
 					<Select items={sinceItems} value={filters.since ?? null} onValueChange={since => apply({ since: since ?? undefined })}>
-						<Select.Trigger id={`${id}-since`} className='w-44'>
+						<Select.Trigger id={`${id}-since`} className='cursor-pointer w-44'>
 							<Select.Value />
 						</Select.Trigger>
 						<Select.Content>
@@ -130,7 +130,7 @@ export function SearchForm(context: Props) {
 				<div className='grid gap-1.5'>
 					<Label htmlFor={`${id}-salary`}>{t('salaryLabel')}</Label>
 					<Select items={salaryItems} value={filters.salary ?? null} onValueChange={salary => apply({ salary: salary ?? undefined })}>
-						<Select.Trigger id={`${id}-salary`} aria-describedby={salaryNote} className='w-44'>
+						<Select.Trigger id={`${id}-salary`} aria-describedby={salaryNote} className='cursor-pointer w-44'>
 							<Select.Value />
 						</Select.Trigger>
 						<Select.Content>
