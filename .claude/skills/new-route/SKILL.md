@@ -9,7 +9,7 @@ This is Next.js 16.5 with `cacheComponents` on. Its APIs differ from older versi
 
 ## A page
 
-Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` answers at `/en/<name>` and `/es/<name>`. The locale layout already provides `<html lang>`, the header, `NextIntlClientProvider` and `generateStaticParams` for both locales. The planned pages are `tracker` and `settings` (phase 4).
+Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` answers at `/en/<name>` and `/es/<name>`. The locale layout already provides `<html lang>`, the header, `NextIntlClientProvider` and `generateStaticParams` for both locales. `src/app/[locale]/ai/page.tsx` is a complete example: static, with its own `generateMetadata`, sections with `h2`s, and a Client Component (`AiPromptDialog`) inside a Server Component page.
 
 1. **Page file.** A Server Component shaped like `src/app/[locale]/page.tsx`:
 
@@ -36,7 +36,7 @@ Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` answers 
    - A Server Component that reads `cookies()`, `headers()`, `searchParams` or the database without `use cache` also goes inside `<Suspense>`.
    - `pnpm build` fails when a boundary is missing.
 
-5. **Link.** The header has only the logo and the language switcher. The first page that needs a link adds a nav to `src/components/site-header.tsx`, with `Link` from `@i18n/navigation` and `aria-current` on the current page, plus its labels in both catalogs.
+5. **Link.** Page links live in `SiteNav` (`src/components/site-nav.tsx`, in the header next to the language switcher): `Link` from `@i18n/navigation`, `aria-current="page"` on the current one, and labels under `Header` in both catalogs. The header is tight at 320 px: a long label gets a short visible version below `sm`, with the full one kept as the accessible name (see `Header.ai` and `Header.aiShort`).
 
 6. **Components.** Put them in `src/components/<name>.tsx`, composed from `src/components/ui` (shadcn on Base UI) first. Imports use `@components/…`, `@lib/…` and `@hooks/…`, never `@/…`. Conditional JSX in Client Components uses `Render` (`src/components/render.tsx`), and values are chosen with `if` blocks, not ternaries.
 

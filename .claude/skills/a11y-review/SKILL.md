@@ -35,6 +35,7 @@ The rules this project already follows, as a checklist to run against a new or c
 ## Motion
 
 - Tailwind and tw-animate-css animations keep running with "reduce motion" on. A new animation or transition gets `motion-reduce:animate-none` or `motion-reduce:transition-none` (the skeleton in `job-list.tsx`, `SheetContent` in `job-sheet.tsx`), or runs only under `motion-safe:`.
+- shadcn popups animate with `data-open:animate-in`, whose attribute selector outranks a plain `motion-reduce:animate-none`: there it needs the important modifier, `motion-reduce:animate-none!` (`ui/dialog.tsx`, `ui/combobox.tsx`, `ui/select.tsx`). Check it by reading `getComputedStyle(popup).animationName` with `reducedMotion: "reduce"`: it must be `none`.
 - The resting state must be the finished state. If an element starts at `opacity-0` and the animation is what reveals it, a visitor with reduced motion never sees it.
 - Loading something should not push the content around. The skeleton has the rhythm of the job rows, and the source status reserves one line (`min-h-5`).
 

@@ -6,10 +6,13 @@ import { JobList } from "@components/job-list";
 import { SearchForm } from "@components/search-form";
 import { SourcesStatus } from "@components/sources-status";
 import { JobFiltersSchema } from "@lib/api";
+import { paramsToQuery } from "@lib/schemas";
 
 // staleTime matches the CDN's s-maxage. The data changes twice a day, so returning to the tab
 // does not refetch every loaded page.
-const QUERY_OPTIONS = { defaultOptions: { queries: { staleTime: 5 * 60_000, refetchOnWindowFocus: false } } };
+const QUERY_OPTIONS = {
+  defaultOptions: { queries: { staleTime: 5 * 60_000, refetchOnWindowFocus: false } },
+};
 
 let browserQueryClient: QueryClient | undefined;
 
@@ -26,7 +29,7 @@ function getQueryClient() {
  */
 export function JobBoard() {
   const searchParams = useSearchParams();
-  const filters = JobFiltersSchema.parse(Object.fromEntries(searchParams));
+  const filters = JobFiltersSchema.parse(paramsToQuery(searchParams));
 
   return (
     <QueryClientProvider client={getQueryClient()}>

@@ -5,7 +5,10 @@
   },
   "Header": {
     "home": "Beacon, ir al inicio",
-    "language": "Idioma"
+    "language": "Idioma",
+    "ai": "Usa Beacon con tu IA",
+    "aiShort": "Tu IA",
+    "mainNav": "Principal"
   },
   "Home": {
     "title": "Ofertas de tecnología en remoto, abiertas a España",
@@ -66,5 +69,34 @@
     "label": "Estado de las fuentes",
     "updated": "{source}: {count, plural, one {# oferta} other {# ofertas}}, actualizada {time}",
     "failed": "{source}: la última actualización falló {time}"
+  },
+  "AiPage": {
+    "metaTitle": "Usa Beacon con tu IA",
+    "metaDescription": "Tu IA lee tu CV y te da un enlace a Beacon con los filtros adecuados. Beacon nunca ve tu CV.",
+    "title": "Usa Beacon con tu IA",
+    "intro": "Tu IA lee tu CV y te devuelve un enlace a Beacon con los filtros de tecnología, nivel y salario ya puestos. Beacon nunca ve tu CV: se queda en tu chat.",
+    "stepsTitle": "Cómo funciona",
+    "steps": {
+      "open": "Abre el chat de tu IA: Claude, ChatGPT, Gemini u otra.",
+      "paste": "Pulsa «Ver el texto», cópialo y pégalo en el chat.",
+      "cv": "Adjunta tu CV o pégalo después del texto, y envía.",
+      "link": "Abre el enlace que te devuelva. Luego puedes cambiar cualquier filtro."
+    },
+    "showPrompt": "Ver el texto",
+    "dialogTitle": "Texto para tu IA",
+    "dialogDescription": "Esto es exactamente lo que se copia. Pégalo en tu IA junto con tu CV.",
+    "promptLabel": "Texto para tu IA",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "copyFailed": "No se pudo copiar; selecciona el texto y cópialo a mano.",
+    "close": "Cerrar",
+    "tipsTitle": "Para que tu IA lea bien tu CV",
+    "tips": {
+      "names": "Nombra cada tecnología por su nombre habitual: TypeScript, Kubernetes, PostgreSQL.",
+      "pdf": "Usa un PDF con texto seleccionable, no un escaneo ni una foto.",
+      "years": "Pon las fechas de cada puesto, para que se vean tus años de experiencia.",
+      "salary": "Indica el salario que buscas, si quieres que el enlace filtre por él."
+    },
+    "prompt": "Lee el CV que te adjunto o pego abajo y crea un enlace a Beacon, una lista de ofertas de tecnología en remoto abiertas a España, con los filtros que encajan conmigo.\n\nReglas:\n1. tech: hasta 10 tecnologías de mi CV, usando solo estos ids y escritos tal cual: {techIds}. Deja fuera lo que no esté en la lista.\n2. level: 1 o 2 de estos valores: {levels}. Menos de 2 años de experiencia profesional: JUNIOR. De 2 a 5 años: MID. Más de 5 años: SENIOR. Si dirijo personas o equipos: LEAD.\n3. salary: solo si mi CV o yo damos una cifra, en euros al año, sin puntos ni espacios (por ejemplo 50000). Si no, no lo pongas.\n4. No uses ningún otro parámetro: ni q, ni since, ni source.\n\nSepara los valores con comas y sin espacios. Responde solo con el enlace, como en este ejemplo:\n{baseUrl}?tech=react,typescript&level=SENIOR&salary=50000\ny después una línea que explique qué elegiste."
   }
 }

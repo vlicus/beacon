@@ -10,7 +10,7 @@ import { Input } from "@components/ui/input";
 import { Label } from "@components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@components/ui/toggle-group";
-import { filtersToParams, type JobFilters } from "@lib/api";
+import { filtersToQuery, type JobFilters } from "@lib/api";
 import { LEVELS, SinceSchema } from "@lib/schemas";
 
 /** Minimum yearly salary options, in EUR. */
@@ -30,7 +30,7 @@ export function SearchForm({ filters }: { filters: JobFilters }) {
 
   function apply(change: Partial<JobFilters>) {
     let url = window.location.pathname;
-    const query = filtersToParams({ ...filters, ...change }).toString();
+    const query = filtersToQuery({ ...filters, ...change });
     if (query) url += `?${query}`;
     // Next keeps useSearchParams in step with pushState, without a server round trip.
     window.history.pushState(null, "", url);

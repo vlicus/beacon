@@ -95,6 +95,15 @@ export const JobsQuerySchema = z.object({
   page: z.coerce.number().int().min(1).max(MAX_PAGE).catch(1),
 });
 
+/** A URL's search params as JobsQuerySchema reads them: a list may also repeat its key (tech=a&tech=b). */
+export function paramsToQuery(params: URLSearchParams) {
+  return {
+    ...Object.fromEntries(params),
+    tech: params.getAll("tech").join(","),
+    level: params.getAll("level").join(","),
+  };
+}
+
 export const ScraperLogSchema = z.object({
   id: z.number().int(),
   source: SourceIdSchema,

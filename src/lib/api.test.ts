@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { filtersToParams, JobFiltersSchema } from "@lib/api";
-import { JobsQuerySchema } from "@lib/schemas";
+import { filtersToQuery, JobFiltersSchema } from "@lib/api";
+import { JobsQuerySchema, paramsToQuery } from "@lib/schemas";
 
 test("JobsQuerySchema tidies lists written by hand or by an AI and drops what it doesn't know", () => {
   const query = JobsQuerySchema.parse({
@@ -27,10 +27,22 @@ test("JobsQuerySchema ignores retired and invalid params", () => {
   assert.equal(JobsQuerySchema.parse({ salary: "0" }).salary, undefined);
 });
 
-test("filtersToParams writes the same filters as the same URL", () => {
+test("filtersToQuery writes the same filters as the same URL, with readable commas", () => {
   const filters = JobFiltersSchema.parse({ tech: "typescript,react", level: "LEAD,SENIOR", since: "WEEK", salary: "50000" });
-  assert.equal(
-    filtersToParams(filters).toString(),
-    "tech=react%2Ctypescript&level=SENIOR%2CLEAD&since=WEEK&salary=50000",
-  );
+  assert.equal(filtersToQuery(filters), "tech=react,typescript&level=SENIOR,LEAD&since=WEEK&salary=50000");
+  assert.equal(filtersToQuery({ ...filters, page: 2 }).endsWith("&page=2"), true);
+});
+
+test("paramsToQuery reads a list written with commas, with a repeated key or both", () => {
+  const params = new URLSearchParams("tech=vue&tech=react,typescript&level=senior&level=lead&salary=50000");
+  const filters = JobFiltersSchema.parse(paramsToQuery(params));
+  assert.deepEqual(filters.tech, ["react", "typescript", "vue"]);
+  assert.deepEqual(filters.level, ["SENIOR", "LEAD"]);
+  assert.equal(filters.salary, 50_000);
+});
+
+test("a search with commas and percent signs survives the trip through the URL", () => {
+  const filters = JobFiltersSchema.parse({ q: "a,b 100%2C", tech: "react" });
+  const back = JobFiltersSchema.parse(paramsToQuery(new URLSearchParams(filtersToQuery(filters))));
+  assert.deepEqual(back, filters);
 });

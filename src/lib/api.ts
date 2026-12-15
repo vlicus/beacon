@@ -8,7 +8,7 @@ export const JobFiltersSchema = JobsQuerySchema.omit({ page: true });
 export type JobFilters = z.infer<typeof JobFiltersSchema>;
 
 /** The same filters always give the same string, so the page URL stays tidy and the CDN reuses its entries. */
-export function filtersToParams({ q, tech, level, since, salary, source }: JobFilters) {
+export function filtersToQuery({ q, tech, level, since, salary, source, page }: JobFilters & { page?: number }) {
   const params = new URLSearchParams();
   if (q) params.set("q", q);
   if (tech.length > 0) params.set("tech", tech.join(","));
@@ -16,7 +16,10 @@ export function filtersToParams({ q, tech, level, since, salary, source }: JobFi
   if (since) params.set("since", since);
   if (salary) params.set("salary", String(salary));
   if (source) params.set("source", source);
-  return params;
+  if (page) params.set("page", String(page));
+  // Lists keep their commas, as people and AIs write them: a query needs no escaping for ",", and a
+  // typed "%" is already "%25", so every "%2C" here was a comma.
+  return params.toString().replaceAll("%2C", ",");
 }
 
 async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
@@ -26,9 +29,7 @@ async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
 }
 
 export function fetchJobsPage(filters: JobFilters, page: number, signal: AbortSignal) {
-  const params = filtersToParams(filters);
-  params.set("page", String(page));
-  return getJson<JobsPage>(`/api/jobs?${params}`, signal);
+  return getJson<JobsPage>(`/api/jobs?${filtersToQuery({ ...filters, page })}`, signal);
 }
 
 export function fetchSources(signal: AbortSignal) {

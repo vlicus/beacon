@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { BeaconLogo } from "@components/beacon-logo";
 import { LocaleSwitcher } from "@components/locale-switcher";
+import { SiteNav } from "@components/site-nav";
 import { Link } from "@i18n/navigation";
 
 export async function SiteHeader() {
@@ -16,7 +17,10 @@ export async function SiteHeader() {
         >
           <BeaconLogo className="h-8 w-auto" />
         </Link>
-        <LocaleSwitcher />
+        <div className="flex items-center gap-2 sm:gap-4">
+          <SiteNav />
+          <LocaleSwitcher />
+        </div>
       </div>
     </header>
   );
