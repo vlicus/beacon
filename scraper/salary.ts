@@ -1,3 +1,5 @@
+import { PG_INT_MAX } from "@lib/schemas";
+
 // Salaries are stored yearly in the job's own currency, which is what the reader sees. salary_eur only
 // serves the "at least X €/year" filter, so a USD or GBP job can be compared with it.
 
@@ -36,5 +38,7 @@ export function normalizeSalary(min: number | null, max: number | null, currency
   const code = currency.toUpperCase();
   let salary_eur = null;
   if (code in EUR_PER) salary_eur = Math.round(salary_max * EUR_PER[code]);
+  // No real salary is that large (a mislabeled period, most likely), and the job is still worth keeping.
+  if (Math.max(salary_max, salary_eur ?? 0) > PG_INT_MAX) return NO_SALARY;
   return { salary_min, salary_max, salary_currency: code, salary_eur };
 }

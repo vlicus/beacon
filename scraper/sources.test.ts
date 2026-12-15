@@ -122,6 +122,12 @@ test("JobSchema still reads a row whose technology left the dictionary", () => {
   assert.deepEqual(JobSchema.parse(row).technologies, ["retirada"]);
 });
 
+test("JobInputSchema refuses an amount the integer salary columns can't hold", () => {
+  assert.equal(JobInputSchema.safeParse({ ...jobs[0], salary_max: 2_147_483_647 }).success, true);
+  assert.equal(JobInputSchema.safeParse({ ...jobs[0], salary_max: 2_147_483_648 }).success, false);
+  assert.equal(JobInputSchema.safeParse({ ...jobs[0], salary_eur: 2_147_483_648 }).success, false);
+});
+
 test("toText caps a description at the schema limit without splitting an emoji", () => {
   const text = toText(`<p>${"a".repeat(DESCRIPTION_MAX - 1)}😀 and more</p>`);
   assert.equal(text.length, DESCRIPTION_MAX);

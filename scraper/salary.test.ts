@@ -59,6 +59,13 @@ test("no usable salary gives all nulls", () => {
   assert.deepEqual(normalizeSalary(60000, 80000, "EUR", "fortnight"), NONE);
 });
 
+test("a salary past Postgres integer is dropped, so one bad job can't fail its upsert batch", () => {
+  // A yearly figure mislabeled "hourly": 33 million HUF × 2080 hours.
+  assert.deepEqual(normalizeSalary(null, 33_000_000, "HUF", "hourly"), NONE);
+  // The EUR figure can pass the limit on its own: a pound is worth more than a euro.
+  assert.deepEqual(normalizeSalary(null, 2_000_000_000, "GBP", "annual"), NONE);
+});
+
 test("periods are read in any case and in their usual spellings", () => {
   for (const [period, factor] of [
     ["Yearly", 1],

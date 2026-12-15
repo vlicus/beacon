@@ -18,7 +18,10 @@ export const LevelSchema = z.enum(LEVELS);
 /** The scraper cuts longer descriptions to this length. */
 export const DESCRIPTION_MAX = 20_000;
 
-const yearlyAmount = z.number().int().positive().nullable();
+/** Postgres `integer`, the salary columns' type: a larger amount fails its whole upsert batch. */
+export const PG_INT_MAX = 2_147_483_647;
+
+const yearlyAmount = z.number().int().positive().max(PG_INT_MAX).nullable();
 
 /** What a source adapter produces. Descriptions are already plain text. */
 export const JobInputSchema = z.object({
