@@ -20,7 +20,7 @@ Before pushing, say both in your message if the push contains either.
 
 1. `git status --short` and `git diff --stat`. Read the diff of every file you intend to stage.
 2. Leave out what is not part of the request (see the next section). If unrelated changes are mixed in, ask whether to include them.
-3. Run the checks: `pnpm test`, `pnpm exec tsc --noEmit` and `pnpm lint`. Add `pnpm build` when the commit closes a phase or touches routes, config or Suspense boundaries. Do not commit on a red check.
+3. Run the checks: `pnpm test`, `pnpm typecheck` and `pnpm lint`. Add `pnpm build` when the commit closes a phase or touches routes, config or Suspense boundaries. Do not commit on a red check.
 4. Stage the intended files by path (`git add <paths>`), never `git add -A`.
 5. Write the message to a file and commit with `git commit -F <file>`. PowerShell 5.1 mangles `-m` with a here-string and `-F -`, so use a temp file outside the repo.
 6. Report the short hash, the message and anything left uncommitted.

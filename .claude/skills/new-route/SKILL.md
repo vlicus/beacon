@@ -58,7 +58,7 @@ Delete its folder, its catalog namespace in both files, its nav link and its tes
 
 ```sh
 pnpm test                 # tsx --test: logic and query builders
-pnpm exec tsc --noEmit    # catalog keys missing from en.json, wrong types
+pnpm typecheck            # catalog keys missing from en.json, wrong types
 pnpm lint
 pnpm build                # Suspense boundaries; the route table shows ○ static, ◐ partial, ƒ dynamic
 ```

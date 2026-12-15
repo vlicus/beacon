@@ -93,7 +93,7 @@ You need Node.js 26 (the version CI and Vercel use), pnpm, a Supabase project an
 
 ```sh
 pnpm test                # unit tests (node:test through tsx), no network or database needed
-pnpm exec tsc --noEmit   # types
+pnpm typecheck           # types (tsc --noEmit)
 pnpm lint
 ```
 

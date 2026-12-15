@@ -5,7 +5,7 @@ description: Use after changing anything visible (layout, spacing, colours, a co
 
 # Visual check (themes × widths × locales)
 
-`pnpm test`, `pnpm lint` and `pnpm exec tsc --noEmit` say nothing about how a page looks. A visible change is not done until it has been seen in the browser. This skill is the matrix to cover and how to reach each cell.
+`pnpm test`, `pnpm lint` and `pnpm typecheck` say nothing about how a page looks. A visible change is not done until it has been seen in the browser. This skill is the matrix to cover and how to reach each cell.
 
 ## The matrix
 
