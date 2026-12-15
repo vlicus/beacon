@@ -11,7 +11,7 @@ The rules this project already follows, as a checklist to run against a new or c
 
 - Everything clickable is a real `<a>`, a `<button>` or a Base UI primitive from `src/components/ui`. No `onClick` on a `div` or `span`. A job title, for example, is the Sheet's trigger, which is a button (`job-sheet.tsx`).
 - Tab to the element: a focus ring must be visible in both themes. Write `outline-none` only together with `focus-visible:ring-3 focus-visible:ring-ring/50`, as in `locale-switcher.tsx` and the job title in `job-sheet.tsx`.
-- Keep Base UI's built-in behaviour: the Sheet and Dialog trap focus, close with Escape and return focus to their trigger; the Select moves with the arrow keys; the Switch toggles with Space. Do not replace a primitive with a hand-made version to get a look.
+- Keep Base UI's built-in behaviour: the Sheet and Dialog trap focus, close with Escape and return focus to their trigger; the Select moves with the arrow keys; the level ToggleGroup is one tab stop, with the arrow keys between levels and Space to press one; in the technology Combobox, Enter picks an option and Backspace removes the last chip. Do not replace a primitive with a hand-made version to get a look.
 - A button that is disabled while it works keeps keyboard focus with `focusableWhenDisabled`, as "Cargar más" in `job-list.tsx` does. A plain `disabled` drops focus to `<body>`.
 - Anything loaded on scroll also has a button. The infinite list's sentinel holds "Cargar más" (`job-list.tsx`), so the keyboard can always reach the next page.
 - Plain text is not a control: no `cursor-pointer` or hover style on something that does nothing.
@@ -19,7 +19,9 @@ The rules this project already follows, as a checklist to run against a new or c
 ## Names and text
 
 - Every `aria-label`, `title` and `sr-only` text comes from `messages/en.json` and `messages/es.json` (`useTranslations` or `getTranslations`), with the key in both files. Examples: `Header.home` on the logo link, `Sources.label` on the source status list.
-- Check that the name reaches the control. Base UI's Switch renders a `<span role="switch">` and a hidden input, so a `<Label htmlFor>` alone does not name it. Point `aria-labelledby` at the visible label, as `search-form.tsx` does. A Select trigger without a visible label gets an `aria-label`.
+- Check that the name reaches the control. A `<Label htmlFor>` names an input or a Select trigger (`search-form.tsx`, `tech-filter.tsx`). A group has no input to point at: give it `aria-labelledby` on the visible label, as the level ToggleGroup in `search-form.tsx` does; Base UI's Switch (a `<span role="switch">`) needs the same. A Select trigger without a visible label gets an `aria-label`.
+- A note that explains a control joins its name through `aria-describedby`, as the salary note does on the salary Select (`search-form.tsx`).
+- An icon-only button inside a shadcn component may ship without a name: `ComboboxChip` takes `removeLabel` (`Jobs.removeTech`, "Quitar React").
 - shadcn ships some screen-reader text in English. `SheetContent` takes `closeLabel={t("close")}`. `ui/dialog.tsx` still has a fixed "Close" and needs the same prop before the first Dialog is used.
 - An icon-only control has an `aria-label`. A label hidden at some widths uses `sr-only`, not `hidden`, so it is still announced.
 - A link that opens a new tab:
@@ -43,7 +45,7 @@ The rules this project already follows, as a checklist to run against a new or c
   - In light, `--primary` is `#1d4ed8`, with white text at 6.7:1. The lighter logo blues (`#0284c7`, `#06b6d4`) stay decorative on white.
   - In dark, `--primary` is `#06b6d4`, with `#020617` text at 8.4:1.
 - Controls and their states need 3:1 against what surrounds them (WCAG 1.4.11). shadcn's `bg-input` / `border-input` (`#ebebeb`) is only about 1.2:1 on white:
-  - The Switch fixes it with `data-unchecked:bg-muted-foreground` (`search-form.tsx`).
+  - A pressed toggle in shadcn is `bg-muted`, about 1.1:1 on white. The level toggles in `search-form.tsx` fill the pressed state with the primary colour instead (6.7:1 light, 8.2:1 dark), like the searched technologies on a job card.
   - The borders of Input and Select are still pending (`notas/PENDIENTES.md`).
 - State is never shown by colour alone:
   - The date of a fresh job is in the primary colour, and its text already says "hace 3 horas".
@@ -58,10 +60,10 @@ The rules this project already follows, as a checklist to run against a new or c
 
 ## How to check
 
-1. Tab through the page from the address bar. On the home page the order is logo, EN, ES, search box, Search, source, "Solo remoto", then each job's title and its "vía" link. Order is logical, focus is always visible, nothing is unreachable, and nothing traps focus except an open Sheet or Dialog.
+1. Tab through the page from the address bar. On the home page the order is logo, EN, ES, search box, Search, Tecnologías, the level group (one stop), Publicada, Salario mínimo, then each job's title and its "vía" link. Order is logical, focus is always visible, nothing is unreachable, and nothing traps focus except an open Sheet or Dialog.
 2. Operate the component with Enter, Space, the arrow keys and Escape. For a Sheet: Enter on a title opens it, focus moves inside, Escape closes it and focus is back on the title.
 3. Turn on "reduce motion": in the OS, in DevTools (Rendering panel), or with `reducedMotion: "reduce"` on a Playwright context. Reload.
 4. Look at both themes (see the `visual-check` skill).
-5. Read the accessibility tree: each control has a role and a name in the page's language. In Playwright, `page.getByRole("switch", { name: "Solo remoto" })` and similar locators fail when the name is missing, so they double as the check.
+5. Read the accessibility tree: each control has a role and a name in the page's language. In Playwright, `page.getByRole("group", { name: "Nivel" })`, `page.getByRole("button", { name: "Quitar React" })` and similar locators fail when the name is missing, so they double as the check.
 
 Report what was checked and what was not. An automated audit (Lighthouse, axe) is a useful extra, but it does not replace steps 1 to 3.

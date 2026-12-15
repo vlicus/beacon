@@ -1,29 +1,54 @@
 {
   "Metadata": {
     "title": "Beacon — jobs and CV analysis",
-    "description": "Browse fresh jobs, track your applications and check how well your CV fits each offer, with your own AI key."
+    "description": "Remote tech jobs open to Spain, from Himalayas, with filters for technology, level, date and salary."
   },
   "Header": {
     "home": "Beacon, go to home",
     "language": "Language"
   },
   "Home": {
-    "title": "Find jobs and check your fit",
-    "subtitle": "Fresh offers from several sources, a private application tracker and CV analysis with your own AI key. Nothing leaves your browser except what you choose to analyze."
+    "title": "Remote tech jobs open to Spain",
+    "subtitle": "Fresh jobs from Himalayas, updated twice a day. Filter by technology, level, date and salary."
   },
   "Jobs": {
     "searchLabel": "Search jobs",
     "searchPlaceholder": "Role, company or technology",
     "searchButton": "Search",
-    "sourceLabel": "Source",
-    "allSources": "All sources",
-    "remoteOnly": "Remote only",
+    "techLabel": "Technologies",
+    "techPlaceholder": "Search technologies",
+    "techEmpty": "No technology matches",
+    "removeTech": "Remove {tech}",
+    "levelLabel": "Level",
+    "levels": {
+      "JUNIOR": "Junior",
+      "MID": "Mid",
+      "SENIOR": "Senior",
+      "LEAD": "Lead"
+    },
+    "sinceLabel": "Published",
+    "anyDate": "Any date",
+    "since": {
+      "DAY": "Past 24 hours",
+      "WEEK": "Past week",
+      "MONTH": "Past month"
+    },
+    "salaryLabel": "Minimum salary",
+    "anySalary": "Any salary",
+    "salaryNote": "Many jobs don't state a salary; this filter hides them.",
     "summary": "{count, plural, one {Showing # job} other {Showing # jobs}}. Query took {ms} ms.",
-    "remote": "Remote",
+    "openTo": "Open to {places}{more, plural, =0 {} other { +#}}",
+    "openToWorld": "Open to anywhere",
+    "salaryPerYear": "{salary} a year",
+    "workMode": {
+      "REMOTE": "Remote",
+      "HYBRID": "Hybrid",
+      "ONSITE": "On-site"
+    },
+    "uncategorized": "Uncategorized",
     "via": "via <link>{source}</link>",
     "newTab": "(opens in a new tab)",
     "published": "Published on {date}",
-    "salary": "Salary: {salary}",
     "openJob": "View the job on {source}",
     "close": "Close",
     "loading": "Loading jobs…",
@@ -32,7 +57,7 @@
     "retryMore": "Couldn't load more jobs. Try again",
     "end": "No more jobs match these filters.",
     "emptyTitle": "No jobs match your search",
-    "emptyHint": "Try other words, another source, or turn off the remote filter.",
+    "emptyHint": "Try other words or remove a filter.",
     "errorTitle": "Couldn't load jobs",
     "errorHint": "Check your connection and try again.",
     "retry": "Try again"

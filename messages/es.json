@@ -1,29 +1,54 @@
 {
   "Metadata": {
     "title": "Beacon — ofertas y análisis de CV",
-    "description": "Explora ofertas recientes, sigue tus candidaturas y comprueba cuánto encaja tu CV con cada oferta, con tu propia key de IA."
+    "description": "Ofertas de tecnología en remoto abiertas a España, de Himalayas, con filtros por tecnología, nivel, fecha y salario."
   },
   "Header": {
     "home": "Beacon, ir al inicio",
     "language": "Idioma"
   },
   "Home": {
-    "title": "Encuentra ofertas y comprueba tu encaje",
-    "subtitle": "Ofertas recientes de varias fuentes, un tracker privado de candidaturas y análisis de tu CV con tu propia key de IA. Nada sale de tu navegador salvo lo que decidas analizar."
+    "title": "Ofertas de tecnología en remoto, abiertas a España",
+    "subtitle": "Ofertas recientes de Himalayas, actualizadas dos veces al día. Filtra por tecnología, nivel, fecha y salario."
   },
   "Jobs": {
     "searchLabel": "Buscar ofertas",
     "searchPlaceholder": "Puesto, empresa o tecnología",
     "searchButton": "Buscar",
-    "sourceLabel": "Fuente",
-    "allSources": "Todas las fuentes",
-    "remoteOnly": "Solo remoto",
+    "techLabel": "Tecnologías",
+    "techPlaceholder": "Busca tecnologías",
+    "techEmpty": "Ninguna tecnología coincide",
+    "removeTech": "Quitar {tech}",
+    "levelLabel": "Nivel",
+    "levels": {
+      "JUNIOR": "Junior",
+      "MID": "Intermedio",
+      "SENIOR": "Senior",
+      "LEAD": "Líder"
+    },
+    "sinceLabel": "Publicada",
+    "anyDate": "Cualquier fecha",
+    "since": {
+      "DAY": "Últimas 24 horas",
+      "WEEK": "Última semana",
+      "MONTH": "Último mes"
+    },
+    "salaryLabel": "Salario mínimo",
+    "anySalary": "Cualquier salario",
+    "salaryNote": "Muchas ofertas no indican salario; con este filtro no aparecen.",
     "summary": "{count, plural, one {Mostrando # oferta} other {Mostrando # ofertas}}. Consulta en {ms} ms.",
-    "remote": "Remoto",
+    "openTo": "Abierta a {places}{more, plural, =0 {} other { +#}}",
+    "openToWorld": "Abierta a cualquier país",
+    "salaryPerYear": "{salary} al año",
+    "workMode": {
+      "REMOTE": "Remoto",
+      "HYBRID": "Híbrido",
+      "ONSITE": "Presencial"
+    },
+    "uncategorized": "Sin categoría",
     "via": "vía <link>{source}</link>",
     "newTab": "(se abre en una pestaña nueva)",
     "published": "Publicada el {date}",
-    "salary": "Salario: {salary}",
     "openJob": "Ver la oferta en {source}",
     "close": "Cerrar",
     "loading": "Cargando ofertas…",
@@ -32,7 +57,7 @@
     "retryMore": "No se pudieron cargar más ofertas. Reintentar",
     "end": "No hay más ofertas con estos filtros.",
     "emptyTitle": "Ninguna oferta coincide con tu búsqueda",
-    "emptyHint": "Prueba con otras palabras, otra fuente o quita el filtro de remoto.",
+    "emptyHint": "Prueba con otras palabras o quita algún filtro.",
     "errorTitle": "No se pudieron cargar las ofertas",
     "errorHint": "Comprueba tu conexión y vuelve a intentarlo.",
     "retry": "Reintentar"

@@ -2,14 +2,16 @@
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { ExternalLinkIcon } from "lucide-react";
-import { companyLine, JobSheet } from "@components/job-sheet";
+import { JobMeta } from "@components/job-meta";
+import { JobSheet } from "@components/job-sheet";
 import type { Job } from "@lib/schemas";
 import { SOURCES } from "@lib/sources";
 import { cn } from "@lib/utils";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export function JobCard({ job, now }: { job: Job; now: Date }) {
+/** `selectedTechs`: the technology filter, whose matches the card lists first and highlights. */
+export function JobCard({ job, now, selectedTechs }: { job: Job; now: Date; selectedTechs: string[] }) {
   const t = useTranslations("Jobs");
   const format = useFormatter();
   const locale = useLocale();
@@ -23,10 +25,10 @@ export function JobCard({ job, now }: { job: Job; now: Date }) {
     <article className="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[1fr_auto]">
       <div className="grid min-w-0 gap-1">
         <h2 className="text-base leading-snug font-medium text-pretty">
-          <JobSheet job={job} />
+          <JobSheet job={job} selectedTechs={selectedTechs} />
         </h2>
-        <p className="text-sm text-muted-foreground">{companyLine(job)}</p>
-        <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <JobMeta job={job} selectedTechs={selectedTechs} />
+        <p className="pt-1 text-sm text-muted-foreground">
           <span>
             {t.rich("via", {
               source: SOURCES[job.source].label,

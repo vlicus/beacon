@@ -80,7 +80,7 @@ export function JobList({ filters }: { filters: JobFilters }) {
       <ul className="divide-y border-y">
         {jobs.map((job) => (
           <li key={job.id}>
-            <JobCard job={job} now={now} />
+            <JobCard job={job} now={now} selectedTechs={filters.tech} />
           </li>
         ))}
       </ul>

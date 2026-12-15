@@ -24,7 +24,7 @@ Not every change needs all 16 cells. Cover what the change can affect:
 
 The only breakpoint Beacon's own components use is `sm` (640 px). Below it, a job card's date drops under the title and the job Sheet takes the full width. `md` (768 px) only changes the input font size (shadcn's `md:text-sm`).
 
-The search form wraps with `flex-wrap`, not at a breakpoint: it fits one row at 820 px and takes three at 390 px.
+The search form keeps the search box on its own row; the filters below it wrap with `flex-wrap`, not at a breakpoint: one row at 1440 px, two at 820 px (the salary select drops) and one per filter at 390 px.
 
 ## States of the job list
 
@@ -34,7 +34,8 @@ The home page (`/[locale]`) shows data from Supabase, so `.env` needs `SUPABASE_
 | --- | --- |
 | Loading (skeleton) | the first paint; throttle the network, or delay `/api/jobs` with `page.route` |
 | Results | `/es` |
-| End of the list | `/es?source=remotive` (a single page), or scroll to the end |
+| End of the list | `/es?tech=elixir` (a single page), or scroll to the end |
+| Filters set | `/es?tech=react,typescript&level=SENIOR&salary=50000` (chips, a pressed level, the salary note) |
 | Empty | `/es?q=zzqqxx` |
 | Error | `page.route("**/api/jobs**", (r) => r.fulfill({ status: 502 }))` before loading |
 | Job details | click a job title; wait about 300 ms for the Sheet's slide-in before a screenshot |
