@@ -9,8 +9,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-display);
+  --font-wordmark: var(--font-wordmark);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -122,6 +122,62 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+@layer components {
+  /* The lighthouse's beam. It leaves the lamp (half way across the icon, 35% down), crosses the name and sweeps slowly.
+     z-index -1 puts it behind the header's text; the header clips it, so it ends at the sea line. --ring is the logo's lamp blue in both themes. */
+  .beacon-beam::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    /* 12 icons long and 2.2 icons tall at its far end: wide enough over the name to cross the letters. The lamp is 43.2% down this box. */
+    left: 50%;
+    top: -60%;
+    width: 1200%;
+    height: 220%;
+    /* On phones the light fades out by 45vw, before the header links: grey text on the beam would drop under 4.5:1. */
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklch, var(--ring) 55%, transparent) 0,
+      color-mix(in oklch, var(--ring) 18%, transparent) min(45%, 20vw),
+      transparent min(100%, 45vw)
+    );
+    clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 44.4%);
+    transform-origin: 0 43.2%;
+    animation: beacon-sweep 6s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+
+  /* The header's bottom edge is the sea: a wave line in the border colour, drawn over the beam so the light meets the water.
+     It starts under the lighthouse (the left edge of the header's max-w-5xl px-4 content) and runs to the right edge of the page. */
+  .sea-line::after {
+    content: '';
+    position: absolute;
+    left: calc(max(0px, (100% - var(--container-5xl)) / 2) + var(--spacing) * 4);
+    right: 0;
+    bottom: 0;
+    height: 6px;
+    background-color: var(--border);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6'%3E%3Cpath d='M0 3Q6 0.6 12 3T24 3' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x left center / 24px 6px;
+    pointer-events: none;
+  }
+}
+
+/* From just above the name down to the sea, where the light touches the water. */
+@keyframes beacon-sweep {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beacon-beam::before {
+    animation: none;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -129,6 +185,9 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  h1, h2, h3, h4 {
+    @apply font-heading;
   }
   html {
     @apply font-sans;

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Funnel_Display, Funnel_Sans, Saira_Stencil } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import * as rootParams from 'next/root-params'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
@@ -11,9 +11,12 @@ import { applyTheme } from '@lib/theme'
 import { cn } from '@lib/utils'
 import '../globals.css'
 
-// `--font-sans` is the variable globals.css (shadcn theme) reads for the sans font.
-const geistSans = Geist({ variable: '--font-sans', subsets: ['latin'] })
-const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] })
+// `--font-sans` is the variable globals.css (shadcn theme) reads for the text font.
+const funnelSans = Funnel_Sans({ variable: '--font-sans', subsets: ['latin'] })
+const funnelDisplay = Funnel_Display({ variable: '--font-display', subsets: ['latin'] })
+// Only the wordmark uses it: stencil letters, like the ones painted on lighthouses.
+// next/font has no metrics for it to size a fallback ("Failed to find font override values"): plain sans-serif until it loads.
+const sairaStencil = Saira_Stencil({ variable: '--font-wordmark', subsets: ['latin'], weight: '700', adjustFontFallback: false, fallback: ['sans-serif'] })
 
 export function generateStaticParams() {
 	return routing.locales.map(locale => ({ locale }))
@@ -38,7 +41,7 @@ export default async function LocaleLayout(context: LayoutProps<'/[locale]'>) {
 
 	return (
 		// The inline script sets data-theme before the first paint; suppressHydrationWarning lets React keep it.
-		<html lang={locale} className={cn(geistSans.variable, geistMono.variable, 'h-full antialiased')} suppressHydrationWarning>
+		<html lang={locale} className={cn(funnelSans.variable, funnelDisplay.variable, sairaStencil.variable, 'h-full antialiased')} suppressHydrationWarning>
 			<head>
 				<script dangerouslySetInnerHTML={{ __html: `(${applyTheme})()` }} />
 			</head>
