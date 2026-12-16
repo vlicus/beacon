@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { CopyIcon } from 'lucide-react'
 import { Button } from '@components/ui/button'
 import { Dialog } from '@components/ui/dialog'
+import { Textarea } from '@components/ui/textarea'
 import { aiPromptValues } from '@lib/ai-prompt'
 
 type CopyState = 'IDLE' | 'COPIED' | 'FAILED'
@@ -43,20 +44,15 @@ export function AiPromptDialog() {
 					<Dialog.Title>{t('dialogTitle')}</Dialog.Title>
 					<Dialog.Description>{t('dialogDescription')}</Dialog.Description>
 				</Dialog.Header>
-				{/* Focusable so the keyboard can scroll it; a named region, since a bare <pre> can't take a name. */}
-				<pre
-					role='region'
-					tabIndex={0}
+				{/* A read-only field, so Ctrl+A and the phone's "Select all" take only the prompt, not the page behind. */}
+				<Textarea
+					readOnly
+					value={text}
 					aria-label={t('promptLabel')}
-					// Ctrl+A in a <pre> selects the whole page behind the dialog: keep it to the prompt.
-					onKeyDown={event => {
-						if (event.key.toLowerCase() !== 'a' || !(event.ctrlKey || event.metaKey)) return
-						event.preventDefault()
-						window.getSelection()?.selectAllChildren(event.currentTarget)
-					}}
-					className='max-h-[50vh] overflow-y-auto rounded-lg border bg-muted/50 p-4 font-sans text-sm leading-relaxed whitespace-pre-wrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50'>
-					{text}
-				</pre>
+					// The height where field-sizing isn't supported.
+					rows={12}
+					className='max-h-[50vh] resize-none border-border bg-muted/50 p-4 leading-relaxed dark:bg-muted/50'
+				/>
 				<Dialog.Footer className='sm:items-center'>
 					<p role='status' className='text-sm text-muted-foreground sm:mr-auto'>
 						{status}
