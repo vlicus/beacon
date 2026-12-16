@@ -1,7 +1,8 @@
 {
 	"Metadata": {
-		"title": "Beacon — jobs and CV analysis",
-		"description": "Remote tech jobs open to Spain, from Himalayas, with filters for technology, level, date and salary."
+		"title": "Remote tech jobs open to Spain | Beacon",
+		"description": "Remote tech jobs open to Spain, from Himalayas, with filters for technology, level, date and salary.",
+		"ogImageAlt": "The Beacon logo: a lighthouse whose beam crosses the word BEACON, above the sea"
 	},
 	"Header": {
 		"home": "Beacon, go to home",

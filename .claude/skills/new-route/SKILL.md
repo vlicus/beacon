@@ -18,7 +18,7 @@ Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` answers 
      const t = await getTranslations("Tracker");
      return (
        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:py-10">
-         <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{t("title")}</h1>
+         <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-[1.75rem]">{t("title")}</h1>
          …
        </main>
      );
@@ -29,7 +29,11 @@ Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` answers 
 
 2. **Copy.** A PascalCase namespace named after the page, in `messages/en.json` and `messages/es.json`. No hardcoded text in the components, `aria-label` and `sr-only` included. See the `i18n` skill.
 
-3. **Metadata.** The locale layout sets the site-wide title and description (`Metadata.title`, `Metadata.description`). A page that needs its own exports `generateMetadata`, reading `getTranslations` with keys in its own namespace.
+3. **Metadata and SEO.** The locale layout sets the site-wide title and description (`Metadata.title`, `Metadata.description`), `metadataBase` (`SITE_URL` in `src/lib/site.ts`) and the Open Graph and Twitter tags with the shared image `public/og.png`. A page that needs its own title and description exports `generateMetadata`, reading `getTranslations` with keys in its own namespace; og:title and og:description follow them. Every page also:
+   - sets its canonical, `alternates: { canonical: '/<name>' }`, without a locale (see `src/app/[locale]/ai/page.tsx`);
+   - gets a line in `src/app/sitemap.ts`.
+
+   Don't set `openGraph` in a page: it replaces the layout's whole object, image included.
 
 4. **Runtime data and Suspense.** With Cache Components, the page is prerendered unless something stops it:
    - A Client Component that calls `useSearchParams`, reads `localStorage`, or calls `Date.now()` or `new Date()` while rendering goes inside `<Suspense>` with a stable fallback. See `JobBoard` in `src/app/[locale]/page.tsx`.
@@ -52,7 +56,7 @@ Route Handlers live outside the locale: `src/app/api/<name>/route.ts`. `src/prox
 
 ## Removing a route
 
-Delete its folder, its catalog namespace in both files, its nav link and its tests.
+Delete its folder, its catalog namespace in both files, its nav link, its line in `src/app/sitemap.ts` and its tests.
 
 ## Check
 

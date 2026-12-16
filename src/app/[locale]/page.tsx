@@ -1,7 +1,11 @@
+import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { getTranslations } from 'next-intl/server'
 import { JobBoard } from '@components/jobs/job-board'
 import { JobListSkeleton } from '@components/jobs/job-list'
+
+// Title and description come from the layout. Filtered URLs (?tech=react) point here as the canonical page.
+export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 export default async function HomePage() {
 	const t = await getTranslations('Home')

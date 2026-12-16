@@ -1,7 +1,8 @@
 {
 	"Metadata": {
-		"title": "Beacon — ofertas y análisis de CV",
-		"description": "Ofertas de tecnología en remoto abiertas a España, de Himalayas, con filtros por tecnología, nivel, fecha y salario."
+		"title": "Ofertas de tecnología en remoto abiertas a España | Beacon",
+		"description": "Ofertas de tecnología en remoto abiertas a España, de Himalayas, con filtros por tecnología, nivel, fecha y salario.",
+		"ogImageAlt": "El logo de Beacon: un faro cuyo haz cruza la palabra BEACON, sobre el mar"
 	},
 	"Header": {
 		"home": "Beacon, ir al inicio",

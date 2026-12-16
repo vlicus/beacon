@@ -7,7 +7,7 @@ const TIPS = ['names', 'pdf', 'years', 'salary'] as const
 
 export async function generateMetadata(): Promise<Metadata> {
 	const t = await getTranslations('AiPage')
-	return { title: t('metaTitle'), description: t('metaDescription') }
+	return { title: t('metaTitle'), description: t('metaDescription'), alternates: { canonical: '/ai' } }
 }
 
 /** The reader's own AI turns their CV into a Beacon search URL; Beacon never receives the CV. */
