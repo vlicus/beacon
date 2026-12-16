@@ -39,7 +39,8 @@ export function ThemeToggle() {
 	}
 
 	// The icons switch through CSS, so the server and the browser render the same markup.
-	// `after:` widens the 28 px target to 38×42, mostly rightwards: on phones the "ES" link is only 4 px to the left.
+	// `after:` widens the 26 px target to 38×42, mostly rightwards: on phones the "ES" link is only 4 px to the left.
+	// .gradient-edge and .theme-ring (globals.css) draw the ring, like the AI pill's but grey.
 	return (
 		<Button
 			variant='ghost'
@@ -47,7 +48,7 @@ export function ThemeToggle() {
 			aria-label={t('darkTheme')}
 			aria-pressed={dark}
 			onClick={toggle}
-			className='relative text-muted-foreground after:absolute after:-inset-y-2 after:-right-2 after:-left-1 hover:text-foreground'>
+			className='gradient-edge theme-ring relative size-6.5 rounded-full text-foreground after:absolute after:-inset-y-2 after:-right-2 after:-left-1'>
 			<MoonIcon aria-hidden className='dark:hidden' />
 			<SunIcon aria-hidden className='hidden dark:block' />
 		</Button>

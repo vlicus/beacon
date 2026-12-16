@@ -1,5 +1,6 @@
 'use client'
 
+import { SparklesIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Link, usePathname } from '@i18n/navigation'
 
@@ -12,12 +13,15 @@ export function SiteNav() {
 	if (pathname === '/ai') current = 'page'
 
 	return (
-		<nav aria-label={t('mainNav')} className='text-sm'>
+		<nav aria-label={t('mainNav')} className='text-sm max-sm:mr-1'>
+			{/* .gradient-edge and .ai-pill (globals.css) draw the gradient border and the hover and current-page tint. */}
 			<Link
 				href='/ai'
 				aria-current={current}
-				className='rounded-md px-1.5 py-1 font-medium sm:px-2 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:underline-offset-4'>
-				<span aria-hidden className='sm:hidden'>
+				className='gradient-edge ai-pill flex items-center gap-1 rounded-full whitespace-nowrap h-6.5 px-2 font-medium sm:px-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50'>
+				<SparklesIcon aria-hidden className='size-3.5 text-primary' />
+				{/* Below 360 px the row only fits the icon; the full name stays for screen readers. */}
+				<span aria-hidden className='sm:hidden max-[360px]:hidden'>
 					{t('aiShort')}
 				</span>
 				<span className='max-sm:sr-only'>{t('ai')}</span>

@@ -70,6 +70,9 @@
   /* Control borders (Input, Select, chips, toggles) need 3:1 on white (WCAG 1.4.11): this is about 3.4:1. */
   --input: oklch(0.64 0 0);
   --ring: #0284c7;
+  /* The AI link's gradient runs from --primary through these. */
+  --ai-via: #7c3aed;
+  --ai-to: #db2777;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -107,6 +110,9 @@
   /* About 3.8:1 on the background and on popovers. Fills use it at 30%, so fields are a little lighter too. */
   --input: oklch(1 0 0 / 40%);
   --ring: #06b6d4;
+  /* Lighter than the light theme's, to stand out on near-black. */
+  --ai-via: #a78bfa;
+  --ai-to: #f472b6;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -160,6 +166,40 @@
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6'%3E%3Cpath d='M0 3Q6 0.6 12 3T24 3' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x left center / 24px 6px;
     pointer-events: none;
   }
+
+  /* The AI link: AI colours that start at the brand blue, so it doesn't read as another language. */
+  .ai-pill {
+    --edge-from: var(--primary);
+    --edge-via: var(--ai-via);
+    --edge-to: var(--ai-to);
+  }
+
+  /* The theme button's ring: the control-border grey, so the AI pill keeps the only colour in the header. */
+  .theme-ring {
+    --edge-from: var(--input);
+    --edge-to: var(--input);
+  }
+}
+
+/* A thin gradient border from --edge-from through --edge-via to --edge-to, for the header's buttons. The inner layer
+   fills the padding box over the gradient; hover and the current page tint it. Outside the layers so Button's
+   bg-clip-padding and 1px border utilities can't clip the gradient away. */
+.gradient-edge {
+  --edge-tint: 0%;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(
+        90deg,
+        color-mix(in oklch, var(--edge-from) var(--edge-tint), var(--background)),
+        color-mix(in oklch, var(--edge-to) var(--edge-tint), var(--background))
+      )
+      padding-box,
+    linear-gradient(90deg, var(--edge-from), var(--edge-via, var(--edge-from)), var(--edge-to)) border-box;
+}
+
+.gradient-edge:hover,
+.gradient-edge[aria-current='page'] {
+  --edge-tint: 18%;
 }
 
 /* From just above the name down to the sea, where the light touches the water. */
