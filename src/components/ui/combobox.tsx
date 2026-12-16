@@ -214,5 +214,6 @@ export const Combobox = Object.assign(Root, {
 	Chips: ComboboxChips,
 	Chip: ComboboxChip,
 	ChipsInput: ComboboxChipsInput,
-	Trigger: ComboboxTrigger
+	Trigger: ComboboxTrigger,
+	Clear: ComboboxClear
 })

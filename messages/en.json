@@ -24,7 +24,10 @@
 		"techPlaceholder": "Search technologies",
 		"techEmpty": "No technology matches",
 		"removeTech": "Remove {tech}",
+		"moreTechs": "+{count} more",
+		"clearTechs": "Remove all technologies",
 		"levelLabel": "Level",
+		"anyLevel": "Any level",
 		"levels": {
 			"JUNIOR": "Junior",
 			"MID": "Mid",

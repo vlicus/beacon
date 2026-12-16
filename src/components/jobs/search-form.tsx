@@ -9,13 +9,15 @@ import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
 import { Label } from '@components/ui/label'
 import { Select } from '@components/ui/select'
-import { ToggleGroup } from '@components/ui/toggle-group'
+import { usePickOnClose } from '@hooks/use-pick-on-close'
 import { filtersToQuery, type JobFilters } from '@lib/api'
 import { LEVELS } from '@lib/schemas/job'
 import { SinceSchema } from '@lib/schemas/jobs-query'
 
 /** Minimum yearly salary options, in EUR. */
 const SALARY_STEPS = [30_000, 40_000, 50_000, 60_000, 80_000, 100_000]
+
+type Level = JobFilters['level'][number]
 
 type Props = { filters: JobFilters }
 
@@ -59,6 +61,16 @@ export function SearchForm(context: Props) {
 		}))
 	]
 
+	// The URL lists levels in seniority order, whatever order they were picked in.
+	const levelPick = usePickOnClose(filters.level, picked => apply({ level: LEVELS.filter(level => picked.includes(level)) }))
+
+	function levelText(levels: Level[]) {
+		if (levels.length === 0) return t('anyLevel')
+		return LEVELS.filter(level => levels.includes(level))
+			.map(level => t(`levels.${level}`))
+			.join(', ')
+	}
+
 	let salaryNote
 	if (filters.salary) salaryNote = `${id}-salary-note`
 
@@ -92,27 +104,21 @@ export function SearchForm(context: Props) {
 				<TechFilter value={filters.tech} onChange={tech => apply({ tech })} />
 
 				<div className='grid gap-1.5'>
-					<span id={`${id}-level`} className='text-sm leading-none font-medium'>
-						{t('levelLabel')}
-					</span>
-					<ToggleGroup
-						multiple
-						aria-labelledby={`${id}-level`}
-						variant='outline'
-						spacing={0}
-						value={filters.level}
-						// The URL lists levels in seniority order, whatever order they were pressed in.
-						onValueChange={pressed => apply({ level: LEVELS.filter(level => pressed.includes(level)) })}>
-						{LEVELS.map(level => (
-							<ToggleGroup.Item
-								key={level}
-								value={level}
-								// shadcn's pressed grey is about 1.1:1 on white; the brand fill matches the picked tech badges.
-								className='aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90'>
-								{t(`levels.${level}`)}
-							</ToggleGroup.Item>
-						))}
-					</ToggleGroup>
+					<Label htmlFor={`${id}-level`}>{t('levelLabel')}</Label>
+					<Select multiple {...levelPick}>
+						<Select.Trigger id={`${id}-level`} className='cursor-pointer w-44'>
+							<Select.Value>{(levels: Level[]) => levelText(levels)}</Select.Value>
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Group>
+								{LEVELS.map(level => (
+									<Select.Item key={level} value={level}>
+										{t(`levels.${level}`)}
+									</Select.Item>
+								))}
+							</Select.Group>
+						</Select.Content>
+					</Select>
 				</div>
 
 				<div className='grid gap-1.5'>

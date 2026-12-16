@@ -24,7 +24,10 @@
 		"techPlaceholder": "Busca tecnologías",
 		"techEmpty": "Ninguna tecnología coincide",
 		"removeTech": "Quitar {tech}",
+		"moreTechs": "+{count} más",
+		"clearTechs": "Quitar todas las tecnologías",
 		"levelLabel": "Nivel",
+		"anyLevel": "Cualquier nivel",
 		"levels": {
 			"JUNIOR": "Junior",
 			"MID": "Intermedio",
