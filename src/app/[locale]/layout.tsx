@@ -9,6 +9,7 @@ import { ThemeProvider } from '@components/theme-provider'
 import { routing } from '@i18n/routing'
 import { SITE_URL } from '@lib/site'
 import { cn } from '@lib/utils'
+import { Analytics } from '@vercel/analytics/next'
 import '../globals.css'
 
 // `--font-sans` is the variable globals.css (shadcn theme) reads for the text font.
@@ -30,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: t('description'),
 		// No title or description: og:title and og:description follow each page's own. Each page sets its canonical.
 		openGraph: { type: 'website', siteName: 'Beacon', images: [{ url: '/og.png', width: 1200, height: 630, alt: t('ogImageAlt') }] },
-		twitter: { card: 'summary_large_image' },
+		twitter: { card: 'summary_large_image' }
 	}
 }
 
@@ -51,6 +52,7 @@ export default async function LocaleLayout(context: LayoutProps<'/[locale]'>) {
 						{children}
 					</NextIntlClientProvider>
 				</ThemeProvider>
+				<Analytics />
 			</body>
 		</html>
 	)
