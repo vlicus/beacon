@@ -21,7 +21,7 @@ Every job comes from the Himalayas public API (`/jobs/api/search?country=ES`), l
 ## How it works
 
 ```
-GitHub Actions, 06:17 and 18:17 UTC
+GitHub Actions, 06:23 and 18:23 UTC
   pnpm ingest ──▶ Himalayas API (country=ES, ~380 pages)
       │  finds technologies, maps seniority to a level, converts salaries to EUR
       ▼
