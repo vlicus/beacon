@@ -8,7 +8,8 @@ import { JobCard } from '@components/jobs/job-card'
 import { Alert } from '@components/ui/alert'
 import { Button } from '@components/ui/button'
 import { Skeleton } from '@components/ui/skeleton'
-import { fetchJobsPage, type JobFilters } from '@lib/api'
+import { Link } from '@i18n/navigation'
+import { fetchJobsPage, filtersToQuery, type JobFilters } from '@lib/api'
 
 type Props = { filters: JobFilters }
 
@@ -62,9 +63,25 @@ export function JobList(context: Props) {
 	// Offset pages can repeat a job when the scraper adds rows between two requests.
 	const jobs = [...new Map(query.data.pages.flatMap(page => page.jobs).map(job => [job.id, job])).values()]
 	if (jobs.length === 0) {
+		// A spelling correction of the query that finds jobs: offered, never searched in its place.
+		const suggested = query.data.pages[0].suggested_q ?? ''
 		return (
 			<div role='status' className='grid gap-1 border-t py-10'>
 				<p className='font-medium'>{t('emptyTitle')}</p>
+				<Render.If value={suggested}>
+					<p className='text-sm'>
+						{t.rich('didYouMean', {
+							query: suggested,
+							link: chunks => (
+								<Link
+									href={`/?${filtersToQuery({ ...filters, q: suggested })}`}
+									className='rounded-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50'>
+									{chunks}
+								</Link>
+							)
+						})}
+					</p>
+				</Render.If>
 				<p className='text-sm text-muted-foreground'>{t('emptyHint')}</p>
 			</div>
 		)

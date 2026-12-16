@@ -74,6 +74,7 @@
 		"retryMore": "Couldn't load more jobs. Try again",
 		"end": "No more jobs match these filters.",
 		"emptyTitle": "No jobs match your search",
+		"didYouMean": "Did you mean <link>“{query}”</link>?",
 		"emptyHint": "Try other words or remove a filter.",
 		"errorTitle": "Couldn't load jobs",
 		"errorHint": "Check your connection and try again.",

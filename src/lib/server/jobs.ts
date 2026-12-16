@@ -19,35 +19,51 @@ const JOB_COLUMNS = Object.keys(JobSchema.shape).join(',')
 
 /**
  * One page of jobs from the search_jobs function (supabase/migrations), which filters and orders by
- * matching technologies, then newest first. `now` is a parameter so a test can fix the date filter.
+ * matching technologies, then newest first. When a query finds nothing, the first page suggests
+ * correct_search's spelling correction if that finds jobs. `now` is a parameter so a test can fix the date filter.
  */
 export async function queryJobs(db: SupabaseClient, { q, tech, level, since, salary, source, page }: JobsQuery, now = new Date()): Promise<JobsPage> {
 	const started = performance.now()
-	let publishedSince = null
+	let publishedSince: string | null = null
 	if (since) publishedSince = new Date(now.getTime() - SINCE_DAYS[since] * DAY_MS).toISOString()
 
-	// One row past the page tells whether another page exists.
-	const { data, error } = await db
-		.rpc('search_jobs', {
-			query: q,
-			tech_ids: tech,
-			level_ids: level,
-			published_since: publishedSince,
-			min_salary_eur: salary ?? null,
-			source_id: source ?? null,
-			page_offset: (page - 1) * PAGE_SIZE,
-			page_limit: PAGE_SIZE + 1
-		})
-		.select(JOB_COLUMNS)
-	if (error) throw new Error(`jobs query failed: ${error.message}`)
+	async function search(query: string) {
+		// One row past the page tells whether another page exists.
+		const { data, error } = await db
+			.rpc('search_jobs', {
+				query,
+				tech_ids: tech,
+				level_ids: level,
+				published_since: publishedSince,
+				min_salary_eur: salary ?? null,
+				source_id: source ?? null,
+				page_offset: (page - 1) * PAGE_SIZE,
+				page_limit: PAGE_SIZE + 1
+			})
+			.select(JOB_COLUMNS)
+		if (error) throw new Error(`jobs query failed: ${error.message}`)
+		return z.array(JobSchema).parse(data)
+	}
 
-	const rows = z.array(JobSchema).parse(data)
+	const rows = await search(q)
+	// Only suggested, never searched in its place: a valid word no job has ("mercadona") has a correction too.
+	let suggestion: string | undefined
+	if (rows.length === 0 && q && page === 1) {
+		// A failed correction (say, before its migration is applied) leaves the empty page as it was.
+		const { data } = await db.rpc('correct_search', { query: q })
+		if (typeof data === 'string' && data.toLowerCase() !== q.toLowerCase()) {
+			const found = await search(data)
+			if (found.length > 0) suggestion = data
+		}
+	}
+
 	return {
 		jobs: rows.slice(0, PAGE_SIZE),
 		page,
 		// Past MAX_PAGE the schema falls back to page 1, which would loop the list.
 		has_more: rows.length > PAGE_SIZE && page < MAX_PAGE,
-		took_ms: Math.round(performance.now() - started)
+		took_ms: Math.round(performance.now() - started),
+		suggested_q: suggestion
 	}
 }
 

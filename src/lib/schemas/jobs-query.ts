@@ -62,5 +62,5 @@ export function toQueryString(params: URLSearchParams) {
 
 export type JobsQuery = z.infer<typeof JobsQuerySchema>
 
-/** One /api/jobs response. */
-export type JobsPage = { jobs: Job[]; page: number; has_more: boolean; took_ms: number }
+/** One /api/jobs response. `suggested_q`: `q` found nothing, and this spelling correction of it finds jobs. */
+export type JobsPage = { jobs: Job[]; page: number; has_more: boolean; took_ms: number; suggested_q?: string }

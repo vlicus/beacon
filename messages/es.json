@@ -74,6 +74,7 @@
 		"retryMore": "No se pudieron cargar más ofertas. Reintentar",
 		"end": "No hay más ofertas con estos filtros.",
 		"emptyTitle": "Ninguna oferta coincide con tu búsqueda",
+		"didYouMean": "¿Quisiste decir <link>“{query}”</link>?",
 		"emptyHint": "Prueba con otras palabras o quita algún filtro.",
 		"errorTitle": "No se pudieron cargar las ofertas",
 		"errorHint": "Comprueba tu conexión y vuelve a intentarlo.",

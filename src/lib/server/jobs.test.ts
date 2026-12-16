@@ -24,6 +24,28 @@ function fakeDb(rows: unknown[]) {
 	return { db, urls, bodies }
 }
 
+/** Like fakeDb, but `answer` picks the reply for each request from its path and JSON body. A Response is sent as is. */
+function routedDb(answer: (path: string, body: Record<string, unknown>) => unknown) {
+	const calls: { path: string; body: Record<string, unknown> }[] = []
+	const db = createClient('https://db.test', 'sb_publishable_test', {
+		auth: { persistSession: false, autoRefreshToken: false },
+		global: {
+			fetch: async (input, init) => {
+				const request = new Request(input, init)
+				const call = { path: new URL(request.url).pathname, body: await request.json() }
+				calls.push(call)
+				const reply = answer(call.path, call.body)
+				if (reply instanceof Response) return reply
+				return Response.json(reply)
+			}
+		}
+	})
+	return { db, calls }
+}
+
+const SEARCH = '/rest/v1/rpc/search_jobs'
+const CORRECT = '/rest/v1/rpc/correct_search'
+
 function job(n: number): Job {
 	return {
 		id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
@@ -108,6 +130,87 @@ test('queryJobs reports no more pages at the last page the API accepts', async (
 test('queryJobs rejects a row that breaks JobSchema instead of passing it on', async () => {
 	const { db } = fakeDb([{ ...job(1), url: 'not a url' }])
 	await assert.rejects(queryJobs(db, JobsQuerySchema.parse({})))
+})
+
+test('queryJobs suggests a correction that finds jobs, and keeps the page empty', async () => {
+	const { db, calls } = routedDb((path, body) => {
+		if (path === CORRECT) return 'typescript'
+		if (body.query === 'typescript') return jobs(3)
+		return []
+	})
+	const page = await queryJobs(db, JobsQuerySchema.parse({ q: 'typscript' }))
+
+	// The reader picks the suggestion: a valid word no job has ("mercadona") must not turn into another search.
+	assert.equal(page.jobs.length, 0)
+	assert.equal(page.has_more, false)
+	assert.equal(page.suggested_q, 'typescript')
+	assert.deepEqual(
+		calls.map(call => call.path),
+		[SEARCH, CORRECT, SEARCH]
+	)
+	assert.deepEqual(calls[1].body, { query: 'typscript' })
+})
+
+test('queryJobs suggests nothing when the correction is the same query', async () => {
+	const { db, calls } = routedDb(path => {
+		if (path === CORRECT) return 'Typscript'
+		return []
+	})
+	const page = await queryJobs(db, JobsQuerySchema.parse({ q: 'typscript' }))
+
+	assert.equal(page.suggested_q, undefined)
+	assert.equal(calls.filter(call => call.path === SEARCH).length, 1)
+})
+
+test('queryJobs suggests nothing when the correction finds no jobs either', async () => {
+	const { db } = routedDb(path => {
+		if (path === CORRECT) return 'typescript'
+		return []
+	})
+	const page = await queryJobs(db, JobsQuerySchema.parse({ q: 'typscript' }))
+
+	assert.equal(page.suggested_q, undefined)
+})
+
+test('queryJobs ignores a failing correction', async () => {
+	// Say, while the deploy is live and the migration that adds correct_search is not applied yet.
+	const { db } = routedDb(path => {
+		if (path === CORRECT) return Response.json({ message: 'Could not find the function' }, { status: 404 })
+		return []
+	})
+	const page = await queryJobs(db, JobsQuerySchema.parse({ q: 'typscript' }))
+
+	assert.equal(page.jobs.length, 0)
+	assert.equal(page.suggested_q, undefined)
+})
+
+test('queryJobs does not correct an empty query or a search with jobs', async () => {
+	const empty = routedDb(() => [])
+	await queryJobs(empty.db, JobsQuerySchema.parse({}))
+	const found = routedDb(() => jobs(2))
+	await queryJobs(found.db, JobsQuerySchema.parse({ q: 'react' }))
+
+	for (const { calls } of [empty, found]) {
+		assert.deepEqual(
+			calls.map(call => call.path),
+			[SEARCH]
+		)
+	}
+})
+
+test('queryJobs only suggests on the first page', async () => {
+	// An empty later page is the end of a list that had jobs, not a search that found none.
+	const { db, calls } = routedDb(path => {
+		if (path === CORRECT) return 'typescript'
+		return []
+	})
+	const page = await queryJobs(db, JobsQuerySchema.parse({ q: 'typscript', page: 2 }))
+
+	assert.equal(page.suggested_q, undefined)
+	assert.deepEqual(
+		calls.map(call => call.path),
+		[SEARCH]
+	)
 })
 
 test('queryLatestRuns keeps the newest run of each known source', async () => {

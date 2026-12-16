@@ -91,6 +91,15 @@ async function main() {
 		console.log(`cleanup: deleted ${count} jobs not seen since ${cutoff}`)
 	}
 
+	// The word list behind the search's spelling corrections (supabase/migrations) follows the jobs.
+	const refresh = await db.rpc('refresh_search_words')
+	if (refresh.error) {
+		console.error(`search words refresh failed: ${refresh.error.message}`)
+		failed = true
+	} else {
+		console.log('search words refreshed')
+	}
+
 	// Exit code 1 turns the Actions run red.
 	if (failed) process.exitCode = 1
 }
