@@ -4,9 +4,10 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { ExternalLinkIcon } from 'lucide-react'
 import { JobMeta } from '@components/jobs/job-meta'
 import { JobSheet } from '@components/jobs/job-sheet'
-import type { Job } from '@lib/schemas/job'
 import { SOURCES } from '@lib/sources'
 import { cn } from '@lib/utils'
+
+import type { Job } from '@lib/schemas/job'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
