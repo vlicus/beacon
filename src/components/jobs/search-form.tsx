@@ -76,6 +76,10 @@ export function SearchForm(context: Props) {
 						maxLength={100}
 						placeholder={t('searchPlaceholder')}
 						enterKeyHint='search'
+						// The × button, Escape or deleting the text empties the box: show every job again without waiting for Search.
+						onChange={event => {
+							if (!event.currentTarget.value && filters.q) apply({ q: '' })
+						}}
 					/>
 					<Button type='submit'>
 						<SearchIcon aria-hidden />
