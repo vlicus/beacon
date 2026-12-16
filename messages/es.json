@@ -92,7 +92,7 @@
 		"stepsTitle": "Cómo funciona",
 		"steps": {
 			"open": "Abre el chat de tu IA: Claude, ChatGPT, Gemini u otra.",
-			"paste": "Pulsa «Ver el texto», cópialo y pégalo en el chat.",
+			"paste": "Pulsa “Ver el texto”, cópialo y pégalo en el chat.",
 			"cv": "Adjunta tu CV o pégalo después del texto, y envía.",
 			"link": "Abre el enlace que te devuelva. Luego puedes cambiar cualquier filtro."
 		},

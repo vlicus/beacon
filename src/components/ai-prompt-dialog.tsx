@@ -48,6 +48,12 @@ export function AiPromptDialog() {
 					role='region'
 					tabIndex={0}
 					aria-label={t('promptLabel')}
+					// Ctrl+A in a <pre> selects the whole page behind the dialog: keep it to the prompt.
+					onKeyDown={event => {
+						if (event.key.toLowerCase() !== 'a' || !(event.ctrlKey || event.metaKey)) return
+						event.preventDefault()
+						window.getSelection()?.selectAllChildren(event.currentTarget)
+					}}
 					className='max-h-[50vh] overflow-y-auto rounded-lg border bg-muted/50 p-4 font-sans text-sm leading-relaxed whitespace-pre-wrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50'>
 					{text}
 				</pre>
