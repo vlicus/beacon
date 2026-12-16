@@ -8,7 +8,7 @@ import { Textarea } from '@components/ui/textarea'
 
 import type { ComponentProps } from 'react'
 
-type DivProps = ComponentProps<'div'>
+export type DivProps = ComponentProps<'div'>
 type SpanProps = ComponentProps<'span'>
 type InputProps = ComponentProps<'input'>
 type TextAreaProps = ComponentProps<'textarea'>

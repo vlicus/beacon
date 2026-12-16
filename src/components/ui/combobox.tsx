@@ -1,13 +1,12 @@
 'use client'
 
-import * as React from 'react'
 import { Combobox as ComboboxPrimitive } from '@base-ui/react'
 import { cn } from 'cn'
-
 import Render from '@components/render'
 import { Button } from '@components/ui/button'
 import { InputGroup } from '@components/ui/input-group'
 import { ChevronDownIcon, XIcon, CheckIcon } from 'lucide-react'
+import { useRef } from 'react'
 
 const Root = ComboboxPrimitive.Root
 
@@ -197,7 +196,7 @@ function ComboboxChipsInput(context: ComboboxPrimitive.Input.Props) {
 }
 
 export function useComboboxAnchor() {
-	return React.useRef<HTMLDivElement | null>(null)
+	return useRef<HTMLDivElement | null>(null)
 }
 
 export const Combobox = Object.assign(Root, {
