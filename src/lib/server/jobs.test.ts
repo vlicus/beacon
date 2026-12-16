@@ -172,16 +172,20 @@ test('queryJobs suggests nothing when the correction finds no jobs either', asyn
 	assert.equal(page.suggested_q, undefined)
 })
 
-test('queryJobs ignores a failing correction', async () => {
+test('queryJobs ignores a failing correction, and logs it', async t => {
 	// Say, while the deploy is live and the migration that adds correct_search is not applied yet.
 	const { db } = routedDb(path => {
 		if (path === CORRECT) return Response.json({ message: 'Could not find the function' }, { status: 404 })
 		return []
 	})
+	const logged = t.mock.method(console, 'error', () => {})
 	const page = await queryJobs(db, JobsQuerySchema.parse({ q: 'typscript' }))
 
 	assert.equal(page.jobs.length, 0)
 	assert.equal(page.suggested_q, undefined)
+	// Otherwise a broken function in production (a lost grant, a dropped view) would go unnoticed.
+	assert.equal(logged.mock.callCount(), 1)
+	assert.match(String(logged.mock.calls[0].arguments.join(' ')), /correct_search.*Could not find the function/)
 })
 
 test('queryJobs does not correct an empty query or a search with jobs', async () => {

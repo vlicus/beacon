@@ -50,7 +50,8 @@ export async function queryJobs(db: SupabaseClient, { q, tech, level, since, sal
 	let suggestion: string | undefined
 	if (rows.length === 0 && q && page === 1) {
 		// A failed correction (say, before its migration is applied) leaves the empty page as it was.
-		const { data } = await db.rpc('correct_search', { query: q })
+		const { data, error } = await db.rpc('correct_search', { query: q })
+		if (error) console.error(`correct_search failed: ${error.message}`)
 		if (typeof data === 'string' && data.toLowerCase() !== q.toLowerCase()) {
 			const found = await search(data)
 			if (found.length > 0) suggestion = data
