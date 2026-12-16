@@ -5,9 +5,9 @@ import * as rootParams from 'next/root-params'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import { SiteHeader } from '@components/layout/site-header'
+import { ThemeProvider } from '@components/theme-provider'
 import { routing } from '@i18n/routing'
 import { SITE_URL } from '@lib/site'
-import { applyTheme } from '@lib/theme'
 import { cn } from '@lib/utils'
 import '../globals.css'
 
@@ -40,16 +40,17 @@ export default async function LocaleLayout(context: LayoutProps<'/[locale]'>) {
 	if (!hasLocale(routing.locales, locale)) notFound()
 
 	return (
-		// The inline script sets data-theme before the first paint; suppressHydrationWarning lets React keep it.
+		// next-themes sets data-theme and color-scheme before the first paint; suppressHydrationWarning lets React keep them.
 		<html lang={locale} className={cn(funnelSans.variable, funnelDisplay.variable, sairaStencil.variable, 'h-full antialiased')} suppressHydrationWarning>
-			<head>
-				<script dangerouslySetInnerHTML={{ __html: `(${applyTheme})()` }} />
-			</head>
-			<body className='flex min-h-full flex-col'>
-				<NextIntlClientProvider>
-					<SiteHeader />
-					{children}
-				</NextIntlClientProvider>
+			{/* Extensions such as ColorZilla (cz-shortcut-listen) add attributes to body before hydration. */}
+			<body className='flex min-h-full flex-col' suppressHydrationWarning>
+				{/* The saved choice (localStorage "theme"), else the system's. Its default attribute is data-theme, which globals.css reads. */}
+				<ThemeProvider disableTransitionOnChange>
+					<NextIntlClientProvider>
+						<SiteHeader />
+						{children}
+					</NextIntlClientProvider>
+				</ThemeProvider>
 			</body>
 		</html>
 	)

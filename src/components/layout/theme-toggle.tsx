@@ -1,10 +1,12 @@
 'use client'
 
-import { useLayoutEffect, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
+import type { MouseEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { MoonIcon, SunIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { useTheme } from 'next-themes'
 import { Button } from '@components/ui/button'
-import { applyTheme } from '@lib/theme'
 
 function subscribe(onChange: () => void) {
 	const observer = new MutationObserver(onChange)
@@ -17,19 +19,23 @@ const isDark = () => document.documentElement.dataset.theme === 'dark'
 /** A toggle for the dark theme. The first visit follows the system; a click saves the choice. */
 export function ThemeToggle() {
 	const t = useTranslations('Header')
-	// The prerendered HTML can't know the theme: it says "not pressed" and the browser corrects it.
+	const { setTheme } = useTheme()
+	// Read from <html data-theme>, not useTheme(): the prerendered HTML can't know the theme, so it says
+	// "not pressed" and the browser corrects it after hydration, without a mismatch.
 	const dark = useSyncExternalStore(subscribe, isDark, () => false)
 
-	// React's dev remount resets <html>'s attributes, dropping the inline script's data-theme.
-	useLayoutEffect(() => {
-		if (!document.documentElement.dataset.theme) applyTheme()
-	}, [])
-
-	function toggle() {
+	function toggle(event: MouseEvent<HTMLButtonElement>) {
 		let next = 'dark'
 		if (dark) next = 'light'
-		localStorage.setItem('theme', next)
-		document.documentElement.dataset.theme = next
+		if (!document.startViewTransition) {
+			setTheme(next)
+			return
+		}
+		// The new theme sweeps in from under the header logo's lamp, the middle of the icon (globals.css).
+		const lamp = event.currentTarget.closest('header')?.querySelector('.beacon-beam')?.getBoundingClientRect()
+		if (lamp) document.documentElement.style.setProperty('--lamp-x', `${lamp.left + lamp.width / 2}px`)
+		// The browser captures the new state when the callback returns: flushSync puts the theme on <html> by then.
+		document.startViewTransition(() => flushSync(() => setTheme(next)))
 	}
 
 	// The icons switch through CSS, so the server and the browser render the same markup.

@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* <html data-theme> comes from the theme button's saved choice, else the OS (src/lib/theme.ts). */
+/* next-themes sets <html data-theme> from the theme button's saved choice, else the OS. */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @theme inline {
@@ -172,8 +172,44 @@
   }
 }
 
+/*
+ * Switching theme: the new one comes in behind the lighthouse's light, a beam turning clockwise from the top
+ * of the screen under the lamp (--lamp-x, set by the theme button). It starts at 90deg, where the header's
+ * beam points, and half a turn covers the whole screen, scrolled or not. Its soft 12deg edge is the light
+ * itself. The old snapshot stays still underneath.
+ */
+@property --beam-turn {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/*
+ * At rest the beam has done its turn (past 180deg, so the soft edge is off screen): the browser paints one
+ * more frame after the animation ends, and at 0deg that frame would show the old theme.
+ */
+::view-transition-new(root) {
+  --beam-turn: 192deg;
+  mask: conic-gradient(from 90deg at var(--lamp-x, 50%) 0, #000 calc(var(--beam-turn) - 12deg), transparent var(--beam-turn));
+  animation: beam-turn 800ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+@keyframes beam-turn {
+  from {
+    --beam-turn: 0deg;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .beacon-beam::before {
+  /* No sweep (the theme just switches) and no moving beam in the header. */
+  .beacon-beam::before,
+  ::view-transition-new(root) {
     animation: none;
   }
 }
