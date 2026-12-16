@@ -37,7 +37,8 @@ export function AiPromptDialog() {
 	return (
 		<Dialog onOpenChange={onOpenChange}>
 			<Dialog.Trigger render={<Button />}>{t('showPrompt')}</Dialog.Trigger>
-			<Dialog.Content closeLabel={t('close')} className='sm:max-w-2xl'>
+			{/* Rows: header, prompt, footer. The prompt takes what the viewport leaves and is the only part that scrolls. */}
+			<Dialog.Content closeLabel={t('close')} className='max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-2xl'>
 				<Dialog.Header className='pr-8'>
 					<Dialog.Title>{t('dialogTitle')}</Dialog.Title>
 					<Dialog.Description>{t('dialogDescription')}</Dialog.Description>
@@ -47,18 +48,18 @@ export function AiPromptDialog() {
 					role='region'
 					tabIndex={0}
 					aria-label={t('promptLabel')}
-					className='max-h-[50vh] overflow-y-auto rounded-lg border bg-muted/50 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50'>
+					className='max-h-[50vh] overflow-y-auto rounded-lg border bg-muted/50 p-4 font-sans text-sm leading-relaxed whitespace-pre-wrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50'>
 					{text}
 				</pre>
-				<div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
+				<Dialog.Footer className='sm:items-center'>
+					<p role='status' className='text-sm text-muted-foreground sm:mr-auto'>
+						{status}
+					</p>
 					<Button onClick={copyText}>
 						<CopyIcon aria-hidden />
 						{t('copy')}
 					</Button>
-					<p role='status' className='text-sm text-muted-foreground'>
-						{status}
-					</p>
-				</div>
+				</Dialog.Footer>
 			</Dialog.Content>
 		</Dialog>
 	)
