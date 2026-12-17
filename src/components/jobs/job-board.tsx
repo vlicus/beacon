@@ -1,12 +1,12 @@
 'use client'
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useState } from 'react'
+import { HydrationBoundary, QueryClient, QueryClientProvider, type DehydratedState } from '@tanstack/react-query'
 import { useSearchParams } from 'next/navigation'
 import { JobList } from '@components/jobs/job-list'
 import { SearchForm } from '@components/jobs/search-form'
 import { SourcesStatus } from '@components/jobs/sources-status'
-import { JobFiltersSchema } from '@lib/api'
-import { paramsToQuery } from '@lib/schemas/jobs-query'
+import { filtersFromParams, jobsQueryOptions } from '@lib/api'
 
 // staleTime matches the CDN's s-maxage. The data changes twice a day, so returning to the tab
 // does not refetch every loaded page.
@@ -23,23 +23,37 @@ function getQueryClient() {
 	return browserQueryClient
 }
 
+/** `state`: the first page of jobs the server fetched. `now`: the server's render time, so relative dates hydrate unchanged. */
+type Props = { state: DehydratedState; now: Date }
+
 /**
- * Filters, source status and the job list. It reads the URL, so the page wraps it in Suspense and it
- * renders in the browser: the query and the relative dates never enter the prerendered shell.
+ * Filters, source status and the job list. The server renders it on each request with the first page
+ * already loaded; after that the filters change in the browser, without a server round trip.
  */
-export function JobBoard() {
+export function JobBoard(context: Props) {
+	const { state, now } = context
+	const queryClient = getQueryClient()
 	const searchParams = useSearchParams()
-	const filters = JobFiltersSchema.parse(paramsToQuery(searchParams))
+	const filters = filtersFromParams(searchParams)
+
+	// The server's first page, unless this browser already has the list. Switching language renders the
+	// board again, and the server's newer copy would replace the pages the reader had loaded with page 1.
+	const [serverState] = useState(() => {
+		if (queryClient.getQueryData(jobsQueryOptions(filters).queryKey)) return undefined
+		return state
+	})
 
 	return (
-		<QueryClientProvider client={getQueryClient()}>
-			<div className='grid gap-6'>
-				<div className='grid gap-3'>
-					<SearchForm filters={filters} />
-					<SourcesStatus />
+		<QueryClientProvider client={queryClient}>
+			<HydrationBoundary state={serverState}>
+				<div className='grid gap-6'>
+					<div className='grid gap-3'>
+						<SearchForm filters={filters} />
+						<SourcesStatus />
+					</div>
+					<JobList filters={filters} now={now} />
 				</div>
-				<JobList filters={filters} />
-			</div>
+			</HydrationBoundary>
 		</QueryClientProvider>
 	)
 }

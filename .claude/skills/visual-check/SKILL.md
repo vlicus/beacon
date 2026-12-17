@@ -32,15 +32,15 @@ The home page (`/[locale]`) shows data from Supabase, so `.env` needs `SUPABASE_
 
 | State | How to reach it |
 | --- | --- |
-| Loading (skeleton) | the first paint; throttle the network, or delay `/api/jobs` with `page.route` |
+| Loading (skeleton) | delay `/api/jobs` with `page.route`, then change a filter |
 | Results | `/es` |
 | End of the list | `/es?tech=elixir` (a single page), or scroll to the end |
 | Filters set | `/es?tech=react,typescript&level=SENIOR&salary=50000` (chips, a pressed level, the salary note) |
 | Empty | `/es?q=zzqqxx` |
-| Error | `page.route("**/api/jobs**", (r) => r.fulfill({ status: 502 }))` before loading |
+| Error | `page.route("**/api/jobs**", (r) => r.fulfill({ status: 502 }))`, then change a filter |
 | Job details | click a job title; wait about 300 ms for the Sheet's slide-in before a screenshot |
 
-The list only renders in the browser: the prerendered HTML holds just the skeleton. A check of the HTML alone says nothing about the list.
+The server renders the first page of jobs for the URL's filters, so a page load never calls `/api/jobs` and the HTML already holds the list. After that the browser loads the next pages and every filter change through `/api/jobs`; the skeleton and the error only show there.
 
 ## How to reach each cell
 

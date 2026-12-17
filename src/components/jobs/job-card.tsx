@@ -1,5 +1,6 @@
 'use client'
 
+import { useSyncExternalStore } from 'react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { ExternalLinkIcon } from 'lucide-react'
 import { JobMeta } from '@components/jobs/job-meta'
@@ -11,6 +12,9 @@ import type { Job } from '@lib/schemas/job'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
+// Nothing to listen to: useSyncExternalStore is only here to give the server and the browser different values.
+const subscribeToNothing = () => () => {}
+
 type Props = { job: Job; now: Date; selectedTechs: string[] }
 
 /** `selectedTechs`: the technology filter, whose matches the card lists first and highlights. */
@@ -20,6 +24,14 @@ export function JobCard(context: Props) {
 	const format = useFormatter()
 	const locale = useLocale()
 	const published = new Date(job.published_at)
+
+	// The full date in the reader's time zone, which only the browser knows. The server renders no title and
+	// the browser adds it right after hydration: a server-rendered title would stay in the server's time zone.
+	const localDate = useSyncExternalStore(
+		subscribeToNothing,
+		() => published.toLocaleString(locale, { dateStyle: 'long', timeStyle: 'short' }),
+		() => undefined
+	)
 
 	// Jobs from the last 24 hours take the brand colour: freshness is what this list is about.
 	let dateClass = 'text-muted-foreground'
@@ -51,11 +63,7 @@ export function JobCard(context: Props) {
 					</span>
 				</p>
 			</div>
-			{/* The browser's own Intl uses the reader's time zone; next-intl's would use the server's. */}
-			<time
-				dateTime={job.published_at}
-				title={published.toLocaleString(locale, { dateStyle: 'long', timeStyle: 'short' })}
-				className={cn('text-sm tabular-nums sm:text-right', dateClass)}>
+			<time dateTime={job.published_at} title={localDate} className={cn('text-sm tabular-nums sm:text-right', dateClass)}>
 				{format.relativeTime(published, now)}
 			</time>
 		</article>

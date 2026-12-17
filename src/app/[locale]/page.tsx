@@ -1,13 +1,59 @@
 import type { Metadata } from 'next'
+import { io } from 'next/cache'
 import { Suspense } from 'react'
+import { dehydrate, QueryClient } from '@tanstack/react-query'
 import { getTranslations } from 'next-intl/server'
 import { JobBoard } from '@components/jobs/job-board'
 import { JobListSkeleton } from '@components/jobs/job-list'
+import { filtersFromParams, jobsQueryOptions } from '@lib/api'
+import { queryJobs } from '@lib/server/jobs'
+import { db } from '@lib/server/supabase'
 
 // Title and description come from the layout. Filtered URLs (?tech=react) point here as the canonical page.
 export const metadata: Metadata = { alternates: { canonical: '/' } }
 
-export default async function HomePage() {
+type SearchParams = Awaited<PageProps<'/[locale]'>['searchParams']>
+
+/** The page's search params as the URLSearchParams that filtersFromParams reads. A repeated key arrives as an array. */
+function toURLSearchParams(searchParams: SearchParams) {
+	const params = new URLSearchParams()
+	for (const [key, value] of Object.entries(searchParams)) {
+		if (Array.isArray(value)) {
+			for (const item of value) params.append(key, item)
+		} else if (value !== undefined) {
+			params.append(key, value)
+		}
+	}
+	return params
+}
+
+type Props = { searchParams: Promise<SearchParams> }
+
+/** The board with its first page of jobs fetched here, so the jobs are in the HTML that people and search engines get. */
+async function ServerJobBoard(context: Props) {
+	const searchParams = await context.searchParams
+	const filters = filtersFromParams(toURLSearchParams(searchParams))
+	// The jobs and the current time belong to each request. Awaiting searchParams is not enough: a link
+	// prefetch already knows them and would prerender this part (Partial Prefetching).
+	await io()
+
+	const queryClient = new QueryClient()
+	try {
+		// The browser's options, but reading the database directly instead of calling /api/jobs.
+		await queryClient.infiniteQuery({
+			...jobsQueryOptions(filters),
+			queryFn: ({ pageParam }) => queryJobs(db, { ...filters, page: pageParam })
+		})
+	} catch (error) {
+		// Nothing is cached, so the browser fetches the page itself and shows its own error if that fails too.
+		console.error('Home page jobs:', error)
+	}
+
+	return <JobBoard state={dehydrate(queryClient)} now={new Date()} />
+}
+
+export default async function HomePage(context: PageProps<'/[locale]'>) {
+	const { searchParams } = context
 	const t = await getTranslations('Home')
 
 	return (
@@ -16,7 +62,7 @@ export default async function HomePage() {
 			<p className='mt-2 max-w-2xl text-pretty text-muted-foreground'>{t('subtitle')}</p>
 			<div className='mt-8'>
 				<Suspense fallback={<JobListSkeleton />}>
-					<JobBoard />
+					<ServerJobBoard searchParams={searchParams} />
 				</Suspense>
 			</div>
 		</main>

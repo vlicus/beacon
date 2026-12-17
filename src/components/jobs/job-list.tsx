@@ -2,32 +2,23 @@
 
 import { useEffect, useRef } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
-import { useNow, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import Render from '@components/render'
 import { JobCard } from '@components/jobs/job-card'
 import { Alert } from '@components/ui/alert'
 import { Button } from '@components/ui/button'
 import { Skeleton } from '@components/ui/skeleton'
 import { Link } from '@i18n/navigation'
-import { fetchJobsPage, filtersToQuery, type JobFilters } from '@lib/api'
+import { filtersToQuery, jobsQueryOptions, type JobFilters } from '@lib/api'
 
-type Props = { filters: JobFilters }
+type Props = { filters: JobFilters; now: Date }
 
 export function JobList(context: Props) {
-	const { filters } = context
+	const { filters, now } = context
 	const t = useTranslations('Jobs')
-	const now = useNow()
 	const sentinel = useRef<HTMLDivElement>(null)
 	// A new filters object is a new key: the list starts again from page 1.
-	const query = useInfiniteQuery({
-		queryKey: ['jobs', filters],
-		queryFn: ({ pageParam, signal }) => fetchJobsPage(filters, pageParam, signal),
-		initialPageParam: 1,
-		getNextPageParam: last => {
-			if (!last.has_more) return undefined
-			return last.page + 1
-		}
-	})
+	const query = useInfiniteQuery(jobsQueryOptions(filters))
 	const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = query
 
 	// Loads the next page before the reader reaches the end. After a failed page it waits for the button.
@@ -121,7 +112,7 @@ export function JobList(context: Props) {
 	)
 }
 
-/** Stable placeholder rows: the page's prerendered shell shows them until the list loads in the browser. */
+/** Stable placeholder rows: the page's prerendered shell shows them until the server's list streams in, and the list while a new filter loads. */
 export function JobListSkeleton() {
 	const t = useTranslations('Jobs')
 	return (
