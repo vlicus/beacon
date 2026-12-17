@@ -129,8 +129,14 @@
 }
 
 @layer components {
-  /* The lighthouse's beam. It leaves the lamp (half way across the icon, 35% down), crosses the name and sweeps slowly.
-     z-index -1 puts it behind the header's text; the header clips it, so it ends at the sea line. --ring is the logo's lamp blue in both themes. */
+  /* The lighthouse's light, turning like a real one seen from the side. It leaves the lamp (half way across the icon,
+     35% down) and makes one turn every --turn: long to the right, then towards the reader (it shrinks into the lamp,
+     which flashes), long to the left, then away (shorter and dimmer). z-index -1 puts it behind the header's text and
+     the icon; the header clips it, so it ends at the page's edges and the sea line. --ring is the logo's lamp blue in both themes. */
+  .beacon-beam {
+    --turn: 10s;
+  }
+
   .beacon-beam::before {
     content: '';
     position: absolute;
@@ -149,8 +155,47 @@
     );
     clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 44.4%);
     transform-origin: 0 43.2%;
-    animation: beacon-sweep 6s ease-in-out infinite alternate;
+    /* Tilted a little, down towards the sea. Also the resting state with reduced motion. */
+    transform: rotate(3deg);
+    /* The sine easing turns each half of beacon-turn into half a cosine, as the length of a beam turning at a steady speed. */
+    animation:
+      beacon-turn var(--turn) cubic-bezier(0.37, 0, 0.63, 1) infinite,
+      beacon-face var(--turn) ease-in-out infinite;
     pointer-events: none;
+  }
+
+  /* The flash: the lamp seen head on, once a turn, when the beam points at the reader. */
+  .beacon-beam::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 35%;
+    width: 260%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: radial-gradient(circle closest-side, color-mix(in oklch, var(--ring) 60%, transparent), transparent);
+    opacity: 0;
+    animation: beacon-flash var(--turn) ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  /* Phones. The name nearly fills the space before the links, and behind its letters the beam only shows past them:
+     it stays bright across the name (25% at 130 px, about where the name ends) and is out where the AI link ends, so
+     it never reaches EN's grey text. That link ends 117 px from the screen's right and the lamp is 32 px in, hence 100vw - 150px.
+     And the lighthouse sits 16 px from the edge, so the beam turned left would be a stub stuck to it: it fades out as
+     it turns left after the flash, as if lighting off screen, and comes back on the right from behind the tower.
+     Inside the layer, so the unlayered reduced-motion rule below still stops it. */
+  @media (width < 40rem) {
+    .beacon-beam::before {
+      background: linear-gradient(
+        90deg,
+        color-mix(in oklch, var(--ring) 55%, transparent) 0,
+        color-mix(in oklch, var(--ring) 25%, transparent) 130px,
+        transparent min(100%, 100vw - 150px)
+      );
+      animation-name: beacon-turn, beacon-face-phone;
+    }
   }
 
   /* The header's bottom edge is the sea: a wave line in the border colour, drawn over the beam so the light meets the water.
@@ -202,20 +247,64 @@
   --edge-tint: 18%;
 }
 
-/* From just above the name down to the sea, where the light touches the water. */
-@keyframes beacon-sweep {
-  from {
-    transform: rotate(-3deg);
+/* One turn seen from the side: the beam's length on screen is the cosine of its angle, from 1 (right) through 0
+   (towards the reader) to -1 (left) and back through 0 (away). scaleX after the tilt keeps it pointing down on both sides. */
+@keyframes beacon-turn {
+  0%,
+  100% {
+    transform: scaleX(1) rotate(3deg);
   }
-  to {
-    transform: rotate(6deg);
+  50% {
+    transform: scaleX(-1) rotate(3deg);
+  }
+}
+
+/* Brighter as it turns towards the reader (a quarter turn in), dimmer as it turns away (three quarters). */
+@keyframes beacon-face {
+  0%,
+  50%,
+  100% {
+    opacity: 0.8;
+  }
+  25% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.45;
+  }
+}
+
+/* beacon-face on phones: out from just after the flash (pointing left) until it is behind the tower (pointing away). */
+@keyframes beacon-face-phone {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+  25% {
+    opacity: 1;
+  }
+  30%,
+  75% {
+    opacity: 0;
+  }
+}
+
+@keyframes beacon-flash {
+  0%,
+  19%,
+  31%,
+  100% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
   }
 }
 
 /*
  * Switching theme: the new one comes in behind the lighthouse's light, a beam turning clockwise from the top
- * of the screen under the lamp (--lamp-x, set by the theme button). It starts at 90deg, where the header's
- * beam points, and half a turn covers the whole screen, scrolled or not. Its soft 12deg edge is the light
+ * of the screen under the lamp (--lamp-x, set by the theme button). It starts at 90deg, pointing right like the
+ * header's beam at the start of its turn, and half a turn covers the whole screen, scrolled or not. Its soft 12deg edge is the light
  * itself. The old snapshot stays still underneath.
  */
 @property --beam-turn {
@@ -247,8 +336,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* No sweep (the theme just switches) and no moving beam in the header. */
+  /* No sweep (the theme just switches) and a still beam in the header, pointing right, with no flash. */
   .beacon-beam::before,
+  .beacon-beam::after,
   ::view-transition-new(root) {
     animation: none;
   }
