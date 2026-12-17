@@ -2,9 +2,9 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
-import { fetchSources } from '@lib/api'
 import type { ScraperLog } from '@lib/schemas/scraper-log'
 import { SOURCES } from '@lib/sources'
+import Sources from '@models/sources'
 import cn from '@utils/cn'
 
 /**
@@ -13,7 +13,7 @@ import cn from '@utils/cn'
  */
 export function SourcesStatus() {
 	const t = useTranslations('Sources')
-	const { data } = useQuery({ queryKey: ['sources'], queryFn: ({ signal }) => fetchSources(signal) })
+	const { data } = useQuery(Sources.queryOptions())
 
 	// An empty <ul> with a name reads as "list, 0 items": until there are runs, only hold the line.
 	if (!data?.runs.length) return <div className='min-h-5' />

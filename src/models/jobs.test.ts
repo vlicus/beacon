@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { filtersToQuery, JobFiltersSchema } from '@lib/api'
 import { JobsQuerySchema, paramsToQuery } from '@lib/schemas/jobs-query'
+import Jobs, { JobFiltersSchema } from '@models/jobs'
 
 test("JobsQuerySchema tidies lists written by hand or by an AI and drops what it doesn't know", () => {
 	const query = JobsQuerySchema.parse({
@@ -27,10 +27,10 @@ test('JobsQuerySchema ignores retired and invalid params', () => {
 	assert.equal(JobsQuerySchema.parse({ salary: '0' }).salary, undefined)
 })
 
-test('filtersToQuery writes the same filters as the same URL, with readable commas', () => {
+test('Jobs.toQuery writes the same filters as the same URL, with readable commas', () => {
 	const filters = JobFiltersSchema.parse({ tech: 'typescript,react', level: 'LEAD,SENIOR', since: 'WEEK', salary: '50000' })
-	assert.equal(filtersToQuery(filters), 'tech=react,typescript&level=SENIOR,LEAD&since=WEEK&salary=50000')
-	assert.equal(filtersToQuery({ ...filters, page: 2 }).endsWith('&page=2'), true)
+	assert.equal(Jobs.toQuery(filters), 'tech=react,typescript&level=SENIOR,LEAD&since=WEEK&salary=50000')
+	assert.equal(Jobs.toQuery({ ...filters, page: 2 }).endsWith('&page=2'), true)
 })
 
 test('paramsToQuery reads a list written with commas, with a repeated key or both', () => {
@@ -43,6 +43,6 @@ test('paramsToQuery reads a list written with commas, with a repeated key or bot
 
 test('a search with commas and percent signs survives the trip through the URL', () => {
 	const filters = JobFiltersSchema.parse({ q: 'a,b 100%2C', tech: 'react' })
-	const back = JobFiltersSchema.parse(paramsToQuery(new URLSearchParams(filtersToQuery(filters))))
+	const back = JobFiltersSchema.parse(paramsToQuery(new URLSearchParams(Jobs.toQuery(filters))))
 	assert.deepEqual(back, filters)
 })

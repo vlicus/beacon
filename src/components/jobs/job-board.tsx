@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation'
 import { JobList } from '@components/jobs/job-list'
 import { SearchForm } from '@components/jobs/search-form'
 import { SourcesStatus } from '@components/jobs/sources-status'
-import { filtersFromParams, jobsQueryOptions } from '@lib/api'
+import Jobs from '@models/jobs'
 
 // staleTime matches the CDN's s-maxage. The data changes twice a day, so returning to the tab
 // does not refetch every loaded page.
@@ -34,12 +34,12 @@ export function JobBoard(context: Props) {
 	const { state, now } = context
 	const queryClient = getQueryClient()
 	const searchParams = useSearchParams()
-	const filters = filtersFromParams(searchParams)
+	const filters = Jobs.fromParams(searchParams)
 
 	// The server's first page, unless this browser already has the list. Switching language renders the
 	// board again, and the server's newer copy would replace the pages the reader had loaded with page 1.
 	const [serverState] = useState(() => {
-		if (queryClient.getQueryData(jobsQueryOptions(filters).queryKey)) return undefined
+		if (queryClient.getQueryData(Jobs.queryOptions(filters).queryKey)) return undefined
 		return state
 	})
 

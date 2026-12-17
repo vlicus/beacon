@@ -9,7 +9,7 @@ import { Alert } from '@components/ui/alert'
 import { Button } from '@components/ui/button'
 import { Skeleton } from '@components/ui/skeleton'
 import { Link } from '@i18n/navigation'
-import { filtersToQuery, jobsQueryOptions, type JobFilters } from '@lib/api'
+import Jobs, { type JobFilters } from '@models/jobs'
 
 type Props = { filters: JobFilters; now: Date }
 
@@ -18,7 +18,7 @@ export function JobList(context: Props) {
 	const t = useTranslations('Jobs')
 	const sentinel = useRef<HTMLDivElement>(null)
 	// A new filters object is a new key: the list starts again from page 1.
-	const query = useInfiniteQuery(jobsQueryOptions(filters))
+	const query = useInfiniteQuery(Jobs.queryOptions(filters))
 	const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = query
 
 	// Loads the next page before the reader reaches the end. After a failed page it waits for the button.
@@ -65,7 +65,7 @@ export function JobList(context: Props) {
 							query: suggested,
 							link: chunks => (
 								<Link
-									href={`/?${filtersToQuery({ ...filters, q: suggested })}`}
+									href={`/?${Jobs.toQuery({ ...filters, q: suggested })}`}
 									className='rounded-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50'>
 									{chunks}
 								</Link>

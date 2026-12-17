@@ -5,16 +5,16 @@ import { dehydrate, QueryClient } from '@tanstack/react-query'
 import { getTranslations } from 'next-intl/server'
 import { JobBoard } from '@components/jobs/job-board'
 import { JobListSkeleton } from '@components/jobs/job-list'
-import { filtersFromParams, jobsQueryOptions } from '@lib/api'
 import { queryJobs } from '@lib/server/jobs'
 import { db } from '@lib/server/supabase'
+import Jobs from '@models/jobs'
 
 // Title and description come from the layout. Filtered URLs (?tech=react) point here as the canonical page.
 export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 type SearchParams = Awaited<PageProps<'/[locale]'>['searchParams']>
 
-/** The page's search params as the URLSearchParams that filtersFromParams reads. A repeated key arrives as an array. */
+/** The page's search params as the URLSearchParams that Jobs.fromParams reads. A repeated key arrives as an array. */
 function toURLSearchParams(searchParams: SearchParams) {
 	const params = new URLSearchParams()
 	for (const [key, value] of Object.entries(searchParams)) {
@@ -32,7 +32,7 @@ type Props = { searchParams: Promise<SearchParams> }
 /** The board with its first page of jobs fetched here, so the jobs are in the HTML that people and search engines get. */
 async function ServerJobBoard(context: Props) {
 	const searchParams = await context.searchParams
-	const filters = filtersFromParams(toURLSearchParams(searchParams))
+	const filters = Jobs.fromParams(toURLSearchParams(searchParams))
 	// The jobs and the current time belong to each request. Awaiting searchParams is not enough: a link
 	// prefetch already knows them and would prerender this part (Partial Prefetching).
 	await io()
@@ -41,7 +41,7 @@ async function ServerJobBoard(context: Props) {
 	try {
 		// The browser's options, but reading the database directly instead of calling /api/jobs.
 		await queryClient.infiniteQuery({
-			...jobsQueryOptions(filters),
+			...Jobs.queryOptions(filters),
 			queryFn: ({ pageParam }) => queryJobs(db, { ...filters, page: pageParam })
 		})
 	} catch (error) {

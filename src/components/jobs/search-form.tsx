@@ -10,9 +10,9 @@ import { Input } from '@components/ui/input'
 import { Label } from '@components/ui/label'
 import { Select } from '@components/ui/select'
 import { usePickOnClose } from '@hooks/use-pick-on-close'
-import { filtersToQuery, type JobFilters } from '@lib/api'
 import { LEVELS } from '@lib/schemas/job'
 import { SinceSchema } from '@lib/schemas/jobs-query'
+import Jobs, { type JobFilters } from '@models/jobs'
 
 /** Minimum yearly salary options, in EUR. */
 const SALARY_STEPS = [30_000, 40_000, 50_000, 60_000, 80_000, 100_000]
@@ -36,7 +36,7 @@ export function SearchForm(context: Props) {
 
 	function apply(change: Partial<JobFilters>) {
 		let url = window.location.pathname
-		const query = filtersToQuery({ ...filters, ...change })
+		const query = Jobs.toQuery({ ...filters, ...change })
 		if (query) url += `?${query}`
 		// Next keeps useSearchParams in step with pushState, without a server round trip.
 		window.history.pushState(null, '', url)
