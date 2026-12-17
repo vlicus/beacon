@@ -83,7 +83,7 @@ export function JobSheet(context: Props) {
 					<dl className='grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg border border-primary/25 bg-primary/5 p-3 sm:grid-cols-[1.4fr_1fr_1fr]'>
 						{facts.map(fact => (
 							// The icon sits in the padding: a dl's div may hold only its dt and dd.
-							<div key={fact.key} className={cn('relative grid min-h-8 content-start gap-0.5 pl-10', fact.wide && 'col-span-2 sm:col-span-1')}>
+							<div key={fact.key} className={cn('relative grid min-h-8 content-start gap-0.5 pl-10', { 'col-span-2 sm:col-span-1': fact.wide })}>
 								<dt className='text-xs text-muted-foreground'>
 									<span aria-hidden className='absolute top-0 left-0 grid size-8 place-items-center rounded-md bg-primary/10 text-primary'>
 										<Icon icon={fact.icon} className='size-4' />
@@ -182,15 +182,11 @@ function DescriptionPart(context: { block: DescriptionBlock }) {
 	if (block.type === 'heading') return <h4 className='pt-2 font-semibold text-primary'>{block.text}</h4>
 	if (block.type === 'paragraph') return <p className='whitespace-pre-line'>{block.text}</p>
 	let List: 'ul' | 'ol' = 'ul'
-	let marker = 'list-disc'
-	if (block.ordered) {
-		List = 'ol'
-		marker = 'list-decimal'
-	}
+	if (block.ordered) List = 'ol'
 	return (
-		<List className={cn('grid gap-1.5 pl-5 marker:text-primary', marker)}>
+		<List className={cn('grid gap-1.5 pl-5 marker:text-primary', { 'list-decimal': block.ordered, 'list-disc': !block.ordered })}>
 			{block.items.map((item, index) => (
-				<li key={index} className={cn(item.nested && 'ml-5 list-[circle]')}>
+				<li key={index} className={cn({ 'ml-5 list-[circle]': item.nested })}>
 					{item.text}
 				</li>
 			))}

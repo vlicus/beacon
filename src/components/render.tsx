@@ -90,6 +90,9 @@ function RenderFallback(context: PropsWithChildren) {
 	return null
 }
 
+// Also by name, for Server Components: they can't dot into a client module, so Render.If fails there.
+export { RenderIf, RenderElse }
+
 export default Object.assign(Render, {
 	Content: RenderContent,
 	Fallback: RenderFallback,

@@ -34,8 +34,7 @@ export function JobCard(context: Props) {
 	)
 
 	// Jobs from the last 24 hours take the brand colour: freshness is what this list is about.
-	let dateClass = 'text-muted-foreground'
-	if (now.getTime() - published.getTime() < DAY_MS) dateClass = 'font-medium text-primary'
+	const isRecent = now.getTime() - published.getTime() < DAY_MS
 
 	return (
 		<article className='grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[1fr_auto]'>
@@ -63,7 +62,10 @@ export function JobCard(context: Props) {
 					</span>
 				</p>
 			</div>
-			<time dateTime={job.published_at} title={localDate} className={cn('text-sm tabular-nums sm:text-right', dateClass)}>
+			<time
+				dateTime={job.published_at}
+				title={localDate}
+				className={cn('text-sm tabular-nums sm:text-right', { 'font-medium text-primary': isRecent, 'text-muted-foreground': !isRecent })}>
 				{format.relativeTime(published, now)}
 			</time>
 		</article>

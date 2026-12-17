@@ -40,16 +40,13 @@ function SourceRun(context: Props) {
 		time: format.relativeTime(new Date(run.started_at), now)
 	}
 
+	const failed = run.status === 'error'
 	let text = t('updated', values)
-	let dot = 'bg-primary'
-	if (run.status === 'error') {
-		text = t('failed', values)
-		dot = 'bg-destructive'
-	}
+	if (failed) text = t('failed', values)
 
 	return (
 		<li className='flex items-center gap-2'>
-			<span aria-hidden className={cn('size-2 rounded-full', dot)} />
+			<span aria-hidden className={cn('size-2 rounded-full', { 'bg-destructive': failed, 'bg-primary': !failed })} />
 			{text}
 		</li>
 	)

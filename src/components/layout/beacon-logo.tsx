@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { RenderIf } from '@components/render'
 import cn from '@utils/cn'
 
 interface BeaconLogoProps {
@@ -23,13 +24,10 @@ export function BeaconLogo(context: BeaconLogoProps) {
 		beamPaint = 'currentColor'
 		beamOpacity = 0.25
 	}
-	// The icon's box: the beam (globals.css) is placed in percentages of it, so it starts at the lamp at any size.
-	let lamp = 'relative flex h-full shrink-0'
-	if (beam) lamp += ' beacon-beam'
-
 	return (
 		<div className={cn('inline-flex items-center gap-2.5 select-none', className)}>
-			<span className={lamp}>
+			{/* The icon's box: the beam (globals.css) is placed in percentages of it, so it starts at the lamp at any size. */}
+			<span className={cn('relative flex h-full shrink-0', { 'beacon-beam': beam })}>
 				<svg viewBox='0 0 120 120' fill='none' className='h-full w-auto shrink-0' aria-hidden='true'>
 					<defs>
 						<linearGradient id={bodyGradient} x1='20' y1='100' x2='100' y2='20' gradientUnits='userSpaceOnUse'>
@@ -65,11 +63,11 @@ export function BeaconLogo(context: BeaconLogoProps) {
 			</span>
 
 			{/* Stencil capitals, larger than the page's h1: the name leads the header. Below 360 px it shrinks so the header row fits at 320 px. */}
-			{variant === 'full' && (
-				<span className='font-wordmark text-[1.5625rem] leading-none font-bold tracking-[0.05em] text-slate-900 max-[22.5rem]:text-[1.375rem] sm:text-[1.9375rem] dark:text-white'>
+			<RenderIf value={variant === 'full'}>
+				<span className='font-wordmark text-[1.5625rem] leading-none font-bold tracking-wider text-slate-900 max-[22.5rem]:text-[1.375rem] sm:text-[1.9375rem] dark:text-white'>
 					BEACON
 				</span>
-			)}
+			</RenderIf>
 		</div>
 	)
 }
