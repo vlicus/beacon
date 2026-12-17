@@ -2,9 +2,9 @@
 
 import { useSyncExternalStore } from 'react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
-import { ExternalLinkIcon } from 'lucide-react'
 import { JobMeta } from '@components/jobs/job-meta'
 import { JobSheet } from '@components/jobs/job-sheet'
+import Icon from '@components/ui/icon'
 import { SOURCES } from '@lib/sources'
 import cn from '@utils/cn'
 
@@ -55,7 +55,7 @@ export function JobCard(context: Props) {
 									rel='noopener'
 									className='inline-flex items-center gap-0.5 rounded-sm underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'>
 									{chunks}
-									<ExternalLinkIcon aria-hidden className='size-3' />
+									<Icon icon='lucide:external-link' aria-hidden className='size-3' />
 									<span className='sr-only'> {t('newTab')}</span>
 								</a>
 							)

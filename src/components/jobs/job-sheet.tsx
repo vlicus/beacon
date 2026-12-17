@@ -2,11 +2,11 @@
 
 import { useId } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { BanknoteIcon, ChevronDownIcon, ExternalLinkIcon, LaptopIcon, SignalIcon } from 'lucide-react'
 import Render from '@components/render'
 import { UncategorizedBadge } from '@components/jobs/uncategorized-badge'
 import Badge from '@components/ui/badge'
 import { buttonVariants } from '@components/ui/button'
+import Icon from '@components/ui/icon'
 import { Sheet } from '@components/ui/sheet'
 import { cardTechs, descriptionBlocks, formatSalary, shortLocation, type DescriptionBlock } from '@lib/job-display'
 import { SOURCES } from '@lib/sources'
@@ -42,10 +42,10 @@ export function JobSheet(context: Props) {
 	let workMode
 	if (job.work_mode !== 'UNKNOWN') workMode = t(`workMode.${job.work_mode}`)
 	const facts = [
-		{ key: 'salary', icon: BanknoteIcon, label: t('salaryLabel'), value: salary, wide: true },
-		{ key: 'level', icon: SignalIcon, label: t('levelLabel'), value: level, wide: false },
-		{ key: 'mode', icon: LaptopIcon, label: t('workModeLabel'), value: workMode, wide: false }
-	]
+		{ key: 'salary', icon: 'lucide:banknote', label: t('salaryLabel'), value: salary, wide: true },
+		{ key: 'level', icon: 'lucide:signal', label: t('levelLabel'), value: level, wide: false },
+		{ key: 'mode', icon: 'lucide:laptop', label: t('workModeLabel'), value: workMode, wide: false }
+	] as const
 
 	const places = shortLocation(job.location, Infinity)
 	let shownPlaces = t('anywhere')
@@ -86,7 +86,7 @@ export function JobSheet(context: Props) {
 							<div key={fact.key} className={cn('relative grid min-h-8 content-start gap-0.5 pl-10', fact.wide && 'col-span-2 sm:col-span-1')}>
 								<dt className='text-xs text-muted-foreground'>
 									<span aria-hidden className='absolute top-0 left-0 grid size-8 place-items-center rounded-md bg-primary/10 text-primary'>
-										<fact.icon className='size-4' />
+										<Icon icon={fact.icon} className='size-4' />
 									</span>
 									{fact.label}
 								</dt>
@@ -129,7 +129,11 @@ export function JobSheet(context: Props) {
 										<details className='group'>
 											<summary className='flex w-fit cursor-pointer list-none items-center gap-1 rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden'>
 												{t('morePlaces', { count: hiddenPlaces.length })}
-												<ChevronDownIcon aria-hidden className='size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none' />
+												<Icon
+													icon='lucide:chevron-down'
+													aria-hidden
+													className='size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none'
+												/>
 											</summary>
 											<p className='pt-1.5 text-muted-foreground'>{hiddenPlaces.join(', ')}</p>
 										</details>
@@ -164,7 +168,7 @@ export function JobSheet(context: Props) {
 				<Sheet.Footer className='sticky bottom-0 border-t bg-popover'>
 					<a href={job.url} target='_blank' rel='noopener' className={buttonVariants({ className: 'w-full' })}>
 						{t('openJob', { source })}
-						<ExternalLinkIcon aria-hidden />
+						<Icon icon='lucide:external-link' aria-hidden />
 						<span className='sr-only'> {t('newTab')}</span>
 					</a>
 				</Sheet.Footer>

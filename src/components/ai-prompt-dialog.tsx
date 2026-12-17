@@ -2,9 +2,9 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { CopyIcon } from 'lucide-react'
 import { Button } from '@components/ui/button'
 import { Dialog } from '@components/ui/dialog'
+import Icon from '@components/ui/icon'
 import { Textarea } from '@components/ui/textarea'
 import { aiPromptValues } from '@lib/ai-prompt'
 
@@ -58,7 +58,7 @@ export function AiPromptDialog() {
 						{status}
 					</p>
 					<Button onClick={copyText}>
-						<CopyIcon aria-hidden />
+						<Icon icon='lucide:copy' aria-hidden />
 						{t('copy')}
 					</Button>
 				</Dialog.Footer>

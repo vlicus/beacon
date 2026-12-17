@@ -4,7 +4,7 @@ import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import cn from '@utils/cn'
 import Render from '@components/render'
 import { Button } from '@components/ui/button'
-import { XIcon } from 'lucide-react'
+import Icon from '@components/ui/icon'
 
 import type { ComponentProps } from 'react'
 
@@ -61,7 +61,7 @@ function DialogContent(
 					<DialogPrimitive.Close
 						data-slot='dialog-close'
 						render={<Button variant='ghost' className='absolute top-2 right-2 after:absolute after:-inset-2.5' size='icon-sm' />}>
-						<XIcon aria-hidden />
+						<Icon icon='lucide:x' aria-hidden />
 						<span className='sr-only'>{closeLabel}</span>
 					</DialogPrimitive.Close>
 				</Render.If>

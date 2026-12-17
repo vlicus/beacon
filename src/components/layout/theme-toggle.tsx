@@ -3,10 +3,10 @@
 import { useSyncExternalStore } from 'react'
 import type { MouseEvent } from 'react'
 import { flushSync } from 'react-dom'
-import { MoonIcon, SunIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useTheme } from 'next-themes'
 import { Button } from '@components/ui/button'
+import Icon from '@components/ui/icon'
 
 function subscribe(onChange: () => void) {
 	const observer = new MutationObserver(onChange)
@@ -49,8 +49,8 @@ export function ThemeToggle() {
 			aria-pressed={dark}
 			onClick={toggle}
 			className='gradient-edge theme-ring relative size-6.5 rounded-full text-foreground after:absolute after:-inset-y-2 after:-right-2 after:-left-1'>
-			<MoonIcon aria-hidden className='dark:hidden' />
-			<SunIcon aria-hidden className='hidden dark:block' />
+			<Icon icon='lucide:moon' aria-hidden className='dark:hidden' />
+			<Icon icon='lucide:sun' aria-hidden className='hidden dark:block' />
 		</Button>
 	)
 }

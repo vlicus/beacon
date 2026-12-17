@@ -3,7 +3,7 @@
 import { ComponentProps } from 'react'
 import { Select as SelectPrimitive } from '@base-ui/react/select'
 import cn from '@utils/cn'
-import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from 'lucide-react'
+import Icon from '@components/ui/icon'
 
 const Root = SelectPrimitive.Root
 
@@ -33,7 +33,7 @@ function SelectTrigger(
 			)}
 			{...props}>
 			{children}
-			<SelectPrimitive.Icon render={<ChevronDownIcon className='pointer-events-none size-4 text-muted-foreground' />} />
+			<SelectPrimitive.Icon render={<Icon icon='lucide:chevron-down' className='pointer-events-none size-4 text-muted-foreground' />} />
 		</SelectPrimitive.Trigger>
 	)
 }
@@ -85,7 +85,7 @@ function SelectItem(context: SelectPrimitive.Item.Props) {
 			{...props}>
 			<SelectPrimitive.ItemText className='flex flex-1 shrink-0 gap-2 whitespace-nowrap'>{children}</SelectPrimitive.ItemText>
 			<SelectPrimitive.ItemIndicator render={<span className='pointer-events-none absolute right-2 flex size-4 items-center justify-center' />}>
-				<CheckIcon className='pointer-events-none' />
+				<Icon icon='lucide:check' className='pointer-events-none' />
 			</SelectPrimitive.ItemIndicator>
 		</SelectPrimitive.Item>
 	)
@@ -103,7 +103,7 @@ function SelectScrollUpButton(context: ComponentProps<typeof SelectPrimitive.Scr
 			data-slot='select-scroll-up-button'
 			className={cn("top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4", className)}
 			{...props}>
-			<ChevronUpIcon />
+			<Icon icon='lucide:chevron-up' />
 		</SelectPrimitive.ScrollUpArrow>
 	)
 }
@@ -115,7 +115,7 @@ function SelectScrollDownButton(context: ComponentProps<typeof SelectPrimitive.S
 			data-slot='select-scroll-down-button'
 			className={cn("bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4", className)}
 			{...props}>
-			<ChevronDownIcon />
+			<Icon icon='lucide:chevron-down' />
 		</SelectPrimitive.ScrollDownArrow>
 	)
 }

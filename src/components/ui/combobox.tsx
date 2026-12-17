@@ -5,7 +5,7 @@ import cn from '@utils/cn'
 import Render from '@components/render'
 import { Button } from '@components/ui/button'
 import { InputGroup } from '@components/ui/input-group'
-import { ChevronDownIcon, XIcon, CheckIcon } from 'lucide-react'
+import Icon from '@components/ui/icon'
 import { useRef } from 'react'
 
 const Root = ComboboxPrimitive.Root
@@ -19,7 +19,7 @@ function ComboboxTrigger(context: ComboboxPrimitive.Trigger.Props) {
 	return (
 		<ComboboxPrimitive.Trigger data-slot='combobox-trigger' className={cn("[&_svg:not([class*='size-'])]:size-4", className)} {...props}>
 			{children}
-			<ChevronDownIcon className='pointer-events-none size-4 text-muted-foreground' />
+			<Icon icon='lucide:chevron-down' className='pointer-events-none size-4 text-muted-foreground' />
 		</ComboboxPrimitive.Trigger>
 	)
 }
@@ -28,7 +28,7 @@ function ComboboxClear(context: ComboboxPrimitive.Clear.Props) {
 	const { className, ...props } = context
 	return (
 		<ComboboxPrimitive.Clear data-slot='combobox-clear' render={<InputGroup.Button variant='ghost' size='icon-xs' />} className={cn(className)} {...props}>
-			<XIcon className='pointer-events-none' />
+			<Icon icon='lucide:x' className='pointer-events-none' />
 		</ComboboxPrimitive.Clear>
 	)
 }
@@ -110,7 +110,7 @@ function ComboboxItem(context: ComboboxPrimitive.Item.Props) {
 			{...props}>
 			{children}
 			<ComboboxPrimitive.ItemIndicator render={<span className='pointer-events-none absolute right-2 flex size-4 items-center justify-center' />}>
-				<CheckIcon className='pointer-events-none' />
+				<Icon icon='lucide:check' className='pointer-events-none' />
 			</ComboboxPrimitive.ItemIndicator>
 		</ComboboxPrimitive.Item>
 	)
@@ -183,7 +183,7 @@ function ComboboxChip(
 					className='-ml-1 opacity-50 hover:opacity-100'
 					data-slot='combobox-chip-remove'
 					aria-label={removeLabel}>
-					<XIcon className='pointer-events-none' />
+					<Icon icon='lucide:x' className='pointer-events-none' />
 				</ComboboxPrimitive.ChipRemove>
 			</Render.If>
 		</ComboboxPrimitive.Chip>

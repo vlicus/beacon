@@ -1,8 +1,8 @@
 'use client'
 
 import { useFormatter, useTranslations } from 'next-intl'
-import { InfoIcon } from 'lucide-react'
 import Badge from '@components/ui/badge'
+import Icon from '@components/ui/icon'
 import { Popover } from '@components/ui/popover'
 import { SOURCES, type SourceId } from '@lib/sources'
 
@@ -21,7 +21,7 @@ export function UncategorizedBadge(context: Props) {
 		<Popover>
 			<Badge variant='secondary' className='cursor-pointer outline-none hover:bg-secondary/80 data-popup-open:bg-secondary/80' render={<Popover.Trigger openOnHover />}>
 				{t('uncategorized')}
-				<InfoIcon aria-hidden data-icon='inline-end' />
+				<Icon icon='lucide:info' aria-hidden data-icon='inline-end' />
 			</Badge>
 			<Popover.Content>
 				<Popover.Title>{t('uncategorized')}</Popover.Title>

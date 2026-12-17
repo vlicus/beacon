@@ -4,7 +4,7 @@ import { Dialog as SheetPrimitive } from '@base-ui/react/dialog'
 import cn from '@utils/cn'
 import Render from '@components/render'
 import { Button } from '@components/ui/button'
-import { XIcon } from 'lucide-react'
+import Icon from '@components/ui/icon'
 
 import type { ComponentProps } from 'react'
 
@@ -63,7 +63,7 @@ function SheetContent(
 					<SheetPrimitive.Close
 						data-slot='sheet-close'
 						render={<Button variant='ghost' className='absolute top-3 right-3 after:absolute after:-inset-2.5' size='icon-sm' />}>
-						<XIcon />
+						<Icon icon='lucide:x' />
 						<span className='sr-only'>{closeLabel}</span>
 					</SheetPrimitive.Close>
 				</Render.If>

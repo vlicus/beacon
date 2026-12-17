@@ -1,7 +1,7 @@
 'use client'
 
-import { SparklesIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import Icon from '@components/ui/icon'
 import { Link, usePathname } from '@i18n/navigation'
 
 /** The site's page links. On phones the link shows a short label; its accessible name stays the full one. */
@@ -19,7 +19,7 @@ export function SiteNav() {
 				href='/ai'
 				aria-current={current}
 				className='gradient-edge ai-pill flex items-center gap-1 rounded-full whitespace-nowrap h-6.5 px-2 font-medium sm:px-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50'>
-				<SparklesIcon aria-hidden className='size-3.5 text-primary' />
+				<Icon icon='lucide:sparkles' aria-hidden className='size-3.5 text-primary' />
 				{/* Below 360 px the row only fits the icon; the full name stays for screen readers. */}
 				<span aria-hidden className='sm:hidden max-[360px]:hidden'>
 					{t('aiShort')}

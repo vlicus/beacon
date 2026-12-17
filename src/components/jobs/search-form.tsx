@@ -2,10 +2,10 @@
 
 import { useEffect, useId, useRef, type FormEvent } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
-import { SearchIcon } from 'lucide-react'
 import Render from '@components/render'
 import { TechFilter } from '@components/jobs/tech-filter'
 import { Button } from '@components/ui/button'
+import Icon from '@components/ui/icon'
 import { Input } from '@components/ui/input'
 import { Label } from '@components/ui/label'
 import { Select } from '@components/ui/select'
@@ -94,7 +94,7 @@ export function SearchForm(context: Props) {
 						}}
 					/>
 					<Button type='submit'>
-						<SearchIcon aria-hidden />
+						<Icon icon='lucide:search' aria-hidden />
 						{t('searchButton')}
 					</Button>
 				</div>

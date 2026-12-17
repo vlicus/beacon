@@ -2,9 +2,9 @@
 
 import { Fragment } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { BanknoteIcon, LaptopIcon, SignalIcon } from 'lucide-react'
 import Render from '@components/render'
 import Badge from '@components/ui/badge'
+import Icon, { type IconType } from '@components/ui/icon'
 import { UncategorizedBadge } from '@components/jobs/uncategorized-badge'
 import { cardTechs, formatSalary, shortLocation } from '@lib/job-display'
 import type { Job } from '@lib/schemas/job'
@@ -24,11 +24,11 @@ export function JobMeta(context: Props) {
 	if (places) where = t('openTo', { places: places.names.join(', '), more: places.more })
 	const line = `${job.company} · ${where}`
 
-	const facts = []
+	const facts: { key: string; icon: IconType; text: string }[] = []
 	const salary = formatSalary(job, locale)
-	if (salary) facts.push({ key: 'salary', icon: BanknoteIcon, text: t('salaryPerYear', { salary }) })
-	if (job.levels.length > 0) facts.push({ key: 'level', icon: SignalIcon, text: job.levels.map(level => t(`levels.${level}`)).join(', ') })
-	if (job.work_mode !== 'UNKNOWN') facts.push({ key: 'mode', icon: LaptopIcon, text: t(`workMode.${job.work_mode}`) })
+	if (salary) facts.push({ key: 'salary', icon: 'lucide:banknote', text: t('salaryPerYear', { salary }) })
+	if (job.levels.length > 0) facts.push({ key: 'level', icon: 'lucide:signal', text: job.levels.map(level => t(`levels.${level}`)).join(', ') })
+	if (job.work_mode !== 'UNKNOWN') facts.push({ key: 'mode', icon: 'lucide:laptop', text: t(`workMode.${job.work_mode}`) })
 
 	return (
 		<Fragment>
@@ -38,7 +38,7 @@ export function JobMeta(context: Props) {
 					<ul className='flex flex-wrap gap-x-4 gap-y-1 pt-0.5 text-sm'>
 						{facts.map(fact => (
 							<li key={fact.key} className='inline-flex items-center gap-1.5'>
-								<fact.icon aria-hidden className='size-4 shrink-0 text-primary' />
+								<Icon icon={fact.icon} aria-hidden className='size-4 shrink-0 text-primary' />
 								{fact.text}
 							</li>
 						))}
