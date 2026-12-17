@@ -73,6 +73,7 @@
 		"loadingMore": "Loading more jobs…",
 		"retryMore": "Couldn't load more jobs. Try again",
 		"end": "No more jobs match these filters.",
+		"backToTop": "Back to top",
 		"emptyTitle": "No jobs match your search",
 		"didYouMean": "Did you mean <link>“{query}”</link>?",
 		"emptyHint": "Try other words or remove a filter.",

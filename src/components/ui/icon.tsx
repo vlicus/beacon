@@ -1,4 +1,5 @@
 import {
+	ArrowUpIcon,
 	BanknoteIcon,
 	CheckIcon,
 	ChevronDownIcon,
@@ -22,6 +23,7 @@ import type { LucideProps } from 'lucide-react'
  * Icon, so list only what is used. A name that is not listed fails the typecheck.
  */
 const library = {
+	'lucide:arrow-up': ArrowUpIcon,
 	'lucide:banknote': BanknoteIcon,
 	'lucide:check': CheckIcon,
 	'lucide:chevron-down': ChevronDownIcon,

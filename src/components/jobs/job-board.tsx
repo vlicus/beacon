@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { HydrationBoundary, QueryClient, QueryClientProvider, type DehydratedState } from '@tanstack/react-query'
 import { useSearchParams } from 'next/navigation'
+import { BackToTop } from '@components/jobs/back-to-top'
 import { JobList } from '@components/jobs/job-list'
 import { SearchForm } from '@components/jobs/search-form'
 import { SourcesStatus } from '@components/jobs/sources-status'
@@ -35,6 +36,7 @@ export function JobBoard(context: Props) {
 	const queryClient = getQueryClient()
 	const searchParams = useSearchParams()
 	const filters = Jobs.fromParams(searchParams)
+	const filtersBox = useRef<HTMLDivElement>(null)
 
 	// The server's first page, unless this browser already has the list. Switching language renders the
 	// board again, and the server's newer copy would replace the pages the reader had loaded with page 1.
@@ -47,12 +49,14 @@ export function JobBoard(context: Props) {
 		<QueryClientProvider client={queryClient}>
 			<HydrationBoundary state={serverState}>
 				<div className='grid gap-6'>
-					<div className='grid gap-3'>
+					{/* Focusable from code only: BackToTop moves the focus here. */}
+					<div ref={filtersBox} tabIndex={-1} className='grid gap-3 outline-none'>
 						<SearchForm filters={filters} />
 						<SourcesStatus />
 					</div>
 					<JobList filters={filters} now={now} />
 				</div>
+				<BackToTop target={filtersBox} />
 			</HydrationBoundary>
 		</QueryClientProvider>
 	)
