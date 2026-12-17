@@ -129,11 +129,10 @@ async function getPage(page: number, { fetch, sleep, key }: Deps): Promise<unkno
 
 export const himalayas: Source = {
 	id: 'himalayas',
-	fetchJobs: () =>
+	fetchJobs: runtime =>
 		fetchAllJobs({
 			fetch,
 			sleep: ms => new Promise(resolve => setTimeout(resolve, ms)),
-			// run.ts has already checked it is set.
-			key: process.env.HIMALAYAS_SECRET_KEY ?? ''
+			key: runtime.himalayasKey
 		})
 }

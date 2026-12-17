@@ -2,9 +2,13 @@ import { convert, type HtmlToTextOptions } from 'html-to-text'
 import { z } from 'zod'
 import { DESCRIPTION_MAX, JobInputSchema, type JobInput } from '@lib/schemas/job'
 import type { SourceId } from '@lib/sources'
+import type { ScraperRuntime } from './runtime'
 
-/** A job source. fetchJobs returns jobs in JobInput's shape; the runner validates them. */
-export type Source = { id: SourceId; fetchJobs(): Promise<unknown[]> }
+/**
+ * A job source. fetchJobs gets the run's checked environment, for the source's own API key, and returns
+ * jobs in JobInput's shape; the runner validates them.
+ */
+export type Source = { id: SourceId; fetchJobs(runtime: ScraperRuntime): Promise<unknown[]> }
 
 const TEXT_OPTIONS: HtmlToTextOptions = {
 	wordwrap: false,

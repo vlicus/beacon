@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
-import { z } from 'zod'
 import type { ScraperLog } from '@lib/schemas/scraper-log'
 import { PartialFetchError, prepare, type Source } from './ingest'
+import { runtime } from './runtime'
 import { sources } from './sources'
 
 // `pnpm ingest`: GitHub Actions runs it twice a day; locally it reads .env.
@@ -10,17 +10,9 @@ const UPSERT_BATCH = 500
 // Each run walks the whole feed, so a closed job stops being seen; two days ride out three failed runs.
 const KEEP_DAYS = 2
 
-// A missing or wrong key fails here, before any request. The Himalayas adapter reads its key from the env.
-const env = z
-	.object({
-		SUPABASE_URL: z.httpUrl(),
-		SUPABASE_SECRET_KEY: z.string().startsWith('sb_secret_'),
-		HIMALAYAS_SECRET_KEY: z.string().min(1)
-	})
-	.parse(process.env)
+const { supaUrl, supaSecretKey } = runtime
 
-// The secret key bypasses RLS: the scraper is the only writer.
-const db = createClient(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY, {
+const db = createClient(supaUrl, supaSecretKey, {
 	auth: { persistSession: false, autoRefreshToken: false }
 })
 
@@ -41,7 +33,7 @@ async function ingest(source: Source, seenAt: string) {
 		let items: unknown[]
 		let failure: PartialFetchError | undefined
 		try {
-			items = await source.fetchJobs()
+			items = await source.fetchJobs(runtime)
 		} catch (error) {
 			// Pages read before a failure still refresh their jobs' last_seen_at; the run is still logged as failed.
 			if (!(error instanceof PartialFetchError)) throw error
