@@ -47,11 +47,6 @@ next-env.d.ts
 # Claude Code personal settings
 .claude/settings.local.json
 
-# agent skills installed by `npx skills`; only skills-lock.json is committed.
-# Restore with `npx skills install -a claude-code` (without -a it also links Trae).
-/.agents/skills/
-/.claude/skills/ai-sdk/
-
 # cache
 .cache
 .eslintcache
