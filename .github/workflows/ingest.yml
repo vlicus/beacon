@@ -3,10 +3,14 @@
 name: Ingest jobs
 
 on:
-  # Not minute 0: GitHub drops scheduled runs at the top of the hour under load.
-  schedule:
-    - cron: "23 6,18 * * *"
+  # Supabase pg_cron starts it at 06:23 and 18:23 UTC (supabase/migrations/20261217120000_ingest_cron.sql).
+  # Not a `schedule` here: GitHub started those runs hours late or skipped them.
   workflow_dispatch:
+
+# One ingest at a time: runs share the Himalayas key's 60 requests a minute. A second one waits.
+concurrency:
+  group: ingest
+  cancel-in-progress: false
 
 permissions:
   contents: read

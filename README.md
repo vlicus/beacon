@@ -21,7 +21,7 @@ Every job comes from the Himalayas public API (`/jobs/api/search?country=ES`), l
 ## How it works
 
 ```
-GitHub Actions, 06:23 and 18:23 UTC
+Supabase pg_cron, 06:23 and 18:23 UTC ──▶ GitHub Actions
   pnpm ingest ──▶ Himalayas API (country=ES, ~380 pages)
       │  finds technologies, maps seniority to a level, converts salaries to EUR
       ▼
@@ -103,7 +103,7 @@ The tests cover the technology dictionary, salary normalisation, the Himalayas a
 
 - **Vercel** deploys `main` through its Git integration.
 - **Supabase**'s GitHub integration applies new files in `supabase/migrations/` on every push to `main`.
-- **GitHub Actions** runs the ingest twice a day ([`.github/workflows/ingest.yml`](.github/workflows/ingest.yml)). It can also be started by hand.
+- **GitHub Actions** runs the ingest ([`.github/workflows/ingest.yml`](.github/workflows/ingest.yml)). Supabase pg_cron starts it twice a day through GitHub's API, with a token kept in Supabase Vault as `github_dispatch_token`. It can also be started by hand.
 
 ## Stack
 

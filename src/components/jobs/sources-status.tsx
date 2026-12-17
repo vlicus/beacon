@@ -8,8 +8,8 @@ import Sources from '@models/sources'
 import cn from '@utils/cn'
 
 /**
- * When each source last updated. It keeps a stalled ingestion in view (GitHub pauses the cron of an
- * inactive repo). While it loads or if it fails it shows nothing: the list matters more.
+ * When each source last updated. It keeps a stalled ingestion in view (say, the token that starts
+ * the ingest expired). While it loads or if it fails it shows nothing: the list matters more.
  */
 export function SourcesStatus() {
 	const t = useTranslations('Sources')

@@ -4,7 +4,7 @@ import { PartialFetchError, prepare, type Source } from './ingest'
 import { runtime } from './runtime'
 import { sources } from './sources'
 
-// `pnpm ingest`: GitHub Actions runs it twice a day; locally it reads .env.
+// `pnpm ingest`: GitHub Actions runs it twice a day, started by Supabase pg_cron; locally it reads .env.
 
 const UPSERT_BATCH = 500
 // Each run walks the whole feed, so a closed job stops being seen. A failed run skips the cleanup.
