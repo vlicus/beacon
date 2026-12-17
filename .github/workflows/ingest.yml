@@ -6,8 +6,6 @@ on:
   # Not minute 0: GitHub drops scheduled runs at the top of the hour under load.
   schedule:
     - cron: "23 6,18 * * *"
-    # Temporary: checks that schedules fire at all. Remove once a scheduled run shows up.
-    - cron: "30 12 * * *"
   workflow_dispatch:
 
 permissions:
