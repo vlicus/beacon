@@ -15,7 +15,7 @@ Every job comes from the Himalayas public API (`/jobs/api/search?country=ES`), l
 - **Apply** opens the job's `applicationLink` unchanged. It points to the job on himalayas.app, so it is also the visible "via Himalayas" attribution.
 - There is no `JobPosting` structured data, and jobs are not passed on to other aggregators.
 - Jobs are never sent to an AI.
-- Closed and expired jobs go away: each run walks the whole feed, and a job not seen for two days is deleted.
+- Closed and expired jobs go away: each run walks the whole feed, and a job not seen for two days is deleted. A run in which the source fails deletes nothing, so a broken feed cannot empty the list.
 - The scraper stays within the free key's limits: about one request a second, and fewer than 800 requests a day against a limit of 10,000.
 
 ## How it works
@@ -43,6 +43,9 @@ The AI page sits beside it:
 - **Technologies** are found without AI, by matching the title and description against a fixed dictionary ([`src/lib/technologies.ts`](src/lib/technologies.ts)). Himalayas tags are categories, not technologies.
 - **Level** comes from the Himalayas seniority: Entry-level is `JUNIOR`, Mid-level `MID`, Senior `SENIOR`, and Manager, Director or Executive `LEAD`.
 - **Salary** is shown in its own currency. A yearly figure in EUR, at fixed rates, is used only by the minimum-salary filter.
+- **Search** (`q`) is Postgres full-text search over the title, company and description. When it finds nothing, Beacon suggests a spelling correction built from the words in the jobs (`pg_trgm`), but only if the corrected search finds jobs. Each ingest refreshes that word list.
+- **The first page of jobs** is rendered on the server, so it is in the HTML that people and search engines get. The next pages come from `/api/jobs` as you scroll.
+- **Search engines** get the Spanish page, a sitemap, `robots.txt`, canonical URLs and link previews. A filtered URL names `/` as its canonical page.
 
 ### URL parameters
 
@@ -53,6 +56,7 @@ The AI page sits beside it:
 | `level` | `JUNIOR`, `MID`, `SENIOR`, `LEAD` | `level=SENIOR,LEAD` |
 | `since` | `DAY`, `WEEK`, `MONTH` | `since=WEEK` |
 | `salary` | Minimum yearly salary in EUR | `salary=50000` |
+| `source` | A source id; today only `himalayas` | `source=himalayas` |
 
 Lists are comma-separated, or repeat the key (`tech=react&tech=typescript`), and values ignore case. Unknown parameters and values are dropped rather than rejected, so a link written by hand or by an AI still shows jobs. ChatGPT, for example, adds `utm_source=chatgpt.com` to the links it gives: Beacon ignores it, and it leaves the URL as soon as you change a filter.
 
@@ -83,7 +87,7 @@ You need Node.js 26 (the version CI and Vercel use), pnpm, a Supabase project an
    pnpm ingest
    ```
 
-5. Start the app and open http://localhost:3000. It shows your browser's language until you pick one in the header, which a cookie remembers:
+5. Start the app and open http://localhost:3000. URLs carry no language: the app shows your browser's language, or Spanish if it is neither, until you pick one in the header, which a cookie remembers:
 
    ```sh
    pnpm dev
@@ -97,7 +101,7 @@ pnpm typecheck           # types (tsc --noEmit)
 pnpm lint
 ```
 
-The tests cover the technology dictionary, salary normalisation, the Himalayas adapter, the job query, the URL filters and the AI prompt.
+The tests cover the technology dictionary, salary normalisation, the Himalayas adapter, the job query, the URL filters, the job card's formatting, the language redirect, the `Render` component and the AI prompt.
 
 ## Deployment
 
@@ -107,7 +111,7 @@ The tests cover the technology dictionary, salary normalisation, the Himalayas a
 
 ## Stack
 
-Next.js 16 (App Router, Cache Components), React 19, next-intl, TanStack Query, Tailwind CSS 4 with shadcn/ui on Base UI, Zod, Supabase, GitHub Actions and Vercel.
+Next.js 16 (App Router, Cache Components), React 19, next-intl, next-themes, TanStack Query, ofetch, Tailwind CSS 4 with shadcn/ui on Base UI, Zod, Supabase (Postgres, pg_trgm, pg_cron), GitHub Actions, Vercel and Vercel Analytics.
 
 ## License
 
