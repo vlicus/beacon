@@ -6,7 +6,7 @@ import { ExternalLinkIcon } from 'lucide-react'
 import { JobMeta } from '@components/jobs/job-meta'
 import { JobSheet } from '@components/jobs/job-sheet'
 import { SOURCES } from '@lib/sources'
-import { cn } from '@lib/utils'
+import cn from '@utils/cn'
 
 import type { Job } from '@lib/schemas/job'
 

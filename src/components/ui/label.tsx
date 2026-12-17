@@ -1,7 +1,7 @@
 'use client'
 
 import { ComponentProps } from 'react'
-import { cn } from 'cn'
+import cn from '@utils/cn'
 
 function Label(context: ComponentProps<'label'>) {
 	const { className, ...props } = context

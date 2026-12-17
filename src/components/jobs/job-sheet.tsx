@@ -10,7 +10,7 @@ import { buttonVariants } from '@components/ui/button'
 import { Sheet } from '@components/ui/sheet'
 import { cardTechs, descriptionBlocks, formatSalary, shortLocation, type DescriptionBlock } from '@lib/job-display'
 import { SOURCES } from '@lib/sources'
-import { cn } from '@lib/utils'
+import cn from '@utils/cn'
 
 import type { ComponentProps, ReactNode } from 'react'
 import type { Job } from '@lib/schemas/job'

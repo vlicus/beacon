@@ -1,7 +1,7 @@
 'use client'
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
-import { cn } from 'cn'
+import cn from '@utils/cn'
 import Render from '@components/render'
 import { Button } from '@components/ui/button'
 import { XIcon } from 'lucide-react'
@@ -58,7 +58,9 @@ function DialogContent(
 				{...props}>
 				{/* First in the DOM so the tab order matches its place at the top; `after:` widens the 28 px button to a 46 px target (it insets from inside the 1 px border). */}
 				<Render.If value={showCloseButton}>
-					<DialogPrimitive.Close data-slot='dialog-close' render={<Button variant='ghost' className='absolute top-2 right-2 after:absolute after:-inset-2.5' size='icon-sm' />}>
+					<DialogPrimitive.Close
+						data-slot='dialog-close'
+						render={<Button variant='ghost' className='absolute top-2 right-2 after:absolute after:-inset-2.5' size='icon-sm' />}>
 						<XIcon aria-hidden />
 						<span className='sr-only'>{closeLabel}</span>
 					</DialogPrimitive.Close>

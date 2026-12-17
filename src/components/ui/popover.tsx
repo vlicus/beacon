@@ -1,7 +1,7 @@
 'use client'
 
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
-import { cn } from 'cn'
+import cn from '@utils/cn'
 
 function Root(context: PopoverPrimitive.Root.Props) {
 	return <PopoverPrimitive.Root data-slot='popover' {...context} />

@@ -1,7 +1,7 @@
 'use client'
 
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog'
-import { cn } from 'cn'
+import cn from '@utils/cn'
 import Render from '@components/render'
 import { Button } from '@components/ui/button'
 import { XIcon } from 'lucide-react'
@@ -60,7 +60,9 @@ function SheetContent(
 				{...props}>
 				{/* First in the DOM so the tab order matches its place at the top; `after:` widens the 28 px button to a 46 px target (it insets from inside the 1 px border). */}
 				<Render.If value={showCloseButton}>
-					<SheetPrimitive.Close data-slot='sheet-close' render={<Button variant='ghost' className='absolute top-3 right-3 after:absolute after:-inset-2.5' size='icon-sm' />}>
+					<SheetPrimitive.Close
+						data-slot='sheet-close'
+						render={<Button variant='ghost' className='absolute top-3 right-3 after:absolute after:-inset-2.5' size='icon-sm' />}>
 						<XIcon />
 						<span className='sr-only'>{closeLabel}</span>
 					</SheetPrimitive.Close>

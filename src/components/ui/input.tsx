@@ -1,5 +1,5 @@
 import { Input as InputPrimitive, type InputProps } from '@base-ui/react/input'
-import { cn } from 'cn'
+import cn from '@utils/cn'
 
 function Input(context: InputProps) {
 	const { className, type, ...props } = context

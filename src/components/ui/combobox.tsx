@@ -1,7 +1,7 @@
 'use client'
 
 import { Combobox as ComboboxPrimitive } from '@base-ui/react'
-import { cn } from 'cn'
+import cn from '@utils/cn'
 import Render from '@components/render'
 import { Button } from '@components/ui/button'
 import { InputGroup } from '@components/ui/input-group'

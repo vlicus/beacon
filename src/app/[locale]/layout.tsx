@@ -8,7 +8,7 @@ import { SiteHeader } from '@components/layout/site-header'
 import { ThemeProvider } from '@components/theme-provider'
 import { routing } from '@i18n/routing'
 import { SITE_URL } from '@lib/site'
-import { cn } from '@lib/utils'
+import cn from '@utils/cn'
 import { Analytics } from '@vercel/analytics/next'
 import '../globals.css'
 

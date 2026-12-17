@@ -5,7 +5,7 @@ import { useFormatter, useNow, useTranslations } from 'next-intl'
 import { fetchSources } from '@lib/api'
 import type { ScraperLog } from '@lib/schemas/scraper-log'
 import { SOURCES } from '@lib/sources'
-import { cn } from '@lib/utils'
+import cn from '@utils/cn'
 
 /**
  * When each source last updated. It keeps a stalled ingestion in view (GitHub pauses the cron of an

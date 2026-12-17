@@ -5,7 +5,7 @@ import type { EffectCallback } from 'react'
 
 type Callback = () => Promise<unknown | (() => unknown | undefined)>
 
-export function useMount(callback: EffectCallback | Callback) {
+export default function useMount(callback: EffectCallback | Callback) {
 	const handler = useEffectEvent(callback)
 
 	useEffect(() => {

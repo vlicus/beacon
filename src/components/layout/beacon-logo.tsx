@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { cn } from '@lib/utils'
+import cn from '@utils/cn'
 
 interface BeaconLogoProps {
 	variant?: 'icon' | 'full'
@@ -65,7 +65,11 @@ export function BeaconLogo(context: BeaconLogoProps) {
 			</span>
 
 			{/* Stencil capitals, larger than the page's h1: the name leads the header. Below 360 px it shrinks so the header row fits at 320 px. */}
-			{variant === 'full' && <span className='font-wordmark text-[1.5625rem] leading-none font-bold tracking-[0.05em] text-slate-900 max-[22.5rem]:text-[1.375rem] sm:text-[1.9375rem] dark:text-white'>BEACON</span>}
+			{variant === 'full' && (
+				<span className='font-wordmark text-[1.5625rem] leading-none font-bold tracking-[0.05em] text-slate-900 max-[22.5rem]:text-[1.375rem] sm:text-[1.9375rem] dark:text-white'>
+					BEACON
+				</span>
+			)}
 		</div>
 	)
 }

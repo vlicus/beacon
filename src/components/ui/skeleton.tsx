@@ -1,4 +1,4 @@
-import { cn } from 'cn'
+import cn from '@utils/cn'
 import { DivProps } from '@components/ui/input-group'
 
 function Skeleton(context: DivProps) {

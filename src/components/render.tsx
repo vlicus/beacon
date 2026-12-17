@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useMount } from '@hooks/use-mount'
+import useMount from '@hooks/use-mount'
 import { createContext, PropsWithChildren, use } from 'react'
 
 type RenderValue = object | string | number | boolean | null | undefined

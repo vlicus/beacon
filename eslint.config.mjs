@@ -16,7 +16,9 @@ const eslintConfig = defineConfig([
 		'.next/**',
 		'out/**',
 		'build/**',
-		'next-env.d.ts'
+		'next-env.d.ts',
+		// Local notes, git-ignored: tsconfig leaves them out too.
+		'notas/**'
 	])
 ])
 
