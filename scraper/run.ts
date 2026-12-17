@@ -7,7 +7,7 @@ import { sources } from './sources'
 // `pnpm ingest`: GitHub Actions runs it twice a day; locally it reads .env.
 
 const UPSERT_BATCH = 500
-// Each run walks the whole feed, so a closed job stops being seen; two days ride out three failed runs.
+// Each run walks the whole feed, so a closed job stops being seen. A failed run skips the cleanup.
 const KEEP_DAYS = 2
 
 const { supaUrl, supaSecretKey } = runtime
@@ -74,13 +74,19 @@ async function main() {
 		if (log.error || error) failed = true
 	}
 
-	const cutoff = new Date(Date.now() - KEEP_DAYS * 24 * 60 * 60 * 1000).toISOString()
-	const { error, count } = await db.from('jobs').delete({ count: 'exact' }).lt('last_seen_at', cutoff)
-	if (error) {
-		console.error(`cleanup failed: ${error.message}`)
-		failed = true
+	// A failed source refreshed few or none of its jobs: after two days without a good run, the cleanup
+	// would delete live jobs, all of them if the source failed outright. The next good run cleans up.
+	if (failed) {
+		console.error('cleanup skipped: a source failed')
 	} else {
-		console.log(`cleanup: deleted ${count} jobs not seen since ${cutoff}`)
+		const cutoff = new Date(Date.now() - KEEP_DAYS * 24 * 60 * 60 * 1000).toISOString()
+		const { error, count } = await db.from('jobs').delete({ count: 'exact' }).lt('last_seen_at', cutoff)
+		if (error) {
+			console.error(`cleanup failed: ${error.message}`)
+			failed = true
+		} else {
+			console.log(`cleanup: deleted ${count} jobs not seen since ${cutoff}`)
+		}
 	}
 
 	// The word list behind the search's spelling corrections (supabase/migrations) follows the jobs.
