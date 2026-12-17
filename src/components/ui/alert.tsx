@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import cn from '@utils/cn'
 
 const alertVariants = cva(
-	"group/alert relative grid w-full gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
+	"group/alert relative grid w-full gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
 	{
 		variants: {
 			variant: {
@@ -47,13 +47,7 @@ function AlertDescription(context: ComponentProps<'div'>) {
 	)
 }
 
-function AlertAction(context: ComponentProps<'div'>) {
-	const { className, ...props } = context
-	return <div data-slot='alert-action' className={cn('absolute top-2 right-2', className)} {...props} />
-}
-
 export const Alert = Object.assign(Root, {
 	Title: AlertTitle,
-	Description: AlertDescription,
-	Action: AlertAction
+	Description: AlertDescription
 })

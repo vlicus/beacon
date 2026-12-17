@@ -4,14 +4,11 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import cn from '@utils/cn'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
-import { Textarea } from '@components/ui/textarea'
 
 import type { ComponentProps } from 'react'
 
 export type DivProps = ComponentProps<'div'>
-type SpanProps = ComponentProps<'span'>
 type InputProps = ComponentProps<'input'>
-type TextAreaProps = ComponentProps<'textarea'>
 
 const inputGroupAddonVariants = cva(
 	"flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-4",
@@ -90,16 +87,6 @@ function InputGroupButton(context: GroupButtonProps) {
 	return <Button type={type} data-size={size} variant={variant} className={cn(inputGroupButtonVariants({ size }), className)} {...props} />
 }
 
-function InputGroupText(context: SpanProps) {
-	const { className, ...props } = context
-	return (
-		<span
-			className={cn("flex items-center gap-2 text-sm text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4", className)}
-			{...props}
-		/>
-	)
-}
-
 function InputGroupInput(context: InputProps) {
 	const { className, ...props } = context
 	return (
@@ -114,24 +101,8 @@ function InputGroupInput(context: InputProps) {
 	)
 }
 
-function InputGroupTextarea(context: TextAreaProps) {
-	const { className, ...props } = context
-	return (
-		<Textarea
-			data-slot='input-group-control'
-			className={cn(
-				'flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent',
-				className
-			)}
-			{...props}
-		/>
-	)
-}
-
 export const InputGroup = Object.assign(Root, {
 	Addon: InputGroupAddon,
 	Button: InputGroupButton,
-	GroupText: InputGroupText,
-	GroupInput: InputGroupInput,
-	GroupTextArea: InputGroupTextarea
+	GroupInput: InputGroupInput
 })

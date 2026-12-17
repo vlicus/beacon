@@ -16,10 +16,6 @@ function SheetTrigger(context: SheetPrimitive.Trigger.Props) {
 	return <SheetPrimitive.Trigger data-slot='sheet-trigger' {...context} />
 }
 
-function SheetClose(context: SheetPrimitive.Close.Props) {
-	return <SheetPrimitive.Close data-slot='sheet-close' {...context} />
-}
-
 function SheetPortal(context: SheetPrimitive.Portal.Props) {
 	return <SheetPrimitive.Portal data-slot='sheet-portal' {...context} />
 }
@@ -95,7 +91,6 @@ function SheetDescription(context: SheetPrimitive.Description.Props) {
 
 export const Sheet = Object.assign(Root, {
 	Trigger: SheetTrigger,
-	Close: SheetClose,
 	Content: SheetContent,
 	Header: SheetHeader,
 	Footer: SheetFooter,

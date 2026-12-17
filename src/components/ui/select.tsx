@@ -68,11 +68,6 @@ function SelectContent(
 	)
 }
 
-function SelectLabel(context: SelectPrimitive.GroupLabel.Props) {
-	const { className, ...props } = context
-	return <SelectPrimitive.GroupLabel data-slot='select-label' className={cn('px-1.5 py-1 text-xs text-muted-foreground', className)} {...props} />
-}
-
 function SelectItem(context: SelectPrimitive.Item.Props) {
 	const { className, children, ...props } = context
 	return (
@@ -89,11 +84,6 @@ function SelectItem(context: SelectPrimitive.Item.Props) {
 			</SelectPrimitive.ItemIndicator>
 		</SelectPrimitive.Item>
 	)
-}
-
-function SelectSeparator(context: SelectPrimitive.Separator.Props) {
-	const { className, ...props } = context
-	return <SelectPrimitive.Separator data-slot='select-separator' className={cn('pointer-events-none -mx-1 my-1 h-px bg-border', className)} {...props} />
 }
 
 function SelectScrollUpButton(context: ComponentProps<typeof SelectPrimitive.ScrollUpArrow>) {
@@ -125,9 +115,5 @@ export const Select = Object.assign(Root, {
 	Value: SelectValue,
 	Trigger: SelectTrigger,
 	Content: SelectContent,
-	Label: SelectLabel,
-	Item: SelectItem,
-	Separator: SelectSeparator,
-	ScrollUpButton: SelectScrollUpButton,
-	ScrollDownButton: SelectScrollDownButton
+	Item: SelectItem
 })

@@ -14,52 +14,12 @@ function ComboboxValue(context: ComboboxPrimitive.Value.Props) {
 	return <ComboboxPrimitive.Value data-slot='combobox-value' {...context} />
 }
 
-function ComboboxTrigger(context: ComboboxPrimitive.Trigger.Props) {
-	const { className, children, ...props } = context
-	return (
-		<ComboboxPrimitive.Trigger data-slot='combobox-trigger' className={cn("[&_svg:not([class*='size-'])]:size-4", className)} {...props}>
-			{children}
-			<Icon icon='lucide:chevron-down' className='pointer-events-none size-4 text-muted-foreground' />
-		</ComboboxPrimitive.Trigger>
-	)
-}
-
 function ComboboxClear(context: ComboboxPrimitive.Clear.Props) {
 	const { className, ...props } = context
 	return (
 		<ComboboxPrimitive.Clear data-slot='combobox-clear' render={<InputGroup.Button variant='ghost' size='icon-xs' />} className={cn(className)} {...props}>
 			<Icon icon='lucide:x' className='pointer-events-none' />
 		</ComboboxPrimitive.Clear>
-	)
-}
-
-function ComboboxInput(
-	context: ComboboxPrimitive.Input.Props & {
-		showTrigger?: boolean
-		showClear?: boolean
-	}
-) {
-	const { className, children, disabled = false, showTrigger = true, showClear = false, ...props } = context
-	return (
-		<InputGroup className={cn('w-auto', className)}>
-			<ComboboxPrimitive.Input render={<InputGroup.GroupInput disabled={disabled} />} {...props} />
-			<InputGroup.Addon align='inline-end'>
-				<Render.If value={showTrigger}>
-					<InputGroup.Button
-						size='icon-xs'
-						variant='ghost'
-						render={<ComboboxTrigger />}
-						data-slot='input-group-button'
-						className='group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent'
-						disabled={disabled}
-					/>
-				</Render.If>
-				<Render.If value={showClear}>
-					<ComboboxClear disabled={disabled} />
-				</Render.If>
-			</InputGroup.Addon>
-			{children}
-		</InputGroup>
 	)
 }
 
@@ -116,20 +76,6 @@ function ComboboxItem(context: ComboboxPrimitive.Item.Props) {
 	)
 }
 
-function ComboboxGroup(context: ComboboxPrimitive.Group.Props) {
-	const { className, ...props } = context
-	return <ComboboxPrimitive.Group data-slot='combobox-group' className={cn(className)} {...props} />
-}
-
-function ComboboxLabel(context: ComboboxPrimitive.GroupLabel.Props) {
-	const { className, ...props } = context
-	return <ComboboxPrimitive.GroupLabel data-slot='combobox-label' className={cn('px-2 py-1.5 text-xs text-muted-foreground', className)} {...props} />
-}
-
-function ComboboxCollection(context: ComboboxPrimitive.Collection.Props) {
-	return <ComboboxPrimitive.Collection data-slot='combobox-collection' {...context} />
-}
-
 function ComboboxEmpty(context: ComboboxPrimitive.Empty.Props) {
 	const { className, ...props } = context
 	return (
@@ -139,11 +85,6 @@ function ComboboxEmpty(context: ComboboxPrimitive.Empty.Props) {
 			{...props}
 		/>
 	)
-}
-
-function ComboboxSeparator(context: ComboboxPrimitive.Separator.Props) {
-	const { className, ...props } = context
-	return <ComboboxPrimitive.Separator data-slot='combobox-separator' className={cn('-mx-1 my-1 h-px bg-border', className)} {...props} />
 }
 
 function ComboboxChips(context: React.ComponentPropsWithRef<typeof ComboboxPrimitive.Chips> & ComboboxPrimitive.Chips.Props) {
@@ -200,19 +141,13 @@ export function useComboboxAnchor() {
 }
 
 export const Combobox = Object.assign(Root, {
-	Input: ComboboxInput,
 	Content: ComboboxContent,
 	List: ComboboxList,
 	Value: ComboboxValue,
 	Item: ComboboxItem,
-	Group: ComboboxGroup,
-	Label: ComboboxLabel,
-	Collection: ComboboxCollection,
 	Empty: ComboboxEmpty,
-	Separator: ComboboxSeparator,
 	Chips: ComboboxChips,
 	Chip: ComboboxChip,
 	ChipsInput: ComboboxChipsInput,
-	Trigger: ComboboxTrigger,
 	Clear: ComboboxClear
 })

@@ -20,10 +20,6 @@ function DialogPortal(context: DialogPrimitive.Portal.Props) {
 	return <DialogPrimitive.Portal data-slot='dialog-portal' {...context} />
 }
 
-function DialogClose(context: DialogPrimitive.Close.Props) {
-	return <DialogPrimitive.Close data-slot='dialog-close' {...context} />
-}
-
 function DialogOverlay(context: DialogPrimitive.Backdrop.Props) {
 	const { className, ...props } = context
 	return (
@@ -113,9 +109,6 @@ function DialogDescription(context: DialogPrimitive.Description.Props) {
 
 export const Dialog = Object.assign(Root, {
 	Trigger: DialogTrigger,
-	Portal: DialogPortal,
-	Close: DialogClose,
-	Overlay: DialogOverlay,
 	Content: DialogContent,
 	Header: DialogHeader,
 	Footer: DialogFooter,
