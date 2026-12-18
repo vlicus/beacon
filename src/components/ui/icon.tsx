@@ -18,11 +18,15 @@ import {
 
 import type { LucideProps } from 'lucide-react'
 
+import { FaLinkedin, FaGithub } from 'react-icons/fa'
+
 /**
  * Every icon the app shows, by name. Each one listed here goes into the bundle of any page that uses
  * Icon, so list only what is used. A name that is not listed fails the typecheck.
  */
 const library = {
+	'fa:linkedin': FaLinkedin,
+	'fa:github': FaGithub,
 	'lucide:arrow-up': ArrowUpIcon,
 	'lucide:banknote': BanknoteIcon,
 	'lucide:check': CheckIcon,
