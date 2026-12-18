@@ -1,9 +1,12 @@
-import { LEVELS } from '@lib/schemas/job'
+import { PROVINCE_IDS, PROVINCES, type ProvinceId } from '@lib/provinces'
+import { LEVELS, type JobInput } from '@lib/schemas/job'
 
 // Pure rules shared by the weekly board discovery and the ingest of company job boards (ATS). They read the
 // text a board gives: titles, places and descriptions, in Spanish, English and Catalan.
 
 type Level = (typeof LEVELS)[number]
+
+export type WorkMode = JobInput['work_mode']
 
 /** Lowercase, no accents, and every run of punctuation or spaces as one space: "L'Hospitalet" → "l hospitalet". */
 function normalize(text: string) {
@@ -82,4 +85,242 @@ function companyKey(company: string) {
 /** The key that finds one position posted twice: on two boards of a company, once per country, or on Himalayas too. */
 export function matchKey(company: string, title: string) {
 	return `${companyKey(company)}|${normalize(title)}`
+}
+
+// ---------- places ----------
+
+/** One place of a job: the board's city, region and country joined in `text`, and the ISO code when the API gives one. */
+export type Place = { text: string; countryCode?: string | null }
+
+export type Placement = {
+	/** ISO 3166-1 alpha-2 codes, sorted. Empty for a remote job open worldwide, like Himalayas' null location. */
+	countries: string[]
+	provinces: ProvinceId[]
+	inSpain: boolean
+	/** In Spain, or remote and open to Europe or to the whole world. */
+	openToSpain: boolean
+}
+
+/** What a name in a place's text stands for. */
+type Meaning =
+	| { kind: 'province'; province: ProvinceId; alias: string }
+	| { kind: 'country'; country: string }
+	/** A region a remote job may be open to. */
+	| { kind: 'region'; countries: readonly string[] }
+	| { kind: 'worldwide' }
+
+const EUROPE = [
+	// The European Union
+	...[
+		'AT',
+		'BE',
+		'BG',
+		'HR',
+		'CY',
+		'CZ',
+		'DK',
+		'EE',
+		'FI',
+		'FR',
+		'DE',
+		'GR',
+		'HU',
+		'IE',
+		'IT',
+		'LV',
+		'LT',
+		'LU',
+		'MT',
+		'NL',
+		'PL',
+		'PT',
+		'RO',
+		'SK',
+		'SI',
+		'ES',
+		'SE'
+	],
+	// The rest of Europe
+	...['IS', 'LI', 'NO', 'CH', 'GB', 'AD', 'MC', 'SM', 'VA', 'AL', 'BA', 'ME', 'MK', 'RS', 'MD', 'UA']
+]
+
+const EUROPE_NAMES = ['europe', 'european', 'european union', 'european economic area', 'emea', 'eu', 'eea', 'cet', 'cest']
+const IBERIA_NAMES = ['iberia', 'iberian peninsula']
+const WORLDWIDE_NAMES = ['worldwide', 'world wide', 'anywhere', 'global', 'globally', 'international', 'any location']
+
+/** Spanish regions that span several provinces: they say Spain, not which province. */
+const SPANISH_REGIONS = [
+	'catalonia',
+	'catalunya',
+	'cataluna',
+	'andalusia',
+	'andalucia',
+	'basque country',
+	'pais vasco',
+	'euskadi',
+	'galicia',
+	'comunitat valenciana',
+	'comunidad valenciana',
+	'valencian community',
+	'canary islands',
+	'canarias',
+	'islas canarias',
+	'castilla y leon',
+	'castile and leon',
+	'castilla la mancha',
+	'castile la mancha',
+	'extremadura',
+	'aragon'
+]
+
+/**
+ * Country names boards write that Intl.DisplayNames doesn't give. No bare "us": it is also the English
+ * pronoun, and a false country would drop the Spanish province next to it.
+ */
+const EXTRA_COUNTRY_NAMES: Record<string, string> = {
+	espanya: 'ES',
+	usa: 'US',
+	'united states of america': 'US',
+	uk: 'GB',
+	'great britain': 'GB',
+	england: 'GB',
+	scotland: 'GB',
+	wales: 'GB',
+	'northern ireland': 'GB',
+	'czech republic': 'CZ',
+	holland: 'NL',
+	turkey: 'TR',
+	'south korea': 'KR',
+	'hong kong': 'HK',
+	'bosnia and herzegovina': 'BA',
+	uae: 'AE'
+}
+
+/** Codes Intl.DisplayNames names that are not countries (EA is Ceuta and Melilla, IC the Canary Islands). */
+const NOT_COUNTRIES = new Set(['AC', 'CP', 'DG', 'EA', 'IC', 'TA', 'EU', 'EZ', 'UN', 'QO', 'XA', 'XB', 'ZZ'])
+
+/** Every two-letter code Intl.DisplayNames knows, with its English and Spanish names. */
+function intlCountryNames() {
+	const names: [name: string, code: string][] = []
+	const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+	const displays = ['en', 'es'].map(locale => new Intl.DisplayNames([locale], { type: 'region', fallback: 'code' }))
+	for (const first of letters) {
+		for (const second of letters) {
+			const code = first + second
+			if (NOT_COUNTRIES.has(code)) continue
+			for (const display of displays) {
+				const name = display.of(code)
+				if (name && name !== code) names.push([normalize(name), code])
+			}
+		}
+	}
+	return names
+}
+
+/** A Spanish city that is also a big city abroad, with those countries. */
+const ALSO_ABROAD: Record<string, string[]> = {
+	valencia: ['VE', 'US'],
+	cordoba: ['AR'],
+	guadalajara: ['MX'],
+	merida: ['MX', 'VE'],
+	leon: ['MX', 'NI'],
+	granada: ['NI'],
+	cartagena: ['CO'],
+	toledo: ['US'],
+	salamanca: ['MX'],
+	valladolid: ['MX'],
+	zamora: ['MX', 'EC'],
+	cuenca: ['EC'],
+	'la rioja': ['AR']
+}
+
+/** Every known name with its meaning, longest first, so "castilla y leon" is read before "leon". */
+const NAMES = buildNames()
+
+function buildNames() {
+	const names = new Map<string, Meaning>()
+	// The first meaning of a name wins: "Granada" is the province, not Grenada's Spanish name.
+	const add = (name: string, meaning: Meaning) => {
+		if (!names.has(name)) names.set(name, meaning)
+	}
+	for (const province of PROVINCE_IDS) {
+		for (const alias of PROVINCES[province].aliases) add(alias, { kind: 'province', province, alias })
+	}
+	for (const region of SPANISH_REGIONS) add(region, { kind: 'country', country: 'ES' })
+	for (const name of EUROPE_NAMES) add(name, { kind: 'region', countries: EUROPE })
+	for (const name of IBERIA_NAMES) add(name, { kind: 'region', countries: ['ES', 'PT'] })
+	for (const name of WORLDWIDE_NAMES) add(name, { kind: 'worldwide' })
+	for (const [name, country] of Object.entries(EXTRA_COUNTRY_NAMES)) add(name, { kind: 'country', country })
+	for (const [name, country] of intlCountryNames()) add(name, { kind: 'country', country })
+	return [...names].sort(([a], [b]) => b.length - a.length)
+}
+
+/** The names a text holds. Each match is cut out, so a shorter name inside it isn't read again. */
+function meaningsIn(text: string) {
+	let rest = ` ${normalize(text)} `
+	const found: Meaning[] = []
+	for (const [name, meaning] of NAMES) {
+		const needle = ` ${name} `
+		if (!rest.includes(needle)) continue
+		found.push(meaning)
+		rest = rest.replaceAll(needle, ' | ')
+	}
+	return found
+}
+
+type ReadPlace = { countries: Set<string>; provinces: { province: ProvinceId; alias: string }[]; regions: (readonly string[])[]; worldwide: boolean }
+
+function readPlace(place: Place): ReadPlace {
+	const read: ReadPlace = { countries: new Set(), provinces: [], regions: [], worldwide: false }
+	if (place.countryCode) read.countries.add(place.countryCode.toUpperCase())
+	for (const meaning of meaningsIn(place.text)) {
+		if (meaning.kind === 'country') read.countries.add(meaning.country)
+		if (meaning.kind === 'province') read.provinces.push({ province: meaning.province, alias: meaning.alias })
+		if (meaning.kind === 'region') read.regions.push(meaning.countries)
+		if (meaning.kind === 'worldwide') read.worldwide = true
+	}
+	return read
+}
+
+/** Where a job is, and whether someone in Spain can apply. Europe and worldwide only count for remote jobs. */
+export function placeOf(places: Place[], workMode: WorkMode): Placement {
+	const read = places.map(readPlace)
+	const namedCountries = new Set(read.flatMap(place => [...place.countries]))
+	const remote = workMode === 'REMOTE'
+
+	const countries = new Set(namedCountries)
+	const provinces = new Set<ProvinceId>()
+	let openRegion = false
+	let worldwide = false
+
+	for (const place of read) {
+		// "Córdoba, Argentina": a place in another country has no Spanish province.
+		const abroad = place.countries.size > 0 && !place.countries.has('ES')
+		for (const { province, alias } of place.provinces) {
+			if (abroad) continue
+			// A bare "Valencia" next to "Caracas, Venezuela" may be either city: leave it out.
+			const bare = place.countries.size === 0
+			const elsewhere = ALSO_ABROAD[alias] ?? []
+			if (bare && elsewhere.some(country => namedCountries.has(country))) continue
+			provinces.add(province)
+			countries.add('ES')
+		}
+		if (!remote) continue
+		for (const region of place.regions) {
+			for (const country of region) countries.add(country)
+			if (region.includes('ES')) openRegion = true
+		}
+		if (place.worldwide) worldwide = true
+	}
+
+	// Europe also holds ES, but a remote job open to Europe is not in Spain.
+	const inSpain = namedCountries.has('ES') || provinces.size > 0
+	let countryList = [...countries].sort()
+	if (worldwide) countryList = []
+	return {
+		countries: countryList,
+		provinces: [...provinces].sort(),
+		inSpain,
+		openToSpain: inSpain || openRegion || worldwide
+	}
 }
