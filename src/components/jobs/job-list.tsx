@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { useInfiniteQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import Render from '@components/render'
 import { JobCard } from '@components/jobs/job-card'
@@ -19,6 +19,7 @@ export function JobList(context: Props) {
 	const sentinel = useRef<HTMLDivElement>(null)
 	// A new filters object is a new key: the list starts again from page 1.
 	const query = useInfiniteQuery(Jobs.queryOptions(filters))
+	const count = useQuery(Jobs.countQueryOptions(filters))
 	const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = query
 
 	// Loads the next page before the reader reaches the end. After a failed page it waits for the button.
@@ -81,12 +82,18 @@ export function JobList(context: Props) {
 	let moreLabel = t('loadMore')
 	if (isFetchingNextPage) moreLabel = t('loadingMore')
 	else if (isFetchNextPageError) moreLabel = t('retryMore')
-	const lastPage = query.data.pages[query.data.pages.length - 1]
+
+	let summary = t('summary', { count: jobs.length })
+	if (count.data) {
+		// The count and the pages are cached apart, so a scraper run between them can leave the count behind.
+		summary = t('summaryOfTotal', { count: jobs.length, total: Math.max(count.data.total, jobs.length) })
+	}
 
 	return (
 		<div>
-			<p role='status' className='pb-2 text-sm text-muted-foreground'>
-				{t('summary', { count: jobs.length, ms: lastPage.took_ms })}
+			<p role='status' className='pb-2 text-sm text-pretty text-muted-foreground'>
+				{summary}
+				<Render.If value={hasNextPage}> · {t('scrollForMore')}</Render.If>
 			</p>
 			<ul className='divide-y border-y'>
 				{jobs.map(job => (

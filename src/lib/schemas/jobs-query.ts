@@ -43,6 +43,10 @@ export const JobsQuerySchema = z.object({
 	page: z.coerce.number().int().min(1).max(MAX_PAGE).catch(1)
 })
 
+/** The list filters kept in the page URL, and /api/jobs/count's query: /api/jobs's query without `page`. */
+export const JobFiltersSchema = JobsQuerySchema.omit({ page: true })
+export type JobFilters = z.infer<typeof JobFiltersSchema>
+
 /** A URL's search params as JobsQuerySchema reads them: a list may also repeat its key (tech=a&tech=b). */
 export function paramsToQuery(params: URLSearchParams) {
 	return {
@@ -63,4 +67,7 @@ export function toQueryString(params: URLSearchParams) {
 export type JobsQuery = z.infer<typeof JobsQuerySchema>
 
 /** One /api/jobs response. `suggested_q`: `q` found nothing, and this spelling correction of it finds jobs. */
-export type JobsPage = { jobs: Job[]; page: number; has_more: boolean; took_ms: number; suggested_q?: string }
+export type JobsPage = { jobs: Job[]; page: number; has_more: boolean; suggested_q?: string }
+
+/** One /api/jobs/count response: every job the filters match, past the last page the list reaches too. */
+export type JobsCount = { total: number }

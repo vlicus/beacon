@@ -1,14 +1,11 @@
-import { infiniteQueryOptions } from '@tanstack/react-query'
-import type { z } from 'zod'
-import { JobsQuerySchema, paramsToQuery, toQueryString, type JobsPage } from '@lib/schemas/jobs-query'
+import { infiniteQueryOptions, queryOptions as createQueryOptions } from '@tanstack/react-query'
+import { JobFiltersSchema, paramsToQuery, toQueryString, type JobFilters, type JobsCount, type JobsPage } from '@lib/schemas/jobs-query'
 import $fetch from '@utils/fetch'
 
 // Everything the browser asks about jobs goes through here. The answers come from our own Route
-// Handler, which already validated the rows.
+// Handlers, which already validated the rows.
 
-/** The list filters kept in the page URL: /api/jobs's query without `page`. */
-export const JobFiltersSchema = JobsQuerySchema.omit({ page: true })
-export type JobFilters = z.infer<typeof JobFiltersSchema>
+export { JobFiltersSchema, type JobFilters }
 
 /** The filters in a page URL. The home page's server render and JobBoard both read them here, so they build the same query key. */
 function fromParams(params: URLSearchParams) {
@@ -49,6 +46,14 @@ function queryOptions(filters: JobFilters) {
 	})
 }
 
-const Jobs = { fromParams, toQuery, queryOptions }
+/** Every job the filters match, for the "of N" above the list. The list shows without it while it loads or if it fails. */
+function countQueryOptions(filters: JobFilters) {
+	return createQueryOptions({
+		queryKey: ['jobsCount', filters],
+		queryFn: ({ signal }) => $fetch<JobsCount>(`/api/jobs/count?${toQuery(filters)}`, { signal })
+	})
+}
+
+const Jobs = { fromParams, toQuery, queryOptions, countQueryOptions }
 
 export default Jobs

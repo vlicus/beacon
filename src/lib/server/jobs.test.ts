@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import type { Job } from '@lib/schemas/job'
 import { JobsQuerySchema, MAX_PAGE } from '@lib/schemas/jobs-query'
 import type { ScraperLog } from '@lib/schemas/scraper-log'
-import { PAGE_SIZE, queryJobs, queryLatestRuns } from '@lib/server/jobs'
+import { countJobs, PAGE_SIZE, queryJobs, queryLatestRuns } from '@lib/server/jobs'
 
 /** A client whose requests never leave the process: it records each URL and JSON body and answers with `rows`. */
 function fakeDb(rows: unknown[]) {
@@ -130,6 +130,35 @@ test('queryJobs reports no more pages at the last page the API accepts', async (
 test('queryJobs rejects a row that breaks JobSchema instead of passing it on', async () => {
 	const { db } = fakeDb([{ ...job(1), url: 'not a url' }])
 	await assert.rejects(queryJobs(db, JobsQuerySchema.parse({})))
+})
+
+test('countJobs sends the list filters without a limit, and returns the total PostgREST counted', async () => {
+	const { db, calls } = routedDb(() => Response.json([{ id: job(1).id }], { headers: { 'Content-Range': '0-0/273' } }))
+	const now = new Date('2026-12-15T12:00:00Z')
+	const result = await countJobs(
+		db,
+		{ q: 'react dev', tech: ['react'], level: ['SENIOR'], since: 'WEEK', salary: 50000, source: 'himalayas' },
+		now
+	)
+
+	assert.equal(calls[0].path, SEARCH)
+	assert.deepEqual(calls[0].body, {
+		query: 'react dev',
+		tech_ids: ['react'],
+		level_ids: ['SENIOR'],
+		published_since: '2026-12-08T12:00:00.000Z',
+		min_salary_eur: 50000,
+		source_id: 'himalayas',
+		page_offset: 0,
+		// SQL's LIMIT ALL: every match, not one page.
+		page_limit: null
+	})
+	assert.deepEqual(result, { total: 273 })
+})
+
+test('countJobs throws when the database fails, so the route answers 502', async () => {
+	const { db } = routedDb(() => Response.json({ message: 'boom' }, { status: 500 }))
+	await assert.rejects(countJobs(db, JobsQuerySchema.parse({})), /jobs count failed: boom/)
 })
 
 test('queryJobs suggests a correction that finds jobs, and keeps the page empty', async () => {
