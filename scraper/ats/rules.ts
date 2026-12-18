@@ -324,3 +324,73 @@ export function placeOf(places: Place[], workMode: WorkMode): Placement {
 		openToSpain: inSpain || openRegion || worldwide
 	}
 }
+
+// ---------- work mode ----------
+
+type ModeSignals = {
+	/** What the board's system says, already read by its adapter; UNKNOWN when it says nothing. */
+	structured: WorkMode
+	title: string
+	places: Place[]
+	description: string
+}
+
+type KnownMode = Exclude<WorkMode, 'UNKNOWN'>
+
+/** Tech terms that hold a work-mode word: cut out before reading the mode. */
+const MODE_NOISE =
+	/\b(remote (sensing|monitoring|control|controlled|access|patient|support|friendly)|hybrid (cloud|clouds|app|apps|mobile|vehicle|vehicles|search|architecture|infrastructure|integration))\b/g
+
+/** Single words, for the title and the places, where a mode word is about the job. */
+const MODE_WORDS: Record<KnownMode, RegExp> = {
+	REMOTE: /\b(remote|remoto|remota|teletrabajo|teletreball|work from home)\b/,
+	HYBRID: /\b(hybrid|hibrido|hibrida|hibrid)\b/,
+	ONSITE: /\b(on site|onsite|presencial|in office|office based)\b/
+}
+
+/** Explicit phrases, for the description, which also talks about the company, the team and the product. */
+const MODE_PHRASES: Record<KnownMode, RegExp> = {
+	REMOTE:
+		/\b(100 remote|100 remoto|100 en remoto|100 teletrabajo|100 teletreball|teletrabajo 100|teletreball 100|fully remote|full remote|completely remote|remote (position|role|job|opportunity)|(puesto|trabajo|posicion) en remoto)\b/,
+	HYBRID: new RegExp(
+		[
+			'hybrid (work|working|model|role|position|setup|set up|schedule|policy|mode|arrangement|format)',
+			'(modelo|modalidad|trabajo|puesto|formato|jornada|esquema|regimen) (hibrido|hibrida)',
+			// "2 días a la semana en la oficina", "from our Madrid office 3 days a week"
+			'\\d+ (dias|days)( \\w+){0,5} (oficina|office)',
+			'(oficina|office)( \\w+){0,5} \\d+ (dias|days)',
+			// A few remote days are a perk of an office job
+			'\\d+ (remote days|days remote|dias remotos|dias en remoto)',
+			'dias de (teletrabajo|teletreball)'
+		]
+			.map(phrase => `\\b${phrase}\\b`)
+			.join('|')
+	),
+	ONSITE:
+		/\b(100 presencial|(trabajo|puesto|modalidad|posicion|jornada) presencial|presencial en (nuestras|nuestra|la|las) oficinas?|fully on site|100 on site|on ?site (role|position|job|in|at)|office based|in office (role|position))\b/
+}
+
+function modesIn(text: string, patterns: Record<KnownMode, RegExp>) {
+	const clean = normalize(text).replace(MODE_NOISE, ' ')
+	const modes = Object.keys(patterns) as KnownMode[]
+	return modes.filter(mode => patterns[mode].test(clean))
+}
+
+/** One mode is that mode. Hybrid, or remote and on-site together, is hybrid. None is null. */
+function decide(modes: KnownMode[]): KnownMode | null {
+	if (modes.length === 0) return null
+	if (modes.length > 1 || modes.includes('HYBRID')) return 'HYBRID'
+	return modes[0]
+}
+
+/**
+ * Remote, hybrid or on-site: first what the system says, then the title and places, then the description.
+ * The first that says something decides. It leaves UNKNOWN rather than guess: a wrong mode misleads more than none.
+ */
+export function workModeOf(signals: ModeSignals): WorkMode {
+	if (signals.structured !== 'UNKNOWN') return signals.structured
+	const heading = [signals.title, ...signals.places.map(place => place.text)].join(' \n ')
+	const fromHeading = decide(modesIn(heading, MODE_WORDS))
+	if (fromHeading) return fromHeading
+	return decide(modesIn(signals.description, MODE_PHRASES)) ?? 'UNKNOWN'
+}

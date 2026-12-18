@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { isTechTitle, levelsOf, matchKey, placeOf, type Place } from './rules'
+import { isTechTitle, levelsOf, matchKey, placeOf, workModeOf, type Place } from './rules'
 
 const TECH_TITLES = [
 	'Senior Backend Engineer',
@@ -178,3 +178,36 @@ test('placeOf: Europe or worldwide only count for remote jobs', () => {
 	assert.equal(placeOf(at('EMEA'), 'UNKNOWN').openToSpain, false)
 	assert.equal(placeOf(at('Global'), 'ONSITE').openToSpain, false)
 })
+
+/** A job whose system gives no work mode, with only what each case adds. */
+const signals = (patch: Partial<Parameters<typeof workModeOf>[0]>) => ({
+	structured: 'UNKNOWN' as const,
+	title: 'Backend Engineer',
+	places: [],
+	description: '',
+	...patch
+})
+
+const MODE_CASES: [name: string, patch: Partial<Parameters<typeof workModeOf>[0]>, mode: string][] = [
+	['the title says remote', { title: 'Backend Engineer (Remote)' }, 'REMOTE'],
+	['the place says hybrid', { places: [{ text: 'Madrid - Hybrid' }] }, 'HYBRID'],
+	["the system's own field wins over the title", { structured: 'ONSITE', title: 'Backend Engineer (Remote)' }, 'ONSITE'],
+	['a fully on-site role in Spanish', { description: 'Puesto 100% presencial en nuestras oficinas de Madrid.' }, 'ONSITE'],
+	['office days a week in Spanish', { description: 'Modelo híbrido: 2 días a la semana en la oficina.' }, 'HYBRID'],
+	['office days a week in English', { description: "You'll work from our Madrid office 3 days a week." }, 'HYBRID'],
+	['fully remote in Spanish', { description: 'Trabajo 100% en remoto desde cualquier lugar de España.' }, 'REMOTE'],
+	['fully remote in Catalan', { description: 'Teletreball 100%.' }, 'REMOTE'],
+	['remote or on-site at once is hybrid', { description: 'Fully remote, or on-site in our Madrid office if you prefer.' }, 'HYBRID'],
+	['a remote-friendly culture says nothing', { description: 'We have a remote-friendly culture.' }, 'UNKNOWN'],
+	['a few remote days a month is hybrid', { description: 'Flexible hours and 2 remote days per month.' }, 'HYBRID'],
+	['visits to clients say nothing', { description: 'Occasional on-site visits to clients.' }, 'UNKNOWN'],
+	['a remote team says nothing about the role', { description: 'We are a remote team.' }, 'UNKNOWN'],
+	['hybrid cloud is technology, not a work mode', { description: 'Experience with hybrid cloud and hybrid apps.' }, 'UNKNOWN'],
+	['remote sensing is a field, not a work mode', { title: 'Remote Sensing Engineer' }, 'UNKNOWN'],
+	['the title and places win over the description', { places: [{ text: 'Remote - Spain' }], description: 'An office-based role.' }, 'REMOTE'],
+	['no signal at all', {}, 'UNKNOWN']
+]
+
+for (const [name, patch, mode] of MODE_CASES) {
+	test(`workModeOf: ${name}`, () => assert.equal(workModeOf(signals(patch)), mode))
+}
