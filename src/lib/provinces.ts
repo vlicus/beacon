@@ -1,8 +1,10 @@
-type Province = { label: string; aliases: readonly string[] }
+type Province = { label: string; code: string; aliases: readonly string[] }
 
 /**
  * Spain's 50 provinces plus Ceuta and Melilla, in the order of their Spanish name. The id goes in the URL
  * (`?province=a-coruna`), so it never changes once published.
+ *
+ * `code` is the INE code, the first two digits of the province's postal codes.
  *
  * `aliases` are the names a job board may write for a place in the province: the province and its capital in
  * Spanish, English and the co-official language, the region when it holds only this province, and towns with
@@ -12,12 +14,14 @@ type Province = { label: string; aliases: readonly string[] }
 export const PROVINCES = {
 	'a-coruna': {
 		label: 'A Coruña',
+		code: '15',
 		aliases: ['a coruna', 'la coruna', 'coruna', 'corunna', 'santiago de compostela', 'compostela', 'ferrol', 'oleiros', 'arteixo', 'culleredo']
 	},
-	alava: { label: 'Álava', aliases: ['alava', 'araba', 'vitoria', 'gasteiz', 'vitoria gasteiz', 'llodio', 'laudio', 'amurrio'] },
-	albacete: { label: 'Albacete', aliases: ['albacete', 'hellin'] },
+	alava: { label: 'Álava', code: '01', aliases: ['alava', 'araba', 'vitoria', 'gasteiz', 'vitoria gasteiz', 'llodio', 'laudio', 'amurrio'] },
+	albacete: { label: 'Albacete', code: '02', aliases: ['albacete', 'hellin'] },
 	alicante: {
 		label: 'Alicante',
+		code: '03',
 		aliases: [
 			'alicante',
 			'alacant',
@@ -32,12 +36,17 @@ export const PROVINCES = {
 			'sant vicent del raspeig'
 		]
 	},
-	almeria: { label: 'Almería', aliases: ['almeria', 'roquetas de mar', 'el ejido'] },
-	asturias: { label: 'Asturias', aliases: ['asturias', 'principado de asturias', 'oviedo', 'gijon', 'xixon', 'aviles', 'langreo', 'mieres', 'siero'] },
-	avila: { label: 'Ávila', aliases: ['avila'] },
-	badajoz: { label: 'Badajoz', aliases: ['badajoz', 'merida', 'don benito', 'almendralejo'] },
+	almeria: { label: 'Almería', code: '04', aliases: ['almeria', 'roquetas de mar', 'el ejido'] },
+	asturias: {
+		label: 'Asturias',
+		code: '33',
+		aliases: ['asturias', 'principado de asturias', 'oviedo', 'gijon', 'xixon', 'aviles', 'langreo', 'mieres', 'siero']
+	},
+	avila: { label: 'Ávila', code: '05', aliases: ['avila'] },
+	badajoz: { label: 'Badajoz', code: '06', aliases: ['badajoz', 'merida', 'don benito', 'almendralejo'] },
 	barcelona: {
 		label: 'Barcelona',
+		code: '08',
 		aliases: [
 			'barcelona',
 			'bcn',
@@ -76,6 +85,7 @@ export const PROVINCES = {
 	},
 	bizkaia: {
 		label: 'Bizkaia',
+		code: '48',
 		aliases: [
 			'bizkaia',
 			'vizcaya',
@@ -94,10 +104,11 @@ export const PROVINCES = {
 			'galdakao'
 		]
 	},
-	burgos: { label: 'Burgos', aliases: ['burgos', 'miranda de ebro', 'aranda de duero'] },
-	caceres: { label: 'Cáceres', aliases: ['caceres', 'plasencia'] },
+	burgos: { label: 'Burgos', code: '09', aliases: ['burgos', 'miranda de ebro', 'aranda de duero'] },
+	caceres: { label: 'Cáceres', code: '10', aliases: ['caceres', 'plasencia'] },
 	cadiz: {
 		label: 'Cádiz',
+		code: '11',
 		aliases: [
 			'cadiz',
 			'jerez',
@@ -111,17 +122,19 @@ export const PROVINCES = {
 			'puerto real'
 		]
 	},
-	cantabria: { label: 'Cantabria', aliases: ['cantabria', 'santander', 'torrelavega'] },
+	cantabria: { label: 'Cantabria', code: '39', aliases: ['cantabria', 'santander', 'torrelavega'] },
 	castellon: {
 		label: 'Castellón',
+		code: '12',
 		aliases: ['castellon', 'castello', 'castellon de la plana', 'castello de la plana', 'vila real', 'villarreal', 'vinaros']
 	},
-	ceuta: { label: 'Ceuta', aliases: ['ceuta'] },
-	'ciudad-real': { label: 'Ciudad Real', aliases: ['ciudad real', 'puertollano'] },
-	cordoba: { label: 'Córdoba', aliases: ['cordoba', 'lucena'] },
-	cuenca: { label: 'Cuenca', aliases: ['cuenca'] },
+	ceuta: { label: 'Ceuta', code: '51', aliases: ['ceuta'] },
+	'ciudad-real': { label: 'Ciudad Real', code: '13', aliases: ['ciudad real', 'puertollano'] },
+	cordoba: { label: 'Córdoba', code: '14', aliases: ['cordoba', 'lucena'] },
+	cuenca: { label: 'Cuenca', code: '16', aliases: ['cuenca'] },
 	gipuzkoa: {
 		label: 'Gipuzkoa',
+		code: '20',
 		aliases: [
 			'gipuzkoa',
 			'guipuzcoa',
@@ -138,13 +151,14 @@ export const PROVINCES = {
 			'lasarte'
 		]
 	},
-	girona: { label: 'Girona', aliases: ['girona', 'gerona', 'figueres', 'blanes', 'lloret de mar'] },
-	granada: { label: 'Granada', aliases: ['granada', 'motril', 'armilla'] },
-	guadalajara: { label: 'Guadalajara', aliases: ['guadalajara', 'azuqueca de henares'] },
-	huelva: { label: 'Huelva', aliases: ['huelva'] },
-	huesca: { label: 'Huesca', aliases: ['huesca', 'monzon', 'jaca', 'barbastro'] },
+	girona: { label: 'Girona', code: '17', aliases: ['girona', 'gerona', 'figueres', 'blanes', 'lloret de mar'] },
+	granada: { label: 'Granada', code: '18', aliases: ['granada', 'motril', 'armilla'] },
+	guadalajara: { label: 'Guadalajara', code: '19', aliases: ['guadalajara', 'azuqueca de henares'] },
+	huelva: { label: 'Huelva', code: '21', aliases: ['huelva'] },
+	huesca: { label: 'Huesca', code: '22', aliases: ['huesca', 'monzon', 'jaca', 'barbastro'] },
 	'illes-balears': {
 		label: 'Illes Balears',
+		code: '07',
 		aliases: [
 			'illes balears',
 			'islas baleares',
@@ -166,17 +180,19 @@ export const PROVINCES = {
 			'llucmajor'
 		]
 	},
-	jaen: { label: 'Jaén', aliases: ['jaen', 'linares', 'ubeda'] },
-	'la-rioja': { label: 'La Rioja', aliases: ['la rioja', 'logrono', 'calahorra'] },
+	jaen: { label: 'Jaén', code: '23', aliases: ['jaen', 'linares', 'ubeda'] },
+	'la-rioja': { label: 'La Rioja', code: '26', aliases: ['la rioja', 'logrono', 'calahorra'] },
 	'las-palmas': {
 		label: 'Las Palmas',
+		code: '35',
 		aliases: ['las palmas', 'las palmas de gran canaria', 'gran canaria', 'lanzarote', 'fuerteventura', 'arrecife', 'telde', 'puerto del rosario']
 	},
-	leon: { label: 'León', aliases: ['leon', 'ponferrada', 'san andres del rabanedo'] },
-	lleida: { label: 'Lleida', aliases: ['lleida', 'lerida'] },
-	lugo: { label: 'Lugo', aliases: ['lugo'] },
+	leon: { label: 'León', code: '24', aliases: ['leon', 'ponferrada', 'san andres del rabanedo'] },
+	lleida: { label: 'Lleida', code: '25', aliases: ['lleida', 'lerida'] },
+	lugo: { label: 'Lugo', code: '27', aliases: ['lugo'] },
 	madrid: {
 		label: 'Madrid',
+		code: '28',
 		aliases: [
 			'madrid',
 			'comunidad de madrid',
@@ -214,6 +230,7 @@ export const PROVINCES = {
 	},
 	malaga: {
 		label: 'Málaga',
+		code: '29',
 		aliases: [
 			'malaga',
 			'marbella',
@@ -228,36 +245,40 @@ export const PROVINCES = {
 			'alhaurin de la torre'
 		]
 	},
-	melilla: { label: 'Melilla', aliases: ['melilla'] },
-	murcia: { label: 'Murcia', aliases: ['murcia', 'region de murcia', 'cartagena', 'lorca', 'molina de segura'] },
+	melilla: { label: 'Melilla', code: '52', aliases: ['melilla'] },
+	murcia: { label: 'Murcia', code: '30', aliases: ['murcia', 'region de murcia', 'cartagena', 'lorca', 'molina de segura'] },
 	navarra: {
 		label: 'Navarra',
+		code: '31',
 		aliases: ['navarra', 'nafarroa', 'navarre', 'pamplona', 'iruna', 'tudela', 'burlada', 'baranain', 'zizur mayor']
 	},
-	ourense: { label: 'Ourense', aliases: ['ourense', 'orense'] },
-	palencia: { label: 'Palencia', aliases: ['palencia'] },
-	pontevedra: { label: 'Pontevedra', aliases: ['pontevedra', 'vigo', 'vilagarcia de arousa', 'redondela'] },
-	salamanca: { label: 'Salamanca', aliases: ['salamanca', 'bejar'] },
+	ourense: { label: 'Ourense', code: '32', aliases: ['ourense', 'orense'] },
+	palencia: { label: 'Palencia', code: '34', aliases: ['palencia'] },
+	pontevedra: { label: 'Pontevedra', code: '36', aliases: ['pontevedra', 'vigo', 'nigran', 'vilagarcia de arousa', 'redondela'] },
+	salamanca: { label: 'Salamanca', code: '37', aliases: ['salamanca', 'bejar'] },
 	'santa-cruz-de-tenerife': {
 		label: 'Santa Cruz de Tenerife',
+		code: '38',
 		aliases: ['santa cruz de tenerife', 'tenerife', 'san cristobal de la laguna', 'la palma', 'la gomera', 'el hierro', 'adeje', 'arona', 'puerto de la cruz']
 	},
-	segovia: { label: 'Segovia', aliases: ['segovia'] },
+	segovia: { label: 'Segovia', code: '40', aliases: ['segovia'] },
 	sevilla: {
 		label: 'Sevilla',
+		code: '41',
 		aliases: ['sevilla', 'seville', 'dos hermanas', 'alcala de guadaira', 'utrera', 'mairena del aljarafe', 'tomares', 'la rinconada', 'ecija']
 	},
-	soria: { label: 'Soria', aliases: ['soria'] },
-	tarragona: { label: 'Tarragona', aliases: ['tarragona', 'reus', 'salou', 'tortosa', 'cambrils'] },
-	teruel: { label: 'Teruel', aliases: ['teruel', 'alcaniz'] },
-	toledo: { label: 'Toledo', aliases: ['toledo', 'talavera de la reina'] },
+	soria: { label: 'Soria', code: '42', aliases: ['soria'] },
+	tarragona: { label: 'Tarragona', code: '43', aliases: ['tarragona', 'reus', 'salou', 'tortosa', 'cambrils'] },
+	teruel: { label: 'Teruel', code: '44', aliases: ['teruel', 'alcaniz'] },
+	toledo: { label: 'Toledo', code: '45', aliases: ['toledo', 'talavera de la reina'] },
 	valencia: {
 		label: 'Valencia',
+		code: '46',
 		aliases: ['valencia', 'paterna', 'gandia', 'torrent', 'sagunto', 'sagunt', 'burjassot', 'manises', 'mislata', 'alzira']
 	},
-	valladolid: { label: 'Valladolid', aliases: ['valladolid', 'laguna de duero', 'medina del campo'] },
-	zamora: { label: 'Zamora', aliases: ['zamora'] },
-	zaragoza: { label: 'Zaragoza', aliases: ['zaragoza', 'saragossa', 'calatayud', 'utebo'] }
+	valladolid: { label: 'Valladolid', code: '47', aliases: ['valladolid', 'laguna de duero', 'medina del campo'] },
+	zamora: { label: 'Zamora', code: '49', aliases: ['zamora'] },
+	zaragoza: { label: 'Zaragoza', code: '50', aliases: ['zaragoza', 'saragossa', 'calatayud', 'utebo'] }
 } as const satisfies Record<string, Province>
 
 export type ProvinceId = keyof typeof PROVINCES

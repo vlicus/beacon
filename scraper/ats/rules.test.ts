@@ -12,7 +12,12 @@ const TECH_TITLES = [
 	'Embedded Software Engineer',
 	'Hardware Engineer',
 	'Engineering Manager',
-	'Programador PHP'
+	'Programador PHP',
+	// Tech jobs in a sales or marketing team, and open applications to a tech talent pool.
+	'Senior Marketing Data Analyst',
+	'Senior Software Engineer, Marketing Systems',
+	'Sales Data Analyst',
+	'Talent Pool: Data Engineer (m/f/d)'
 ]
 
 // Titles that name an engineer, a technology or a tech team without being a software job.
@@ -26,7 +31,13 @@ const NOT_TECH_TITLES = [
 	'Ingeniero/a Senior de Proyectos Eléctricos',
 	'Mechanical Engineer',
 	'Civil Engineer - Highways',
-	'Marketing Manager'
+	'Marketing Manager',
+	'Senior Sales Engineer (Madrid, Spain)',
+	'Pre-Sales Engineer EMEA',
+	'Principal Technical Marketing Engineer',
+	'Talent Acquisition Specialist (Platform & SRE, IT)',
+	'Field Service Engineer',
+	'Join Our Non-Engineering Talent Network'
 ]
 
 for (const title of TECH_TITLES) {
@@ -122,6 +133,39 @@ test("placeOf: the API's country code counts, in any case", () => {
 	assert.deepEqual(bilbao.countries, ['ES'])
 })
 
+test('placeOf: a place that lists several cities with ";" or "/" reads each one', () => {
+	assert.deepEqual(placeOf(at('Barcelona; Denmark; Finland; London; Madrid'), 'ONSITE').provinces, ['barcelona', 'madrid'])
+	assert.deepEqual(placeOf(at('Madrid / London, UK'), 'HYBRID').provinces, ['madrid'])
+})
+
+test('placeOf: Port of Spain is in Trinidad and Tobago', () => {
+	assert.equal(placeOf(at('Port of Spain'), 'ONSITE').inSpain, false)
+	assert.deepEqual(placeOf(at('Port of Spain, Trinidad and Tobago'), 'ONSITE').countries, ['TT'])
+})
+
+test('placeOf: a Spanish postal code gives the province of a town not in the table', () => {
+	assert.deepEqual(placeOf([{ text: "Lliçà d'Amunt, 08186", countryCode: 'ES' }], 'HYBRID').provinces, ['barcelona'])
+	assert.deepEqual(placeOf(at('46470 Massanassa, Spain'), 'ONSITE').provinces, ['valencia'])
+	assert.deepEqual(placeOf(at('ES-48530 Ortuella, Spain'), 'ONSITE').provinces, ['bizkaia'])
+})
+
+test('placeOf: a postal code only counts in a place that says Spain', () => {
+	assert.deepEqual(placeOf(at('31000 Toulouse, France'), 'ONSITE').provinces, [])
+	assert.deepEqual(placeOf(at('08186'), 'ONSITE').provinces, [])
+	// 53 is no province, and a postal code has five digits.
+	assert.deepEqual(placeOf(at('53001, Spain'), 'ONSITE').provinces, [])
+	assert.deepEqual(placeOf(at('Ref 280401, Spain'), 'ONSITE').provinces, [])
+})
+
+test('placeOf: a street named after a city is not that city', () => {
+	assert.deepEqual(placeOf(at('Avda. de Madrid 183, 36214 Vigo, Spain'), 'ONSITE').provinces, ['pontevedra'])
+	assert.deepEqual(placeOf(at('Calle de Orense 34, Madrid'), 'ONSITE').provinces, ['madrid'])
+	assert.deepEqual(placeOf(at('C. de Jerez 3, 28016 Madrid'), 'ONSITE').provinces, ['madrid'])
+	assert.deepEqual(placeOf(at('Carrer de València 5, 08015 Barcelona'), 'ONSITE').provinces, ['barcelona'])
+	// A town whose name starts with a street word is still the town.
+	assert.deepEqual(placeOf(at('Las Rozas de Madrid'), 'ONSITE').provinces, ['madrid'])
+})
+
 test('placeOf: a region of several provinces is Spain without a province', () => {
 	const catalonia = placeOf(at('Cataluña'), 'UNKNOWN')
 	assert.deepEqual(catalonia.provinces, [])
@@ -202,6 +246,20 @@ const MODE_CASES: [name: string, patch: Partial<Parameters<typeof workModeOf>[0]
 	['a few remote days a month is hybrid', { description: 'Flexible hours and 2 remote days per month.' }, 'HYBRID'],
 	['visits to clients say nothing', { description: 'Occasional on-site visits to clients.' }, 'UNKNOWN'],
 	['a remote team says nothing about the role', { description: 'We are a remote team.' }, 'UNKNOWN'],
+	['a remote option as a perk says nothing', { description: '100% remote work option during pregnancy.' }, 'UNKNOWN'],
+	["LinkedIn's hybrid tag", { description: 'Apply now. #LI-Hybrid' }, 'HYBRID'],
+	["LinkedIn's on-site tag", { description: '#LI-Onsite' }, 'ONSITE'],
+	["LinkedIn's remote tag, in any case", { description: '#Li-remote #full-time' }, 'REMOTE'],
+	['a hybrid workplace', { description: 'We operate as a hybrid workplace.' }, 'HYBRID'],
+	['on a hybrid basis', { description: 'Join our team in Barcelona, Spain, on a hybrid basis.' }, 'HYBRID'],
+	['office days spelled out', { description: 'Teams are in the office an average of four days a week.' }, 'HYBRID'],
+	['office-based as one option of several says nothing', { description: 'Flexible working format - remote, office-based or flexible.' }, 'UNKNOWN'],
+	['an office-based role', { description: 'This is an office-based role in Málaga.' }, 'ONSITE'],
+	['the role is remote', { description: 'This role is remote, based out of North America or Spain.' }, 'REMOTE'],
+	['work remotely from anywhere', { description: 'You can work remotely from anywhere with reliable internet.' }, 'REMOTE'],
+	['a location line that says remote', { description: 'Location: Remote. We hire in Germany, Portugal and Spain.' }, 'REMOTE'],
+	['remote teams across time zones say nothing', { description: 'Experience leading distributed, remote teams across time zones.' }, 'UNKNOWN'],
+	['hybrid tech in a tag-free text', { description: 'Storage, hybrid cloud and Kubernetes.' }, 'UNKNOWN'],
 	['hybrid cloud is technology, not a work mode', { description: 'Experience with hybrid cloud and hybrid apps.' }, 'UNKNOWN'],
 	['remote sensing is a field, not a work mode', { title: 'Remote Sensing Engineer' }, 'UNKNOWN'],
 	['the title and places win over the description', { places: [{ text: 'Remote - Spain' }], description: 'An office-based role.' }, 'REMOTE'],

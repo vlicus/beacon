@@ -18,15 +18,68 @@ function normalize(text: string) {
 		.trim()
 }
 
+/** A pattern that finds any of the phrases as whole words in normalized text. */
+function anyPhrase(phrases: string[]) {
+	return new RegExp(phrases.map(phrase => `\\b${phrase}\\b`).join('|'))
+}
+
 // ---------- titles ----------
 
 const TECH_WORDS =
 	/\b(engineer|engineering|developer|desarrollador|desarrolladora|programador|programadora|programmer|software|frontend|front end|backend|back end|fullstack|full stack|devops|sre|site reliability|data scientist|data engineer|data analyst|data architect|analytics engineer|machine learning|ml engineer|ai engineer|qa|quality assurance|test automation|tester|ios|android|architect|tech lead|technical lead|cto|ingeniero|ingeniera|sysadmin|system administrator|systems administrator|database|dba|it support|helpdesk|help desk)\b/
 
-// Jobs that carry a tech word but are not software work: selling it, hiring for it, or another branch of
-// engineering. Hardware and embedded stay in, like Himalayas' "Hardware Engineer" category.
-const NOT_TECH_WORDS =
-	/\b(sales|presales|pre sales|account executive|account manager|business development|recruiter|recruiting|recruitment|talent|sourcer|marketing|mechanical|mecanico|mecanica|electrical|electrico|electrica|electricos|electricas|civil|procesos|process engineer|chemical|quimico|quimica|structural|estructuras|highways|bridges|caminos|hvac|industrial engineer|ingeniero industrial|ingeniera industrial|manufacturing engineer|obra|obras|construction|construccion)\b/
+// Jobs that carry a tech word but are not software work. Hardware and embedded stay in, like Himalayas'
+// "Hardware Engineer" category, and so do tech jobs in a sales or marketing team ("Marketing Data Analyst").
+const SELLING_THE_PRODUCT = [
+	'sales engineer',
+	'sales engineering',
+	'technical sales',
+	'solution sales',
+	'solutions sales',
+	'sales account',
+	'sales development',
+	'sales representative',
+	'presales',
+	'pre sales',
+	'account executive',
+	'account manager',
+	'business development',
+	'business developer',
+	'technical marketing'
+]
+const HIRING_FOR_IT = ['recruiter', 'recruiting', 'recruitment', 'talent acquisition', 'talent partner', 'talent engineer', 'sourcer', 'non engineering']
+const OTHER_ENGINEERING = [
+	'mechanical',
+	'mecanico',
+	'mecanica',
+	'electrical',
+	'electrico',
+	'electrica',
+	'electricos',
+	'electricas',
+	'civil',
+	'procesos',
+	'process engineer',
+	'chemical',
+	'quimico',
+	'quimica',
+	'structural',
+	'estructuras',
+	'highways',
+	'bridges',
+	'caminos',
+	'hvac',
+	'industrial engineer',
+	'ingeniero industrial',
+	'ingeniera industrial',
+	'manufacturing engineer',
+	'field service',
+	'obra',
+	'obras',
+	'construction',
+	'construccion'
+]
+const NOT_TECH_WORDS = anyPhrase([...SELLING_THE_PRODUCT, ...HIRING_FOR_IT, ...OTHER_ENGINEERING])
 
 /** Whether a job title names a software, data, QA, IT or hardware job. */
 export function isTechTitle(title: string) {
@@ -193,7 +246,9 @@ const EXTRA_COUNTRY_NAMES: Record<string, string> = {
 	'south korea': 'KR',
 	'hong kong': 'HK',
 	'bosnia and herzegovina': 'BA',
-	uae: 'AE'
+	uae: 'AE',
+	// Trinidad and Tobago's capital, read before "spain".
+	'port of spain': 'TT'
 }
 
 /** Codes Intl.DisplayNames names that are not countries (EA is Ceuta and Melilla, IC the Canary Islands). */
@@ -255,9 +310,13 @@ function buildNames() {
 	return [...names].sort(([a], [b]) => b.length - a.length)
 }
 
+/** A street and the first word of its name: "Avda. de Madrid" in Vigo is not Madrid. A bare "c" only before "de". */
+const STREET =
+	/\b(calle|avda|avenida|paseo|passeig|carrer|plaza|placa|ronda|rambla|camino|cami|carretera|ctra|travesia|c(?= de\b| del\b))( de la| de| del| dels)? [a-z]+\b/g
+
 /** The names a text holds. Each match is cut out, so a shorter name inside it isn't read again. */
 function meaningsIn(text: string) {
-	let rest = ` ${normalize(text)} `
+	let rest = ` ${normalize(text).replace(STREET, ' | ')} `
 	const found: Meaning[] = []
 	for (const [name, meaning] of NAMES) {
 		const needle = ` ${name} `
@@ -268,23 +327,43 @@ function meaningsIn(text: string) {
 	return found
 }
 
-type ReadPlace = { countries: Set<string>; provinces: { province: ProvinceId; alias: string }[]; regions: (readonly string[])[]; worldwide: boolean }
+const PROVINCE_BY_POSTAL_PREFIX = new Map<string, ProvinceId>(PROVINCE_IDS.map(province => [PROVINCES[province].code, province]))
+
+type ReadPlace = {
+	countries: Set<string>
+	/** Each province with the name or postal code that gave it. */
+	provinces: { province: ProvinceId; name: string }[]
+	regions: (readonly string[])[]
+	worldwide: boolean
+}
 
 function readPlace(place: Place): ReadPlace {
 	const read: ReadPlace = { countries: new Set(), provinces: [], regions: [], worldwide: false }
 	if (place.countryCode) read.countries.add(place.countryCode.toUpperCase())
 	for (const meaning of meaningsIn(place.text)) {
 		if (meaning.kind === 'country') read.countries.add(meaning.country)
-		if (meaning.kind === 'province') read.provinces.push({ province: meaning.province, alias: meaning.alias })
+		if (meaning.kind === 'province') read.provinces.push({ province: meaning.province, name: meaning.alias })
 		if (meaning.kind === 'region') read.regions.push(meaning.countries)
 		if (meaning.kind === 'worldwide') read.worldwide = true
+	}
+	// A Spanish postal code starts with its province's INE code. France's have five digits too, so only in Spain.
+	if (read.countries.has('ES')) {
+		for (const postalCode of normalize(place.text).match(/\b\d{5}\b/g) ?? []) {
+			const province = PROVINCE_BY_POSTAL_PREFIX.get(postalCode.slice(0, 2))
+			if (province) read.provinces.push({ province, name: postalCode })
+		}
 	}
 	return read
 }
 
+/** "Barcelona; Madrid" or "Madrid / London, UK" are several places in one text. */
+function splitPlace(place: Place): Place[] {
+	return place.text.split(/[;/]/).map(text => ({ ...place, text }))
+}
+
 /** Where a job is, and whether someone in Spain can apply. Europe and worldwide only count for remote jobs. */
 export function placeOf(places: Place[], workMode: WorkMode): Placement {
-	const read = places.map(readPlace)
+	const read = places.flatMap(splitPlace).map(readPlace)
 	const namedCountries = new Set(read.flatMap(place => [...place.countries]))
 	const remote = workMode === 'REMOTE'
 
@@ -296,11 +375,11 @@ export function placeOf(places: Place[], workMode: WorkMode): Placement {
 	for (const place of read) {
 		// "Córdoba, Argentina": a place in another country has no Spanish province.
 		const abroad = place.countries.size > 0 && !place.countries.has('ES')
-		for (const { province, alias } of place.provinces) {
+		for (const { province, name } of place.provinces) {
 			if (abroad) continue
 			// A bare "Valencia" next to "Caracas, Venezuela" may be either city: leave it out.
 			const bare = place.countries.size === 0
-			const elsewhere = ALSO_ABROAD[alias] ?? []
+			const elsewhere = ALSO_ABROAD[name] ?? []
 			if (bare && elsewhere.some(country => namedCountries.has(country))) continue
 			provinces.add(province)
 			countries.add('ES')
@@ -348,26 +427,57 @@ const MODE_WORDS: Record<KnownMode, RegExp> = {
 	ONSITE: /\b(on site|onsite|presencial|in office|office based)\b/
 }
 
+/** "3 days", "four days", "dos días" */
+const SOME_DAYS = '(\\d+|one|two|three|four|five|un|uno|dos|tres|cuatro|cinco) (dias|days)'
+
 /** Explicit phrases, for the description, which also talks about the company, the team and the product. */
 const MODE_PHRASES: Record<KnownMode, RegExp> = {
-	REMOTE:
-		/\b(100 remote|100 remoto|100 en remoto|100 teletrabajo|100 teletreball|teletrabajo 100|teletreball 100|fully remote|full remote|completely remote|remote (position|role|job|opportunity)|(puesto|trabajo|posicion) en remoto)\b/,
-	HYBRID: new RegExp(
-		[
-			'hybrid (work|working|model|role|position|setup|set up|schedule|policy|mode|arrangement|format)',
-			'(modelo|modalidad|trabajo|puesto|formato|jornada|esquema|regimen) (hibrido|hibrida)',
-			// "2 días a la semana en la oficina", "from our Madrid office 3 days a week"
-			'\\d+ (dias|days)( \\w+){0,5} (oficina|office)',
-			'(oficina|office)( \\w+){0,5} \\d+ (dias|days)',
-			// A few remote days are a perk of an office job
-			'\\d+ (remote days|days remote|dias remotos|dias en remoto)',
-			'dias de (teletrabajo|teletreball)'
-		]
-			.map(phrase => `\\b${phrase}\\b`)
-			.join('|')
-	),
-	ONSITE:
-		/\b(100 presencial|(trabajo|puesto|modalidad|posicion|jornada) presencial|presencial en (nuestras|nuestra|la|las) oficinas?|fully on site|100 on site|on ?site (role|position|job|in|at)|office based|in office (role|position))\b/
+	REMOTE: anyPhrase([
+		// Not "100% remote work option during pregnancy": a perk of the job, not its mode.
+		'100 remote(?! (work |working )?(option|options|allowance|stipend|days?|weeks?))',
+		'100 remoto',
+		'100 en remoto',
+		'100 teletrabajo',
+		'100 teletreball',
+		'teletrabajo 100',
+		'teletreball 100',
+		'fully remote',
+		'full remote',
+		'completely remote',
+		'remote (position|role|job|opportunity)',
+		'(role|position|job) is (fully )?remote',
+		'work remotely from anywhere',
+		'location remote',
+		'(puesto|trabajo|posicion) en remoto',
+		// LinkedIn's workplace tags, which recruiters add to the text: #LI-Remote, #LI-Hybrid, #LI-Onsite
+		'li remote'
+	]),
+	HYBRID: anyPhrase([
+		'hybrid (work|working|workplace|model|role|position|setup|set up|schedule|policy|mode|arrangement|format|basis|approach)',
+		'on a hybrid',
+		`hybrid ${SOME_DAYS}`,
+		'(modelo|modalidad|trabajo|puesto|formato|jornada|esquema|regimen) (hibrido|hibrida)',
+		// "2 días a la semana en la oficina", "from our Madrid office 3 days a week"
+		`${SOME_DAYS}( \\w+){0,5} (oficina|office)`,
+		`(oficina|office)( \\w+){0,5} ${SOME_DAYS}`,
+		// A few remote days are a perk of an office job.
+		'\\d+ (remote days|days remote|dias remotos|dias en remoto)',
+		'dias de (teletrabajo|teletreball)',
+		'li hybrid'
+	]),
+	ONSITE: anyPhrase([
+		'100 presencial',
+		'(trabajo|puesto|modalidad|posicion|jornada) presencial',
+		'presencial en (nuestras|nuestra|la|las) oficinas?',
+		'fully on site',
+		'100 on site',
+		'on ?site (role|position|job|in|at)',
+		// Not a bare "office-based": "remote, office-based or flexible" lists options.
+		'office based (role|position|job)',
+		'(role|position|job) is office based',
+		'in office (role|position)',
+		'li on ?site'
+	])
 }
 
 function modesIn(text: string, patterns: Record<KnownMode, RegExp>) {
@@ -389,7 +499,7 @@ function decide(modes: KnownMode[]): KnownMode | null {
  */
 export function workModeOf(signals: ModeSignals): WorkMode {
 	if (signals.structured !== 'UNKNOWN') return signals.structured
-	const heading = [signals.title, ...signals.places.map(place => place.text)].join(' \n ')
+	const heading = [signals.title, ...signals.places.map(place => place.text)].join(' ')
 	const fromHeading = decide(modesIn(heading, MODE_WORDS))
 	if (fromHeading) return fromHeading
 	return decide(modesIn(signals.description, MODE_PHRASES)) ?? 'UNKNOWN'

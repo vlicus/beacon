@@ -24,6 +24,15 @@ test('aliases are written the way the place rules normalize text', () => {
 	}
 })
 
+test('each province has its own INE code, 01 to 52, the first two digits of its postal codes', () => {
+	const codes = PROVINCE_IDS.map(id => PROVINCES[id].code).toSorted()
+	const expected = Array.from({ length: 52 }, (_, i) => String(i + 1).padStart(2, '0'))
+	assert.deepEqual(codes, expected)
+	assert.equal(PROVINCES.madrid.code, '28')
+	assert.equal(PROVINCES.barcelona.code, '08')
+	assert.equal(PROVINCES['illes-balears'].code, '07')
+})
+
 test('no alias belongs to two provinces', () => {
 	const owners = new Map<string, string>()
 	for (const id of PROVINCE_IDS) {
