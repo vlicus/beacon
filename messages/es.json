@@ -83,8 +83,8 @@
 	},
 	"Sources": {
 		"label": "Estado de las fuentes",
-		"updated": "{source}: {count, plural, one {# oferta} other {# ofertas}}, actualizada {time}",
-		"failed": "{source}: la última actualización falló {time}"
+		"updated": "<link>{source}</link>: {count, plural, one {# oferta} other {# ofertas}}, actualizada {time}",
+		"failed": "<link>{source}</link>: la última actualización falló {time}"
 	},
 	"AiPage": {
 		"metaTitle": "Usa Beacon con tu IA",

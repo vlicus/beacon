@@ -83,8 +83,8 @@
 	},
 	"Sources": {
 		"label": "Source status",
-		"updated": "{source}: {count, plural, one {# job} other {# jobs}}, updated {time}",
-		"failed": "{source}: last update failed {time}"
+		"updated": "<link>{source}</link>: {count, plural, one {# job} other {# jobs}}, updated {time}",
+		"failed": "<link>{source}</link>: last update failed {time}"
 	},
 	"AiPage": {
 		"metaTitle": "Use Beacon with your AI",
