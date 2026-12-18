@@ -1,0 +1,97 @@
+{
+  "id": "744000167852255",
+  "name": "Arquitecto/a Java",
+  "uuid": "562142e1-8366-4861-a958-1cdf8a27f5c7",
+  "jobId": "daf8a5fb-5add-4427-a037-1b470b7ba889",
+  "jobAdId": "d9b21b3a-a154-439c-b0bd-0d10e82e140e",
+  "defaultJobAd": true,
+  "refNumber": "REF15679P",
+  "company": {
+    "name": "Inetum",
+    "identifier": "Inetum2"
+  },
+  "location": {
+    "city": "Bilbao",
+    "region": "PV",
+    "country": "es",
+    "remote": false,
+    "hybrid": true,
+    "hybridDescription": "Asistencia a la oficina 1 día a la semana",
+    "latitude": "43.2633799",
+    "longitude": "-2.9348121",
+    "fullLocation": "Bilbao, PV, Spain"
+  },
+  "customField": [
+    {
+      "fieldId": "666c0196dc57617993c5b6af",
+      "fieldLabel": "Brands",
+      "valueId": "33475c4f-96a8-4ca2-b174-c8ed8b9e15a9",
+      "valueLabel": "Inetum North"
+    },
+    {
+      "fieldId": "COUNTRY",
+      "fieldLabel": "Country/Region",
+      "valueId": "es",
+      "valueLabel": "Spain"
+    }
+  ],
+  "releasedDate": "2026-12-18T10:36:06.882Z",
+  "postingUrl": "https://jobs.smartrecruiters.com/Inetum2/744000167852255-arquitecto-a-java",
+  "applyUrl": "https://jobs.smartrecruiters.com/Inetum2/744000167852255-arquitecto-a-java?oga=true",
+  "referralUrl": "https://jobs.smartrecruiters.com/external-referrals/company/Inetum2/publication/562142e1-8366-4861-a958-1cdf8a27f5c7?dcr_ci=Inetum2",
+  "jobAd": {
+    "sections": {
+      "companyDescription": {
+        "title": "Descripción de la empresa",
+        "text": "<p>Sobre Inetum</p><p>Inetum es líder europeo en servicios digitales. El equipo de 28.000 consultores y expertos de Inetum se esfuerza cada día por lograr un impacto digital en las empresas, en las entidades del sector público y en la sociedad. Las soluciones de Inetum quieren contribuir al rendimie"
+      },
+      "jobDescription": {
+        "title": "Descripción del empleo",
+        "text": "<p>En INETUM ofrecemos la oportunidad de integrarse en una empresa especializada en Consultoría IT, para participar en proyectos innovadores, con tecnologías actualizadas y con un plan de carrera y evolución a largo plazo.</p><p>Desde Inetum Norte, buscamos a un/a profesional que tenga experiencia c"
+      },
+      "qualifications": {
+        "title": "Requisitos",
+        "text": "<p><strong>Imprescindibles:</strong></p><ul><li>Al menos 8 años en desarrollo Java empresarial, con al menos 3 como arquitecto, tech lead o referente técnico.</li><li>Java avanzado, tanto en versiones antiguas (8/11) como actuales (17+).</li><li>Spring Boot, Spring MVC y Spring Security, y diseño de"
+      },
+      "additionalInformation": {
+        "title": "Información adicional",
+        "text": "<p><strong>¿Qué ofrecemos?</strong></p><p><strong>👩🏼‍🎓 Programa de formación por parte de la empresa para que puedas seguir desarrollándote y promocionar dentro del plan de carrera que existe para ti.<br>\n✍🏼 Contrato indefinido y estabilidad.<br>\n💵 Retribución flexible y más beneficios<br>\n🕓 F"
+      },
+      "videos": {
+        "title": "Videos To Watch",
+        "urls": [
+          "https://www.youtube.com/watch?v=E73p85rzboQ"
+        ]
+      }
+    }
+  },
+  "compensation": {
+    "min": 50000,
+    "max": 55000,
+    "currency": "EUR",
+    "period": "YEARLY"
+  },
+  "active": true,
+  "visibility": "PUBLIC",
+  "industry": {
+    "id": "it_and_services",
+    "label": "Information Technology And Services"
+  },
+  "function": {
+    "id": "information_technology",
+    "label": "Information Technology"
+  },
+  "experienceLevel": {
+    "id": "mid_senior_level",
+    "label": "Mid-Senior Level"
+  },
+  "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+  },
+  "language": {
+    "code": "es",
+    "label": "Spanish",
+    "labelNative": "español"
+  }
+}

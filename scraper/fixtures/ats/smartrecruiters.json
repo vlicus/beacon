@@ -1,0 +1,307 @@
+{
+  "offset": 0,
+  "limit": 100,
+  "totalFound": 5,
+  "content": [
+    {
+      "id": "744000167852255",
+      "name": "Arquitecto/a Java",
+      "uuid": "562142e1-8366-4861-a958-1cdf8a27f5c7",
+      "jobAdId": "d9b21b3a-a154-439c-b0bd-0d10e82e140e",
+      "defaultJobAd": true,
+      "refNumber": "REF15679P",
+      "company": {
+        "identifier": "Inetum2",
+        "name": "Inetum"
+      },
+      "releasedDate": "2026-12-18T10:36:06.882Z",
+      "location": {
+        "city": "Bilbao",
+        "region": "PV",
+        "country": "es",
+        "remote": false,
+        "hybrid": true,
+        "hybridDescription": "Asistencia a la oficina 1 día a la semana",
+        "latitude": "43.2633799",
+        "longitude": "-2.9348121",
+        "fullLocation": "Bilbao, PV, Spain"
+      },
+      "industry": {
+        "id": "it_and_services",
+        "label": "Information Technology And Services"
+      },
+      "department": {},
+      "function": {
+        "id": "information_technology",
+        "label": "Information Technology"
+      },
+      "typeOfEmployment": {
+        "id": "permanent",
+        "label": "Full-time"
+      },
+      "experienceLevel": {
+        "id": "mid_senior_level",
+        "label": "Mid-Senior Level"
+      },
+      "customField": [
+        {
+          "fieldId": "666c0196dc57617993c5b6af",
+          "fieldLabel": "Brands",
+          "valueId": "33475c4f-96a8-4ca2-b174-c8ed8b9e15a9",
+          "valueLabel": "Inetum North"
+        },
+        {
+          "fieldId": "COUNTRY",
+          "fieldLabel": "Country/Region",
+          "valueId": "es",
+          "valueLabel": "Spain"
+        }
+      ],
+      "visibility": "PUBLIC",
+      "ref": "https://api.smartrecruiters.com/v1/companies/Inetum2/postings/744000167852255",
+      "language": {
+        "code": "es",
+        "label": "Spanish",
+        "labelNative": "español"
+      }
+    },
+    {
+      "id": "744000167880979",
+      "name": "Consultor/a GRC Ciberseguridad ",
+      "uuid": "85e8ef20-02d6-4900-b6d9-7c20ac019f90",
+      "jobAdId": "ba78add3-e792-4178-af19-6048f30a19ae",
+      "defaultJobAd": true,
+      "refNumber": "REF15350P",
+      "company": {
+        "identifier": "Inetum2",
+        "name": "Inetum"
+      },
+      "releasedDate": "2026-12-18T13:11:37.567Z",
+      "location": {
+        "city": "Madrid",
+        "region": "MD",
+        "country": "es",
+        "remote": false,
+        "hybrid": true,
+        "latitude": "40.41672790000001",
+        "longitude": "-3.7032905",
+        "fullLocation": "Madrid, MD, Spain"
+      },
+      "industry": {
+        "id": "it_and_services",
+        "label": "Information Technology And Services"
+      },
+      "department": {},
+      "function": {
+        "id": "consulting",
+        "label": "Consulting"
+      },
+      "typeOfEmployment": {
+        "id": "permanent",
+        "label": "Full-time"
+      },
+      "experienceLevel": {
+        "id": "mid_senior_level",
+        "label": "Mid-Senior Level"
+      },
+      "customField": [
+        {
+          "fieldId": "666c0196dc57617993c5b6af",
+          "fieldLabel": "Brands",
+          "valueId": "abaee015-bf09-4e7d-9c86-bc020d471399",
+          "valueLabel": "Inetum Spain"
+        },
+        {
+          "fieldId": "COUNTRY",
+          "fieldLabel": "Country/Region",
+          "valueId": "es",
+          "valueLabel": "Spain"
+        }
+      ],
+      "visibility": "PUBLIC",
+      "ref": "https://api.smartrecruiters.com/v1/companies/Inetum2/postings/744000167880979",
+      "language": {
+        "code": "es",
+        "label": "Spanish",
+        "labelNative": "español"
+      }
+    },
+    {
+      "id": "744000167094210",
+      "name": "Técnico/a CyberArk",
+      "uuid": "5be44f21-6eaa-43e3-8268-dc7439e33ba8",
+      "jobAdId": "a0ff7b06-4f0d-4543-8a51-fdfd0efb1842",
+      "defaultJobAd": true,
+      "refNumber": "REF15070R",
+      "company": {
+        "identifier": "Inetum2",
+        "name": "Inetum"
+      },
+      "releasedDate": "2026-12-15T07:08:36.428Z",
+      "location": {
+        "city": "Madrid",
+        "region": "MD",
+        "country": "es",
+        "remote": true,
+        "hybrid": false,
+        "latitude": "40.41672790000001",
+        "longitude": "-3.7032905",
+        "fullLocation": "Madrid, MD, Spain"
+      },
+      "industry": {
+        "id": "it_and_services",
+        "label": "Information Technology And Services"
+      },
+      "department": {},
+      "function": {
+        "id": "consulting",
+        "label": "Consulting"
+      },
+      "typeOfEmployment": {
+        "id": "permanent",
+        "label": "Full-time"
+      },
+      "experienceLevel": {
+        "id": "mid_senior_level",
+        "label": "Mid-Senior Level"
+      },
+      "customField": [
+        {
+          "fieldId": "666c0196dc57617993c5b6af",
+          "fieldLabel": "Brands",
+          "valueId": "abaee015-bf09-4e7d-9c86-bc020d471399",
+          "valueLabel": "Inetum Spain"
+        },
+        {
+          "fieldId": "COUNTRY",
+          "fieldLabel": "Country/Region",
+          "valueId": "es",
+          "valueLabel": "Spain"
+        }
+      ],
+      "visibility": "PUBLIC",
+      "ref": "https://api.smartrecruiters.com/v1/companies/Inetum2/postings/744000167094210",
+      "language": {
+        "code": "es",
+        "label": "Spanish",
+        "labelNative": "español"
+      }
+    },
+    {
+      "id": "744000167911429",
+      "name": "Scrum Master - H/F",
+      "uuid": "c6700591-7846-444a-a8ea-13e74c790509",
+      "jobAdId": "fddc991f-62ba-4eab-96ee-b897dc440d04",
+      "defaultJobAd": true,
+      "refNumber": "SYNCSF-40050650",
+      "company": {
+        "identifier": "Inetum2",
+        "name": "Inetum"
+      },
+      "releasedDate": "2026-12-18T15:20:50.956Z",
+      "location": {
+        "city": "TOULOUSE",
+        "country": "fr",
+        "remote": false,
+        "hybrid": false,
+        "fullLocation": "TOULOUSE, , France"
+      },
+      "industry": {
+        "id": "it_and_services",
+        "label": "Information Technology And Services"
+      },
+      "department": {},
+      "function": {
+        "id": "information_technology",
+        "label": "Information Technology"
+      },
+      "typeOfEmployment": {
+        "id": "permanent",
+        "label": "Full-time"
+      },
+      "experienceLevel": {
+        "id": "not_applicable",
+        "label": "Not Applicable"
+      },
+      "customField": [
+        {
+          "fieldId": "666c0196dc57617993c5b6af",
+          "fieldLabel": "Brands",
+          "valueId": "default",
+          "valueLabel": "Inetum"
+        },
+        {
+          "fieldId": "COUNTRY",
+          "fieldLabel": "Country/Region",
+          "valueId": "fr",
+          "valueLabel": "France"
+        }
+      ],
+      "visibility": "PUBLIC",
+      "ref": "https://api.smartrecruiters.com/v1/companies/Inetum2/postings/744000167911429",
+      "language": {
+        "code": "fr",
+        "label": "French",
+        "labelNative": "français"
+      }
+    },
+    {
+      "id": "744000167464294",
+      "name": "Cloud Security Operations Consultant (Azure)- remote",
+      "uuid": "129f6df4-1b7f-4a6a-8ff2-50e25bc4d8e7",
+      "jobAdId": "afe9b57b-cf82-44c9-b139-72ad889c3794",
+      "defaultJobAd": true,
+      "refNumber": "SYNCSF-40050670",
+      "company": {
+        "identifier": "Inetum2",
+        "name": "Inetum"
+      },
+      "releasedDate": "2026-12-16T16:01:36.741Z",
+      "location": {
+        "city": "Bucharest",
+        "country": "ro",
+        "remote": true,
+        "hybrid": false,
+        "fullLocation": "Bucharest, , Romania"
+      },
+      "industry": {
+        "id": "it_and_services",
+        "label": "Information Technology And Services"
+      },
+      "department": {},
+      "function": {
+        "id": "information_technology",
+        "label": "Information Technology"
+      },
+      "typeOfEmployment": {
+        "id": "permanent",
+        "label": "Full-time"
+      },
+      "experienceLevel": {
+        "id": "not_applicable",
+        "label": "Not Applicable"
+      },
+      "customField": [
+        {
+          "fieldId": "666c0196dc57617993c5b6af",
+          "fieldLabel": "Brands",
+          "valueId": "7c08d51a-f592-4fc5-8df1-2b3ef6bfc341",
+          "valueLabel": "Inetum Romania"
+        },
+        {
+          "fieldId": "COUNTRY",
+          "fieldLabel": "Country/Region",
+          "valueId": "ro",
+          "valueLabel": "Romania"
+        }
+      ],
+      "visibility": "PUBLIC",
+      "ref": "https://api.smartrecruiters.com/v1/companies/Inetum2/postings/744000167464294",
+      "language": {
+        "code": "en",
+        "label": "English",
+        "labelNative": "English (US)"
+      }
+    }
+  ]
+}
