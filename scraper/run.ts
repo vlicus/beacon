@@ -1,7 +1,7 @@
-import { createClient } from '@supabase/supabase-js'
 import type { ScraperLog } from '@lib/schemas/scraper-log'
+import { createDb } from './db'
 import { PartialFetchError, prepare, type Source } from './ingest'
-import { runtime } from './runtime'
+import { readRuntime } from './runtime'
 import { sources } from './sources'
 
 // `pnpm ingest`: GitHub Actions runs it twice a day, started by Supabase pg_cron; locally it reads .env.
@@ -10,11 +10,9 @@ const UPSERT_BATCH = 500
 // Each run walks the whole feed, so a closed job stops being seen. A failed run skips the cleanup.
 const KEEP_DAYS = 2
 
-const { supaUrl, supaSecretKey } = runtime
-
-const db = createClient(supaUrl, supaSecretKey, {
-	auth: { persistSession: false, autoRefreshToken: false }
-})
+// A missing or wrong variable fails here, by name, before any request.
+const runtime = readRuntime()
+const db = createDb(runtime)
 
 /** Fetches one source and upserts its jobs. It never throws, so a failing source doesn't stop the others. */
 async function ingest(source: Source, seenAt: string) {

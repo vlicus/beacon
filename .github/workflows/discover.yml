@@ -1,0 +1,37 @@
+# Counts the eligible jobs of every company in StoreSignal's list of job boards and keeps the companies that have
+# some in the boards table. Needs the SUPABASE_URL and SUPABASE_SECRET_KEY repository secrets.
+name: Discover job boards
+
+on:
+  # Supabase pg_cron starts it on Mondays at 01:00 UTC (supabase/migrations/20261218120000_ats_boards.sql).
+  # Not a `schedule` here: GitHub started those runs hours late or skipped them.
+  workflow_dispatch:
+
+# One discovery at a time. A second one waits.
+concurrency:
+  group: discover
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    # The script stops starting companies after 4 hours; this leaves room for the last ones and the saves.
+    timeout-minutes: 300
+    steps:
+      # Pinned to commits: this job holds the key that writes to the database.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Installs pnpm (from packageManager), Node and the dependencies.
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@26
+          cache: true
+          require-lockfile: true
+      - run: pnpm discover
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

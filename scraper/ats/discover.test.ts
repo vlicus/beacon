@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { BoardNotFoundError, type BoardJob, type BoardReader } from './board'
-import { discoverSystem, planBoards, rowsToWrite, systemFailed, type BoardResult, type BoardRow, type PlannedBoard, type SystemDeps } from './discover'
+import {
+	discoverSystem,
+	planBoards,
+	readAllBoards,
+	rowsToWrite,
+	systemFailed,
+	type BoardResult,
+	type BoardRow,
+	type PlannedBoard,
+	type SystemDeps
+} from './discover'
 import { fakeClient } from './fake-client'
 import type { ListedBoard } from './storesignal'
 
@@ -165,4 +175,20 @@ test('systemFailed: more than 20 % failed', () => {
 	assert.equal(systemFailed(results(2)), false)
 	assert.equal(systemFailed(results(3)), true)
 	assert.equal(systemFailed([]), false)
+})
+
+test('readAllBoards: reads every page of 1,000 rows', async () => {
+	const ranges: [number, number][] = []
+	const rows = (count: number) => Array.from({ length: count }, (_, index) => row('lever', `board-${index}`))
+	const pages = [rows(1000), rows(1000), rows(3)]
+	const all = await readAllBoards(async (from, to) => {
+		ranges.push([from, to])
+		return pages[ranges.length - 1] ?? []
+	})
+	assert.equal(all.length, 2003)
+	assert.deepEqual(ranges, [
+		[0, 999],
+		[1000, 1999],
+		[2000, 2999]
+	])
 })

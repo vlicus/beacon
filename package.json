@@ -9,7 +9,8 @@
 		"lint": "eslint",
 		"typecheck": "tsc --noEmit",
 		"test": "tsx --test \"**/*.test.ts\" \"**/*.test.tsx\"",
-		"ingest": "tsx --env-file-if-exists=.env scraper/run.ts"
+		"ingest": "tsx --env-file-if-exists=.env scraper/run.ts",
+		"discover": "tsx --env-file-if-exists=.env scraper/discover.ts"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",
