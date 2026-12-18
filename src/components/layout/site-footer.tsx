@@ -22,7 +22,7 @@ export function FooterLinks() {
 	const tJobs = useTranslations('Jobs')
 
 	return (
-		<p className='flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted-foreground'>
+		<p className='flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted-foreground dark:text-primary'>
 			<span className='hidden sm:inline'>{t('madeBy', { name: CONTACT.name })}</span>
 			<span className='sm:hidden'>{CONTACT.name}</span>
 			<Dot />
