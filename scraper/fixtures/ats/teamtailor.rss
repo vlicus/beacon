@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:tt="https://teamtailor.com/locations">
+  <channel>
+    <title>Q-Tech</title>
+    <description>Vacantes disponibles</description>
+    <link>https://qtech.teamtailor.com/jobs</link>
+    <item>
+      <title>SW Engineer - Kubernetes &amp; Golang</title>
+      <description>&lt;p&gt;Desde &lt;strong&gt;Q-tech&lt;/strong&gt; buscamos un/a &lt;strong&gt;Software Engineer con experiencia en Go y Kubernetes&lt;/strong&gt; para sumarse a un equipo internacional que desarrolla una plataforma cloud europea.&lt;/p&gt;&lt;p&gt;Tu trabajo estará en la intersección entre desarrollo de software e infraestructura. Escribirás código en Go para construir servicios de plataforma y automatizar cómo se despliegan, operan y evolucionan sobre Kubernetes.&lt;/p&gt;&lt;h3&gt;Qué harás&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Diseñar y desarrollar en &lt;strong&gt;Go&lt;/strong&gt; servicios y herramientas para la plataforma cloud.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Automatizar el ciclo de vida de servicios sobre &lt;strong&gt;Kubernetes&lt;/strong&gt;, contribuyendo al desarrollo de &lt;em&gt;operators&lt;/em&gt; y &lt;em&gt;controllers&lt;/em&gt;.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Mejorar la observabilidad y la fiabilidad de los servicios en producción.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Colaborar con equipos de software y plataforma en España y Alemania.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Qué buscamos&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;&lt;strong&gt;Experiencia práctica programando en Go.&lt;/strong&gt; Valoramos que tu trayectoria principal sea en otro lenguaje si ya has desarrollado con Go en proyectos reales.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;&lt;strong&gt;Experiencia sólida con Kubernetes.&lt;/strong&gt; Nos interesa entender qué has construido, automatizado u operado en producción y qué problemas técnicos has resuelto.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Trayectoria en desarrollo backend, Platform Engineering, SRE o infraestructura cloud con un componente de desarrollo.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Inglés suficiente para colaborar en el día a día con un equipo internacional.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Valoraremos especialmente la experiencia desarrollando &lt;em&gt;operators&lt;/em&gt; o &lt;em&gt;controllers&lt;/em&gt;, trabajando con infraestructura como código o mejorando la observabilidad de servicios distribuidos.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;¿Te interesa?&lt;/strong&gt; Escríbeme y te cuento más sobre el proyecto y el equipo.&lt;/p&gt;</description>
+      <pubDate>Mon, 30 Nov 2026 10:04:04 +0100</pubDate>
+      <link>https://qtech.teamtailor.com/jobs/8811635-sw-engineer-kubernetes-golang</link>
+      <remoteStatus>fully</remoteStatus>
+      <guid>6d14f856-a32c-455f-be05-3bcfd9db6a9d</guid>
+      <tt:locations>
+        <tt:location>
+          <tt:name>Barcelona</tt:name>
+          <tt:address>C/ de Mallorca, 326</tt:address>
+          <tt:zip>08037</tt:zip>
+          <tt:city>Barcelona</tt:city>
+          <tt:country>Spain</tt:country>
+        </tt:location>
+        <tt:location>
+          <tt:name>Madrid HQ</tt:name>
+          <tt:address>Paseo de la Castellana, 1</tt:address>
+          <tt:zip></tt:zip>
+          <tt:city></tt:city>
+          <tt:country></tt:country>
+        </tt:location>
+      </tt:locations>
+      <tt:department>Backend</tt:department>
+      <tt:role>Go</tt:role>
+    </item>
+    <item>
+      <title>Mid AI Developer (Python + agentes de IA)</title>
+      <description><![CDATA[<p>¿Te pasas el día probando modelos nuevos, montando agentes y trasteando con Claude Code o Cursor? ¿Tienes algún proyecto propio con IA y ganas de llevar eso a proyectos reales en grandes empresas? Sigue leyendo 👇</p><p></p><p><strong>Quiénes son</strong></p><p>Una consultora de estrategia e innovación que trabaja con grandes empresas de sectores como energía, pharma, retail o industria musical. Su equipo de IA es 100% técnico, ha triplicado su tamaño en menos de un año y sigue creciendo.</p><p></p><p><strong>Qué vas a hacer</strong></p><p>Este equipo construye aplicaciones reales para sus clientes desarrollando con agentes de IA, y después enseñan a sus equipos de IT a trabajar así.</p><ul><li><p>Desarrollar y llevar a producción soluciones de IA: agentes, RAG, extractores, integraciones con CRM y ERP.</p></li><li><p>Construir y evolucionar su start-kit de agentes de código: skills, subagentes, hooks, servidores MCP y plantillas de especificación.</p></li><li><p>Desplegarlo en los equipos IT de los clientes y acompañar a sus developers en el uso de agentes y Spec-Driven Development.</p></li><li><p>Desplegar en AWS o Azure, con Docker, CI/CD y tests.</p></li></ul><p></p><p><strong>Qué buscan</strong></p><ul><li><p>Entre 2 y 4 años de experiencia en desarrollo, datos o IA. Si has construido cosas por tu cuenta, también te queremos conocer.</p></li><li><p>Python sólido y algo de otro lenguaje (TypeScript, Java o C#).</p></li><li><p>Haber construido algo con LLMs (agentes, RAG…) que se use de verdad, en el trabajo o en un proyecto personal.</p></li><li><p>Uso de agentes de código como Claude Code, Cursor o Codex en tu día a día.</p></li><li><p>Curiosidad, autonomía y ganas de hablar con equipos técnicos de cliente, no solo de recibir tareas cerradas.</p></li></ul><p></p><p><strong>Suma puntos:</strong> Spec-Driven Development (Spec Kit, Kiro, OpenSpec), cloud, seguridad de código o experiencia en consultoría.</p><p></p><p><strong>Qué ofrecen</strong></p><ul><li><p>🚀 <strong>Aprender a la última:</strong> trabajarás con las herramientas de IA más nuevas en cuanto salen, y se espera que pruebes y propongas.</p></li><li><p>🌱 <strong>Crecimiento real:</strong> un equipo joven que no mira el currículum ni el pedigrí, sino la curiosidad y las ganas. Contarás con el apoyo de un Tech Lead y de perfiles senior.</p></li><li><p>🏢 <strong>Proyectos en producción para grandes empresas,</strong> no prototipos que se quedan en un cajón.</p></li><li><p>🏡 <strong>Flexibilidad total:</strong> híbrido sin días fijos. La oficina está en Sant Cugat.</p></li></ul><p></p><p>¿Te encaja? Aplica o escríbeme directamente y lo hablamos 😊</p>]]></description>
+      <pubDate>Mon, 09 Nov 2026 11:47:10 +0100</pubDate>
+      <link>https://qtech.teamtailor.com/jobs/8688833-mid-ai-developer-python-agentes-de-ia</link>
+      <remoteStatus>hybrid</remoteStatus>
+      <guid>9d4738ad-46dd-4293-9ed6-932b36684bf9</guid>
+      <tt:locations>
+      </tt:locations>
+      <tt:department>IA</tt:department>
+      <tt:role>AI Engineer</tt:role>
+    </item>
+    <item>
+      <title>Director/a IT</title>
+      <description>&lt;p&gt;&lt;span&gt;Buscamos un/a Director/a de IT e Innovación para una compañía consolidada del sector servicios. Es una posición clave para evolucionar el área tecnológica, profesionalizar su gestión y convertir IT en un socio estratégico de las áreas de negocio.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span&gt;Misión&lt;/span&gt;&lt;/p&gt;&lt;p class="MsoNormal"&gt;&lt;span&gt;Alinear personas, procesos y tecnología con las prioridades de la compañía, liderando el equipo y consolidando una función de IT más autónoma, fiable, innovadora y orientada al servicio.&lt;/span&gt;&lt;/p&gt;&lt;p class="MsoNormal"&gt;&lt;span&gt;Funciones&lt;/span&gt;&lt;/p&gt;&lt;p class="MsoListBulletCxSpFirst"&gt;&lt;span&gt;· Definir y ejecutar la estrategia y la hoja de ruta tecnológica a corto, medio y largo plazo.&lt;/span&gt;&lt;/p&gt;&lt;p class="MsoListBulletCxSpMiddle"&gt;&lt;span&gt;· Liderar, desarrollar y organizar al equipo de IT, fomentando autonomía, delegación y responsabilidad.&lt;/span&gt;&lt;/p&gt;&lt;p class="MsoListBulletCxSpMiddle"&gt;&lt;span&gt;· Implantar métodos de trabajo que mejoren la planificación, la priorización y el cumplimiento de plazos.&lt;/span&gt;&lt;/p&gt;&lt;p class="MsoListBulletCxSpMiddle"&gt;&lt;span&gt;· Impulsar proyectos de transformación, automatización, datos, aplicaciones de negocio y ciberseguridad, gestionando presupuesto y proveedores.&lt;/span&gt;&lt;/p&gt;&lt;p class="MsoListBulletCxSpLast"&gt;&lt;span&gt;· Actuar como interlocutor/a entre Dirección, áreas operativas, equipo técnico y partners, promoviendo soluciones con valor medible para el negocio.&lt;/span&gt;&lt;/p&gt;&lt;p class="MsoListBulletCxSpLast"&gt;&lt;span&gt;Requisitos&lt;/span&gt;&lt;/p&gt;&lt;p class="MsoListBulletCxSpFirst"&gt;&lt;span&gt;· Experiencia consolidada liderando áreas o equipos de IT, con responsabilidad sobre personas, proyectos, proveedores y presupuesto.&lt;/span&gt;&lt;/p&gt;&lt;p class="MsoListBulletCxSpMiddle"&gt;&lt;span&gt;· Experiencia definiendo planes tecnológicos y ejecutando iniciativas de transformación o modernización.&lt;/span&gt;&lt;/p&gt;&lt;p class="MsoListBulletCxSpMiddle"&gt;&lt;span&gt;· Conocimiento del ecosistema Microsoft —Microsoft 365, Azure y Dynamics 365— y criterio para evaluar soluciones y partners.&lt;/span&gt;&lt;/p&gt;&lt;p class="MsoListBulletCxSpMiddle"&gt;&lt;span&gt;· Visión de negocio y capacidad para desenvolverse en entornos operativos, dinámicos y exigentes.&lt;/span&gt;&lt;/p&gt;&lt;p class="MsoListBulletCxSpLast"&gt;&lt;span&gt;· Liderazgo natural, comunicación asertiva, capacidad de influencia, orientación a resultados y disponibilidad presencial en Barcelona.&lt;/span&gt;&lt;/p&gt;&lt;p class="MsoListBulletCxSpLast"&gt;&lt;span&gt;Condiciones&lt;/span&gt;&lt;/p&gt;&lt;p class="MsoListBulletCxSpFirst"&gt;&lt;span&gt;· Posición de impacto, con participación en el Comité de Dirección, reporte a Dirección General y autonomía para evolucionar el área.&lt;/span&gt;&lt;/p&gt;&lt;p class="MsoListBulletCxSpMiddle"&gt;&lt;span&gt;· Proyecto estable y de largo recorrido, con retos reales de transformación e innovación.&lt;/span&gt;&lt;/p&gt;&lt;p class="MsoListBulletCxSpLast"&gt;&lt;span&gt;· Retribución orientativa entre 70.000 y 80.000 € brutos anuales, según experiencia y encaje.&lt;/span&gt;&lt;/p&gt;</description>
+      <pubDate>Tue, 04 Aug 2026 13:59:18 +0200</pubDate>
+      <link>https://qtech.teamtailor.com/jobs/8168470-director-a-it</link>
+      <remoteStatus>none</remoteStatus>
+      <guid>0649ff80-2209-46db-96a1-c88ce1d406a5</guid>
+      <tt:locations>
+        <tt:location>
+          <tt:name>Barcelona</tt:name>
+          <tt:address>C/ de Mallorca, 326</tt:address>
+          <tt:zip>08037</tt:zip>
+          <tt:city>Barcelona</tt:city>
+          <tt:country>Spain</tt:country>
+        </tt:location>
+      </tt:locations>
+      <tt:department>Gestión/Management</tt:department>
+      <tt:role>CIO</tt:role>
+    </item>
+    <item>
+      <title>Técnico CCTV</title>
+      <description>&lt;p&gt;&lt;strong&gt;Sobre la empresa&lt;/strong&gt;&lt;br&gt;Desde Q-Tech colaboramos con una empresa tecnológica consolidada, especializada en soluciones de seguridad electrónica, comunicaciones e integración de sistemas para clientes de distintos sectores. Buscamos un/a Técnico/a de CCTV para reforzar su equipo de instalación y mantenimiento.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Funciones principales&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Instalación, configuración y puesta en marcha de sistemas de videovigilancia (cámaras IP y analógicas, NVR/DVR).&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Mantenimiento preventivo y correctivo de instalaciones CCTV.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Configuración de red básica de los equipos: direccionamiento IP, switches PoE, acceso remoto.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Tendido de cableado (UTP, coaxial, fibra) y montaje de equipos en rack.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Diagnóstico y resolución de incidencias in situ y en remoto.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Apoyo en instalaciones de control de accesos e intrusión.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Documentación de las intervenciones y trato directo con el cliente.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Requisitos&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Experiencia mínima de 1-2 años en instalación y/o mantenimiento de sistemas CCTV.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Conocimientos de cámaras IP y software de gestión de vídeo (Hikvision, Dahua, Axis, Milestone o similares).&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Conocimientos básicos de redes (TCP/IP, VLAN, PoE).&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Carnet de conducir B.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Disponibilidad para desplazarse a las instalaciones de los clientes.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Se valorará&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Formación en Electrónica, Telecomunicaciones o Sistemas (FP Grado Medio/Superior).&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Habilitación como Instalador/Mantenedor de Seguridad Privada (registro de empresas de seguridad).&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Experiencia con sistemas de intrusión, control de accesos o videoporteros.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Trabajo en altura / PRL.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Qué ofrecemos&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Contrato indefinido.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Salario de 23.000 a 27.000 € brutos/año, según experiencia.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Vehículo de empresa y herramientas para los desplazamientos.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Formación continua en nuevas tecnologías y fabricantes.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Estabilidad en una empresa en crecimiento.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;</description>
+      <pubDate>Thu, 19 Nov 2026 17:17:16 +0100</pubDate>
+      <link>https://qtech.teamtailor.com/jobs/8770910-tecnico-cctv</link>
+      <remoteStatus>onsite</remoteStatus>
+      <guid>bb7c68de-dd74-4ef5-a007-e1d6fdbc3087</guid>
+      <tt:locations>
+        <tt:location>
+          <tt:name>Barcelona</tt:name>
+          <tt:address>C/ de Mallorca, 326</tt:address>
+          <tt:zip>08037</tt:zip>
+          <tt:city>Barcelona</tt:city>
+          <tt:country>Spain</tt:country>
+        </tt:location>
+      </tt:locations>
+      <tt:department>Infraestructura</tt:department>
+      <tt:role>Support Engineer</tt:role>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,87 @@
+{
+	"meta": {
+		"totalCount": 4
+	},
+	"result": [
+		{
+			"id": "601",
+			"jobOpeningName": " Senior Embedded Software Engineer (R&D) Granada, Spain",
+			"departmentId": "18315",
+			"departmentLabel": "R&D",
+			"employmentStatusLabel": "Permanent Full Time",
+			"employmentType": null,
+			"location": {
+				"city": "GRANADA",
+				"state": "Spain"
+			},
+			"atsLocation": {
+				"country": null,
+				"state": null,
+				"province": null,
+				"city": null
+			},
+			"isRemote": null,
+			"locationType": "2"
+		},
+		{
+			"id": "586",
+			"jobOpeningName": "Customer Service Engineer. Granada (Spain)",
+			"departmentId": "19021",
+			"departmentLabel": "Customer Support",
+			"employmentStatusLabel": "Permanent Full Time",
+			"employmentType": null,
+			"location": {
+				"city": "GRANADA",
+				"state": "Spain"
+			},
+			"atsLocation": {
+				"country": null,
+				"state": null,
+				"province": null,
+				"city": null
+			},
+			"isRemote": null,
+			"locationType": "0"
+		},
+		{
+			"id": "1102",
+			"jobOpeningName": "Senior Sales Manager",
+			"departmentId": "18312",
+			"departmentLabel": "Sales",
+			"employmentStatusLabel": "Permanent Full Time",
+			"employmentType": null,
+			"location": {
+				"city": null,
+				"state": null
+			},
+			"atsLocation": {
+				"country": "United States",
+				"state": "District of Columbia",
+				"province": null,
+				"city": "Washington"
+			},
+			"isRemote": null,
+			"locationType": "1"
+		},
+		{
+			"id": "1155",
+			"jobOpeningName": "AI/ML Engineer specialized in Computer Vision for Embedded Systems (Edge AI)",
+			"departmentId": "19228",
+			"departmentLabel": "R&D: Design & Architecture",
+			"employmentStatusLabel": "Permanent Full Time",
+			"employmentType": null,
+			"location": {
+				"city": "GRANADA",
+				"state": "Spain"
+			},
+			"atsLocation": {
+				"country": null,
+				"state": null,
+				"province": null,
+				"city": null
+			},
+			"isRemote": null,
+			"locationType": "2"
+		}
+	]
+}
