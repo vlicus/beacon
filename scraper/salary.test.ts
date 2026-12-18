@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { EUR_PER, normalizeSalary } from './salary'
+import { EUR_PER, normalizeSalary } from '@scraper/salary'
 
 const NONE = { salary_min: null, salary_max: null, salary_currency: null, salary_eur: null }
 

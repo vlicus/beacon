@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { isoDate, joinPlace, parseJson, type BoardJob, type BoardReader } from './board'
-import type { Place } from './rules'
+import { isoDate, joinPlace, parseJson, type BoardJob, type BoardReader } from '@scraper/ats/board'
+import type { Place } from '@scraper/ats/rules'
 
 // https://workable.readme.io/reference/jobs-1. The documented endpoint; on 2026-12-18 it redirected to the
 // careers widget (apply.workable.com/api/v1/widget/accounts/{slug}), which fetch follows. ?details=true adds

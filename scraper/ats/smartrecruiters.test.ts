@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import detail from '../fixtures/ats/smartrecruiters-detail.json'
-import body from '../fixtures/ats/smartrecruiters.json'
-import { isEligible } from './eligible'
-import { fakeClient } from './fake-client'
-import { smartrecruiters } from './smartrecruiters'
+import detail from '@scraper/fixtures/smartrecruiters-detail.json'
+import body from '@scraper/fixtures/smartrecruiters.json'
+import { isEligible } from '@scraper/ats/eligible'
+import { fakeClient } from '@scraper/ats/fake-client'
+import { smartrecruiters } from '@scraper/ats/smartrecruiters'
 
 // Inetum's board on 2026-12-18, trimmed to five postings: a Java architect in Bilbao (hybrid), a GRC consultant in
 // Madrid (hybrid), a CyberArk technician remote in Madrid, a Scrum Master in Toulouse and a cloud consultant remote

@@ -2,8 +2,8 @@ import { z } from 'zod'
 import { LEVELS } from '@lib/schemas/job'
 import { SOURCES } from '@lib/sources'
 import { findTechnologies } from '@lib/technologies'
-import { PartialFetchError, toText, type Source } from '../ingest'
-import { normalizeSalary } from '../salary'
+import { PartialFetchError, toText, type Source } from '@scraper/ingest'
+import { normalizeSalary } from '@scraper/salary'
 
 // `country=ES` already keeps the jobs open to applicants in Spain, worldwide ones included. `sort=recent`
 // pages by date: the default order ranks by activity and shifts while we walk it. `ai_training=hide`

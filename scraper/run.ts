@@ -1,8 +1,8 @@
 import type { ScraperLog } from '@lib/schemas/scraper-log'
-import { createDb } from './db'
-import { PartialFetchError, prepare, type Source } from './ingest'
-import { readRuntime } from './runtime'
-import { sources } from './sources'
+import { createDb } from '@scraper/db'
+import { PartialFetchError, prepare, type Source } from '@scraper/ingest'
+import { readRuntime } from '@scraper/runtime'
+import { sources } from '@scraper/sources'
 
 // `pnpm ingest`: GitHub Actions runs it twice a day, started by Supabase pg_cron; locally it reads .env.
 

@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { isoDate, joinPlace, parseJson, SalaryPeriodSchema, type BoardJob, type BoardReader, type BoardSalary } from './board'
-import type { Place, WorkMode } from './rules'
+import { isoDate, joinPlace, parseJson, SalaryPeriodSchema, type BoardJob, type BoardReader, type BoardSalary } from '@scraper/ats/board'
+import type { Place, WorkMode } from '@scraper/ats/rules'
 
 // https://docs.recruitee.com/reference/intro-to-careers-site-api. One answer holds every offer, with its
 // description. The recruiter's inbox (mailbox_email) and the application questions are never read.

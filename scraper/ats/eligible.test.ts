@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { BoardJob } from './board'
-import { isEligible } from './eligible'
+import type { BoardJob } from '@scraper/ats/board'
+import { isEligible } from '@scraper/ats/eligible'
 
 /** A minimal tech job with no place, mode or description, changed by `patch`. */
 function job(patch: Partial<BoardJob>): BoardJob {

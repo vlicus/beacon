@@ -1,10 +1,10 @@
 import { setTimeout as sleep } from 'node:timers/promises'
-import { ATS_IDS, createBoardClient, type AtsId } from './ats/board'
-import { discoverSystem, planBoards, readAllBoards, rowsToWrite, systemFailed, type BoardResult, type BoardRow, type PlannedBoard } from './ats/discover'
-import { READERS } from './ats/index'
-import { parseBoardsCsv, STORESIGNAL_CSV_URL } from './ats/storesignal'
-import { createDb, type Db } from './db'
-import { readSupabaseEnv } from './runtime'
+import { ATS_IDS, createBoardClient, type AtsId } from '@scraper/ats/board'
+import { discoverSystem, planBoards, readAllBoards, rowsToWrite, systemFailed, type BoardResult, type BoardRow, type PlannedBoard } from '@scraper/ats/discover'
+import { READERS } from '@scraper/ats/index'
+import { parseBoardsCsv, STORESIGNAL_CSV_URL } from '@scraper/ats/storesignal'
+import { createDb, type Db } from '@scraper/db'
+import { readSupabaseEnv } from '@scraper/runtime'
 
 // `pnpm discover`: the weekly pass over StoreSignal's list of company job boards. GitHub Actions runs it on
 // Mondays, started by Supabase pg_cron; locally it reads .env. It counts each company's eligible jobs and keeps

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { z } from 'zod'
-import { BoardNotFoundError, createBoardClient, isoDate, joinPlace, parseJson, unescapeHtml, USER_AGENT } from './board'
+import { BoardNotFoundError, createBoardClient, isoDate, joinPlace, parseJson, unescapeHtml, USER_AGENT } from '@scraper/ats/board'
 
 type Answer = () => Response
 

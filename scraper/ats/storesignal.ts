@@ -1,4 +1,4 @@
-import { ATS_IDS, type AtsId } from './board'
+import { ATS_IDS, type AtsId } from '@scraper/ats/board'
 
 // StoreSignal's public list of company job boards (MIT, credited on /fuentes): one row per company and system,
 // from the most open jobs to the fewest.

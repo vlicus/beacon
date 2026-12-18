@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import body from '../fixtures/ats/ashby.json'
-import { ashby } from './ashby'
-import { isEligible } from './eligible'
-import { fakeClient } from './fake-client'
+import body from '@scraper/fixtures/ashby.json'
+import { ashby } from '@scraper/ats/ashby'
+import { isEligible } from '@scraper/ats/eligible'
+import { fakeClient } from '@scraper/ats/fake-client'
 
 // Linear's board on 2026-12-18, trimmed to four jobs: a fullstack engineer remote in Europe, a product engineer
 // in North America with a salary, developer relations in North America and Europe, and a hybrid sales job in

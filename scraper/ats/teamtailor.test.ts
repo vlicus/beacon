@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { fakeClient } from './fake-client'
-import { itemsOf, teamtailor } from './teamtailor'
+import { fakeClient } from '@scraper/ats/fake-client'
+import { itemsOf, teamtailor } from '@scraper/ats/teamtailor'
 
 // Q-Tech's feed on 2026-12-18, trimmed to four items: a remote Go job in Barcelona (its second office, with only a
 // name and a street, added by hand), a hybrid AI job with no location (its description moved into CDATA by hand),
 // an IT director with remoteStatus "none" and an on-site CCTV technician.
-const rss = readFileSync('scraper/fixtures/ats/teamtailor.rss', 'utf8')
+const rss = readFileSync('scraper/fixtures/teamtailor.rss', 'utf8')
 const URL = 'https://qtech.teamtailor.com/jobs.rss'
 
 async function listOf(body: string) {

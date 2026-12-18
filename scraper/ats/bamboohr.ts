@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { BoardNotFoundError, isoDate, joinPlace, parseJson, type BoardJob, type BoardReader } from './board'
-import type { Place, WorkMode } from './rules'
+import { BoardNotFoundError, isoDate, joinPlace, parseJson, type BoardJob, type BoardReader } from '@scraper/ats/board'
+import type { Place, WorkMode } from '@scraper/ats/rules'
 
 // The JSON behind a BambooHR careers page. The list leaves out the description: describeJob asks for one job's
 // detail. The detail also carries the application form, which is never read.

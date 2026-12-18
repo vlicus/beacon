@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DESCRIPTION_MAX, JobInputSchema, JobSchema, type JobInput } from '@lib/schemas/job'
 import { findTechnologies } from '@lib/technologies'
-import body from './fixtures/himalayas.json'
-import { PartialFetchError, prepare, toText } from './ingest'
-import { fetchAllJobs, normalize } from './sources/himalayas'
+import body from '@scraper/fixtures/himalayas.json'
+import { PartialFetchError, prepare, toText } from '@scraper/ingest'
+import { fetchAllJobs, normalize } from '@scraper/sources/himalayas'
 
 // A real search response from 2026-12-15, trimmed to four jobs: a tech job with a yearly salary, a tech job
 // with two seniorities and several countries, a job with no category, and a Sales job.

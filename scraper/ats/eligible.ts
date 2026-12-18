@@ -1,6 +1,6 @@
-import { toText } from '../ingest'
-import type { BoardJob } from './board'
-import { isTechTitle, placeOf, workModeOf } from './rules'
+import { toText } from '@scraper/ingest'
+import type { BoardJob } from '@scraper/ats/board'
+import { isTechTitle, placeOf, workModeOf } from '@scraper/ats/rules'
 
 /**
  * A job Beacon lists: a tech title, open to Spain. The work mode comes from the system's field first, then the

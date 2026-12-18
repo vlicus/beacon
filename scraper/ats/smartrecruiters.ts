@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { isoDate, joinPlace, parseJson, type BoardJob, type BoardReader } from './board'
-import type { Place, WorkMode } from './rules'
+import { isoDate, joinPlace, parseJson, type BoardJob, type BoardReader } from '@scraper/ats/board'
+import type { Place, WorkMode } from '@scraper/ats/rules'
 
 // https://developers.smartrecruiters.com/docs/posting-api. The list comes in pages of 100 and leaves the
 // description out: describeJob asks for one posting's ad.

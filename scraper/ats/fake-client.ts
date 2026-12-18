@@ -1,4 +1,4 @@
-import { BoardNotFoundError, type BoardClient } from './board'
+import { BoardNotFoundError, type BoardClient } from '@scraper/ats/board'
 
 /**
  * For tests: a BoardClient that answers each URL with its body and records every URL asked for. A URL it has no

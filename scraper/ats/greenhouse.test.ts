@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import body from '../fixtures/ats/greenhouse.json'
-import contentBody from '../fixtures/ats/greenhouse-content.json'
-import { fakeClient } from './fake-client'
-import { greenhouse } from './greenhouse'
+import body from '@scraper/fixtures/greenhouse.json'
+import contentBody from '@scraper/fixtures/greenhouse-content.json'
+import { fakeClient } from '@scraper/ats/fake-client'
+import { greenhouse } from '@scraper/ats/greenhouse'
 
 // Fever's board on 2026-12-18, trimmed to four jobs: an AI engineer in Spain, an AppSec engineer remote in
 // Spain and the same job in Argentina, and a sales job in Madrid. The content file is the same four with ?content=true.

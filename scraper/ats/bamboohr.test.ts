@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import body from '../fixtures/ats/bamboohr.json'
-import detail from '../fixtures/ats/bamboohr-detail.json'
-import { bamboohr } from './bamboohr'
-import { BoardNotFoundError } from './board'
-import { fakeClient } from './fake-client'
+import body from '@scraper/fixtures/bamboohr.json'
+import detail from '@scraper/fixtures/bamboohr-detail.json'
+import { bamboohr } from '@scraper/ats/bamboohr'
+import { BoardNotFoundError } from '@scraper/ats/board'
+import { fakeClient } from '@scraper/ats/fake-client'
 
 // Safran SED's board on 2026-12-18, trimmed to four jobs: two hybrid in Granada, one with locationType '0' and a
 // remote one placed only by atsLocation. The detail is the AI/ML engineer's (1155), without the application form.

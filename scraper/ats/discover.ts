@@ -1,6 +1,6 @@
-import { ATS_IDS, BoardNotFoundError, type AtsId, type BoardClient, type BoardReader } from './board'
-import { isEligible } from './eligible'
-import { isAtsId, type ListedBoard } from './storesignal'
+import { ATS_IDS, BoardNotFoundError, type AtsId, type BoardClient, type BoardReader } from '@scraper/ats/board'
+import { isEligible } from '@scraper/ats/eligible'
+import { isAtsId, type ListedBoard } from '@scraper/ats/storesignal'
 
 // The weekly discovery: read every company of StoreSignal's list and the boards table, count the jobs Beacon
 // would list, and keep in the table only the companies that have some (about 800 rows, not the list's 25,000).

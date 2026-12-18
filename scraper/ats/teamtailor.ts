@@ -1,5 +1,5 @@
-import { isoDate, joinPlace, unescapeHtml, type BoardJob, type BoardReader } from './board'
-import type { Place, WorkMode } from './rules'
+import { isoDate, joinPlace, unescapeHtml, type BoardJob, type BoardReader } from '@scraper/ats/board'
+import type { Place, WorkMode } from '@scraper/ats/rules'
 
 // The public RSS feed of a Teamtailor careers site, read with regular expressions: the feed is flat, and a
 // dependency for it is not worth it. tt:address is the office's street and is never read.

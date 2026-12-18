@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { parseBoardsCsv } from './storesignal'
+import { parseBoardsCsv } from '@scraper/ats/storesignal'
 
 const HEADER = 'ats,slug,company_name,open_jobs,board_url,api_url'
 

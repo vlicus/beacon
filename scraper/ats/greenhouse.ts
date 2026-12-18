@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { isoDate, parseJson, unescapeHtml, type BoardJob, type BoardReader } from './board'
+import { isoDate, parseJson, unescapeHtml, type BoardJob, type BoardReader } from '@scraper/ats/board'
 
 // https://developers.greenhouse.io/job-board.html. The list leaves the description out unless ?content=true,
 // which makes the answer about 15 times larger: only the ingest asks for it.

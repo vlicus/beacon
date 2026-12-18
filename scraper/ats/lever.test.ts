@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import body from '../fixtures/ats/lever.json'
-import { fakeClient } from './fake-client'
-import { lever } from './lever'
+import body from '@scraper/fixtures/lever.json'
+import { fakeClient } from '@scraper/ats/fake-client'
+import { lever } from '@scraper/ats/lever'
 
 // Welocalize's board on 2026-12-18, trimmed to six postings: Catalan in Spain (one place, hourly pay), Afrikaans
 // (four places), a yearly salary in the UK, hybrid in Greece, on-site in India, and an unspecified one in

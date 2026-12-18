@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { isoDate, parseJson, type BoardJob, type BoardReader, type BoardSalary, type SalaryPeriod } from './board'
-import type { Place, WorkMode } from './rules'
+import { isoDate, parseJson, type BoardJob, type BoardReader, type BoardSalary, type SalaryPeriod } from '@scraper/ats/board'
+import type { Place, WorkMode } from '@scraper/ats/rules'
 
 // https://github.com/lever/postings-api. One answer holds every posting, with its description.
 

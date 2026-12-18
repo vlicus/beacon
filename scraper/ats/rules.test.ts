@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { isTechTitle, levelsOf, matchKey, placeOf, workModeOf, type Place } from './rules'
+import { isTechTitle, levelsOf, matchKey, placeOf, workModeOf, type Place } from '@scraper/ats/rules'
 
 const TECH_TITLES = [
 	'Senior Backend Engineer',

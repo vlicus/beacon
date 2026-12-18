@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { BoardNotFoundError, type BoardJob, type BoardReader } from './board'
+import { BoardNotFoundError, type BoardJob, type BoardReader } from '@scraper/ats/board'
 import {
 	discoverSystem,
 	planBoards,
@@ -11,9 +11,9 @@ import {
 	type BoardRow,
 	type PlannedBoard,
 	type SystemDeps
-} from './discover'
-import { fakeClient } from './fake-client'
-import type { ListedBoard } from './storesignal'
+} from '@scraper/ats/discover'
+import { fakeClient } from '@scraper/ats/fake-client'
+import type { ListedBoard } from '@scraper/ats/storesignal'
 
 const listed = (ats: ListedBoard['ats'], slug: string, company: string | null = slug): ListedBoard => ({ ats, slug, company })
 const row = (ats: string, slug: string, extra: Partial<BoardRow> = {}): BoardRow => ({ ats, slug, company: null, excluded: false, ...extra })

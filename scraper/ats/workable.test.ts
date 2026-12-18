@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import body from '../fixtures/ats/workable.json'
-import { fakeClient } from './fake-client'
-import { workable } from './workable'
+import body from '@scraper/fixtures/workable.json'
+import { fakeClient } from '@scraper/ats/fake-client'
+import { workable } from '@scraper/ats/workable'
 
 // Frontiers Media's account on 2026-12-18, asked with ?details=true and trimmed to three jobs: a support job listed
 // in London and in Madrid (Workable sends one entry per place), a full-stack engineer in Madrid whose remote flag

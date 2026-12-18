@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import body from '../fixtures/ats/recruitee.json'
-import { fakeClient } from './fake-client'
-import { recruitee } from './recruitee'
+import body from '@scraper/fixtures/recruitee.json'
+import { fakeClient } from '@scraper/ats/fake-client'
+import { recruitee } from '@scraper/ats/recruitee'
 
 // Tether's board on 2026-12-18, trimmed to four offers: a cryptographer remote in Madrid, two hybrid finance jobs in
 // London (the first with a salary added by hand) and developer relations remote in Lisbon. The fifth, an internal

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { Place, WorkMode } from './rules'
+import type { Place, WorkMode } from '@scraper/ats/rules'
 
 // What every company job board reader (ATS) shares: the shape of a job, the reader's contract and an HTTP
 // client that keeps to one request a second.
