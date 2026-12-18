@@ -7,6 +7,7 @@ import { BackToTop } from '@components/jobs/back-to-top'
 import { JobList } from '@components/jobs/job-list'
 import { SearchForm } from '@components/jobs/search-form'
 import { SourcesStatus } from '@components/jobs/sources-status'
+import { FloatingFooter } from '@components/layout/floating-footer'
 import Jobs from '@models/jobs'
 
 // staleTime matches the CDN's s-maxage. The data changes twice a day, so returning to the tab
@@ -54,6 +55,8 @@ export function JobBoard(context: Props) {
 						<SearchForm filters={filters} />
 						<SourcesStatus />
 					</div>
+					{/* Before the list in the DOM: after it, the keyboard would never reach it, since the list loads without end. */}
+					<FloatingFooter target={filtersBox} />
 					<JobList filters={filters} now={now} />
 				</div>
 				<BackToTop target={filtersBox} />

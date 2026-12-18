@@ -61,7 +61,7 @@ The rules this project already follows, as a checklist to run against a new or c
 
 ## How to check
 
-1. Tab through the page from the address bar. On the home page the order is logo, "Usa Beacon con tu IA", EN, ES, the theme button, search box, Search, Tecnologías, the level group (one stop), Publicada, Salario mínimo, then each job's title and its "vía" link. Order is logical, focus is always visible, nothing is unreachable, and nothing traps focus except an open Sheet or Dialog.
+1. Tab through the page from the address bar. On the home page the order is logo, "Usa Beacon con tu IA", EN, ES, the theme button, search box, Search, Tecnologías, the level group (one stop), Publicada, Salario mínimo, the footer bar's three links (email, LinkedIn, GitHub: it comes before the list in the DOM, since the list loads without end), then each job's title and its "vía" link. Order is logical, focus is always visible, nothing is unreachable, and nothing traps focus except an open Sheet or Dialog.
 2. Operate the component with Enter, Space, the arrow keys and Escape. For a Sheet: Enter on a title opens it, focus moves inside, Escape closes it and focus is back on the title.
 3. Turn on "reduce motion": in the OS, in DevTools (Rendering panel), or with `reducedMotion: "reduce"` on a Playwright context. Reload.
 4. Look at both themes (see the `visual-check` skill).

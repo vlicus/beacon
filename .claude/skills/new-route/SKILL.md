@@ -44,6 +44,8 @@ Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` answers 
 
 6. **Components.** Put them in `src/components/<name>.tsx`, composed from `src/components/ui` (shadcn on Base UI) first. Imports use `@components/…`, `@lib/…` and `@hooks/…`, never `@/…`. Conditional JSX in Client Components uses `Render` (`src/components/render.tsx`), and values are chosen with `if` blocks, not ternaries.
 
+7. **Footer.** Render `<SiteFooter />` (`src/components/layout/site-footer.tsx`) after the `<main>`, in a fragment, as `src/app/[locale]/ai/page.tsx` does. A page with a list that loads without end never reaches its end: it renders `FloatingFooter` instead, a bar shown while the top of the page is on screen (see `JobBoard`).
+
 ## An API route
 
 Route Handlers live outside the locale: `src/app/api/<name>/route.ts`. `src/proxy.ts` skips `/api`, so they have no locale and return data, not copy.
