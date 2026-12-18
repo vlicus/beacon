@@ -1,0 +1,317 @@
+{
+  "jobs": [
+    {
+      "absolute_url": "https://job-boards.eu.greenhouse.io/feverup/jobs/4940097101",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 4506495101,
+      "location": {
+        "name": "Spain"
+      },
+      "metadata": [
+        {
+          "id": 8008073101,
+          "name": "Country (for Career Page)",
+          "value": "Spain",
+          "value_type": "single_select"
+        },
+        {
+          "id": 4474102101,
+          "name": "Type of Contract",
+          "value": "Indefinite (FT)",
+          "value_type": "single_select"
+        },
+        {
+          "id": 4777941101,
+          "name": "Career Page department",
+          "value": "Data",
+          "value_type": "single_select"
+        },
+        {
+          "id": 4780552101,
+          "name": "Creation_date",
+          "value": "2026-07-28",
+          "value_type": "date"
+        }
+      ],
+      "id": 4940097101,
+      "updated_at": "2026-11-26T06:55:51-05:00",
+      "requisition_id": "3135",
+      "title": "AI Engineer – Internal Automation (Forward Deployed)",
+      "company_name": "Fever",
+      "first_published": "2026-07-28T12:40:33-04:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Hey there! &lt;br&gt;We’re &lt;a href=&quot;https://feverup.com/&quot;&gt;Fever&lt;/a&gt;, the world’s leading tech platform for culture and live entertainment.&lt;/p&gt;\n&lt;p&gt;Our mission? To democratize access to culture and entertainment. Wit",
+      "departments": [
+        {
+          "id": 4011700101,
+          "name": "Data",
+          "child_ids": [
+            4014697101,
+            4014698101,
+            4014700101,
+            4014699101,
+            4037446101,
+            4076282101
+          ],
+          "parent_id": 4011635101
+        }
+      ],
+      "offices": [
+        {
+          "id": 4004216101,
+          "name": "Spain",
+          "location": null,
+          "child_ids": [
+            4004222101,
+            4004219101,
+            4004220101,
+            4005234101
+          ],
+          "parent_id": null
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": null
+    },
+    {
+      "absolute_url": "https://job-boards.eu.greenhouse.io/feverup/jobs/5048585101",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 4656740101,
+      "location": {
+        "name": "Remote Spain"
+      },
+      "metadata": [
+        {
+          "id": 8008073101,
+          "name": "Country (for Career Page)",
+          "value": "Spain",
+          "value_type": "single_select"
+        },
+        {
+          "id": 4474102101,
+          "name": "Type of Contract",
+          "value": "Indefinite (FT)",
+          "value_type": "single_select"
+        },
+        {
+          "id": 4777941101,
+          "name": "Career Page department",
+          "value": "Engineering",
+          "value_type": "single_select"
+        },
+        {
+          "id": 4780552101,
+          "name": "Creation_date",
+          "value": "2026-11-25",
+          "value_type": "date"
+        }
+      ],
+      "id": 5048585101,
+      "updated_at": "2026-11-26T09:48:47-05:00",
+      "requisition_id": "3423",
+      "title": "AppSec Engineer",
+      "company_name": "Fever",
+      "first_published": "2026-11-26T09:27:50-05:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Hey there! &lt;br&gt;We’re &lt;a href=&quot;https://feverup.com/&quot;&gt;Fever&lt;/a&gt;, the world’s leading tech platform for culture and live entertainment.&lt;/p&gt;\n&lt;p&gt;Our mission? To democratize access to culture and entertainment. Wit",
+      "departments": [
+        {
+          "id": 4022911101,
+          "name": "Cybersecurity",
+          "child_ids": [],
+          "parent_id": 4011640101
+        }
+      ],
+      "offices": [
+        {
+          "id": 4004222101,
+          "name": "Remote Spain",
+          "location": null,
+          "child_ids": [],
+          "parent_id": 4004216101
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": null
+    },
+    {
+      "absolute_url": "https://job-boards.eu.greenhouse.io/feverup/jobs/5048691101",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 4656803101,
+      "location": {
+        "name": "Argentina"
+      },
+      "metadata": [
+        {
+          "id": 8008073101,
+          "name": "Country (for Career Page)",
+          "value": "Argentina",
+          "value_type": "single_select"
+        },
+        {
+          "id": 4474102101,
+          "name": "Type of Contract",
+          "value": "Indefinite (FT)",
+          "value_type": "single_select"
+        },
+        {
+          "id": 4777941101,
+          "name": "Career Page department",
+          "value": "Engineering",
+          "value_type": "single_select"
+        },
+        {
+          "id": 4780552101,
+          "name": "Creation_date",
+          "value": "2026-04-21",
+          "value_type": "date"
+        }
+      ],
+      "id": 5048691101,
+      "updated_at": "2026-11-26T06:55:51-05:00",
+      "requisition_id": "3428",
+      "title": "AppSec Engineer",
+      "company_name": "Fever",
+      "first_published": "2026-11-25T11:20:10-05:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Hey there! &lt;br&gt;We’re &lt;a href=&quot;https://feverup.com/&quot;&gt;Fever&lt;/a&gt;, the world’s leading tech platform for culture and live entertainment.&lt;/p&gt;\n&lt;p&gt;Our mission? To democratize access to culture and entertainment. Wit",
+      "departments": [
+        {
+          "id": 4022911101,
+          "name": "Cybersecurity",
+          "child_ids": [],
+          "parent_id": 4011640101
+        }
+      ],
+      "offices": [
+        {
+          "id": 4005244101,
+          "name": "Argentina",
+          "location": null,
+          "child_ids": [
+            4043509101,
+            4043510101,
+            4005245101
+          ],
+          "parent_id": null
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": null
+    },
+    {
+      "absolute_url": "https://job-boards.eu.greenhouse.io/feverup/jobs/5012409101",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 4422393101,
+      "location": {
+        "name": "Madrid"
+      },
+      "metadata": [
+        {
+          "id": 8008073101,
+          "name": "Country (for Career Page)",
+          "value": "Spain",
+          "value_type": "single_select"
+        },
+        {
+          "id": 4474102101,
+          "name": "Type of Contract",
+          "value": "Indefinite (FT)",
+          "value_type": "single_select"
+        },
+        {
+          "id": 4777941101,
+          "name": "Career Page department",
+          "value": "Fever for Business",
+          "value_type": "single_select"
+        },
+        {
+          "id": 4780552101,
+          "name": "Creation_date",
+          "value": "2026-01-26",
+          "value_type": "date"
+        }
+      ],
+      "id": 5012409101,
+      "updated_at": "2026-11-26T06:55:51-05:00",
+      "requisition_id": "2628",
+      "title": "Account Executive (German Speaker)",
+      "company_name": "Fever",
+      "first_published": "2026-10-21T09:08:55-04:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Hey there! &lt;br&gt;We’re &lt;a href=&quot;https://feverup.com/&quot;&gt;Fever&lt;/a&gt;, the world’s leading tech platform for culture and live entertainment.&lt;/p&gt;\n&lt;p&gt;Our mission? To democratize access to culture and entertainment. Wit",
+      "departments": [
+        {
+          "id": 4017753101,
+          "name": "Fever for Business",
+          "child_ids": [
+            4048203101,
+            4053749101,
+            4053750101,
+            4053751101,
+            4053752101
+          ],
+          "parent_id": 4011635101
+        }
+      ],
+      "offices": [
+        {
+          "id": 4004219101,
+          "name": "Madrid",
+          "location": null,
+          "child_ids": [],
+          "parent_id": 4004216101
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": null
+    }
+  ],
+  "meta": {
+    "total": 4
+  }
+}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { z } from 'zod'
-import { BoardNotFoundError, createBoardClient, isoDate, parseJson, USER_AGENT } from './board'
+import { BoardNotFoundError, createBoardClient, isoDate, joinPlace, parseJson, unescapeHtml, USER_AGENT } from './board'
 
 type Answer = () => Response
 
@@ -100,4 +100,16 @@ test('isoDate: a bad date is null', () => {
 	assert.equal(isoDate(undefined), null)
 	assert.equal(isoDate(1793010675602), new Date(1793010675602).toISOString())
 	assert.equal(isoDate('2026-12-18T08:27:43Z'), '2026-12-18T08:27:43.000Z')
+})
+
+test('unescapeHtml: unescapes once', () => {
+	assert.equal(unescapeHtml('&lt;p class=&quot;a&quot;&gt;Tom&#39;s &amp; Co&lt;/p&gt;'), `<p class="a">Tom's & Co</p>`)
+	// An escaped entity stays an entity: a second pass would turn it into markup.
+	assert.equal(unescapeHtml('&amp;lt;b&amp;gt;'), '&lt;b&gt;')
+})
+
+test('joinPlace: joins the parts once each, without empty ones', () => {
+	assert.equal(joinPlace(['London', null, 'London', ' ', 'United Kingdom']), 'London, United Kingdom')
+	assert.equal(joinPlace(['Madrid', 'madrid', '28001', 'ES']), 'Madrid, 28001, ES')
+	assert.equal(joinPlace([null, undefined, '']), '')
 })

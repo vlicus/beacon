@@ -9,7 +9,8 @@ export const ATS_IDS = ['ashby', 'greenhouse', 'smartrecruiters', 'teamtailor', 
 export type AtsId = (typeof ATS_IDS)[number]
 
 /** The periods scraper/salary.ts turns into a yearly salary. */
-export type SalaryPeriod = 'year' | 'month' | 'week' | 'day' | 'hour'
+export const SalaryPeriodSchema = z.enum(['year', 'month', 'week', 'day', 'hour'])
+export type SalaryPeriod = z.infer<typeof SalaryPeriodSchema>
 export type BoardSalary = { min: number | null; max: number | null; currency: string; period: SalaryPeriod }
 
 /** One job, as every reader returns it. */
@@ -104,6 +105,26 @@ export function parseJson<T>(text: string, schema: z.ZodType<T>, url: string): T
 	const parsed = schema.safeParse(body)
 	if (!parsed.success) throw new Error(`${url} answered an unexpected shape: ${z.prettifyError(parsed.error)}`)
 	return parsed.data
+}
+
+const ENTITIES: Record<string, string> = { lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'", '#x27': "'", amp: '&' }
+
+/** HTML that an API sends escaped (`&lt;p&gt;`), unescaped once: in a single pass, `&amp;lt;` becomes `&lt;` and stays text. */
+export function unescapeHtml(text: string) {
+	return text.replace(/&(lt|gt|quot|apos|#39|#x27|amp);/g, (_, name: string) => ENTITIES[name])
+}
+
+/** City, region, postal code and country as one place text: without empty parts, and each name once, whatever its case. */
+export function joinPlace(parts: (string | null | undefined)[]) {
+	const seen = new Set<string>()
+	const kept: string[] = []
+	for (const part of parts) {
+		const text = part?.trim()
+		if (!text || seen.has(text.toLowerCase())) continue
+		seen.add(text.toLowerCase())
+		kept.push(text)
+	}
+	return kept.join(', ')
 }
 
 /** An ISO date, or null when the value is missing or not a date. toJSON() gives null instead of throwing. */
