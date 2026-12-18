@@ -1,6 +1,6 @@
 ---
 name: autocommit
-description: "Create git commits for this repository without interactive git flows. Use when the user asks to commit changes, auto-commit, generate a commit message or stage edited files. Covers what never goes in a commit here and what a push to main sets off."
+description: "Create git commits for this repository without interactive git flows. Use when the user asks to commit changes, auto-commit, generate a commit message or stage edited files. Covers what never goes in a commit here, what a push to main sets off, and when a push calls for a new version (package.json, tag and GitHub release)."
 ---
 
 # Autocommit
@@ -15,6 +15,15 @@ Commit and push only when the user asks, and treat them as two separate requests
 - **Supabase**'s GitHub integration applies any new file in `supabase/migrations/` to the production database.
 
 Before pushing, say both in your message if the push contains either.
+
+## Versions
+
+The version follows what users see: `version` in `package.json`, an annotated tag `vX.Y.Z` on `main` and a GitHub release. `git tag` lists the ones already out. Before every push to `main`, say in your message whether it calls for a new version, even when the answer is no:
+
+- A change users can see (a feature, a filter, more jobs) bumps the minor while the version is 0.x; a visible fix bumps the patch. Internal work (scraper tables, workflows, refactors, tests) bumps nothing.
+- Work that ships in several pushes takes its version with the last one; the plan or design says which.
+
+When it does, propose the number and ask before going on. With the user's OK: bump `package.json` in the commit that ships the change, push, then add the annotated tag on that commit, push the tag and create the release with `gh release create`, its notes in English for visitors to the repository. A tag starts no workflow and Vercel does not deploy it, but the tag and the release are public.
 
 ## Workflow
 
@@ -60,3 +69,4 @@ Fail a source whose jobs are all invalid
 - What was staged, and what was left out on purpose.
 - The commit message.
 - The short hash, and whether it was pushed.
+- Before a push to `main`: whether it calls for a new version.
