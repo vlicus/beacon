@@ -42,6 +42,21 @@ test('csv: a board listed twice is kept once, in list order', () => {
 	)
 })
 
+test('csv: a slug that is not a plain name is dropped, so it cannot point a request at another host', () => {
+	const boards = parseBoardsCsv(
+		csv(
+			'recruitee,evil.example/#,Evil,9,https://a.test,https://a.test/api',
+			'greenhouse,../../x,Dots,9,https://a.test,https://a.test/api',
+			'ashby,mistral.ai,Mistral,5,https://b.test,https://b.test/api',
+			'lever,Acme_Corp-2,Acme,4,https://c.test,https://c.test/api'
+		)
+	)
+	assert.deepEqual(
+		boards.map(board => board.slug),
+		['mistral.ai', 'Acme_Corp-2']
+	)
+})
+
 test('csv: an empty company is null', () => {
 	const [board] = parseBoardsCsv(csv('teamtailor,qtech,,8,https://a.test,https://a.test/api'))
 	assert.equal(board.company, null)

@@ -41,6 +41,10 @@ function parseCsv(text: string) {
 
 export const isAtsId = (value: string): value is AtsId => (ATS_IDS as readonly string[]).includes(value)
 
+// The list comes from a third party and the slug goes into the request's URL, sometimes as a subdomain: anything
+// but a plain name could send the request to another host. Every slug in the list on 2026-12-18 was one.
+const PLAIN_SLUG = /^[A-Za-z0-9._-]+$/
+
 /** The boards of the 8 systems, in the list's order (most jobs first), each once. */
 export function parseBoardsCsv(text: string): ListedBoard[] {
 	const [header, ...rows] = parseCsv(text)
@@ -51,7 +55,7 @@ export function parseBoardsCsv(text: string): ListedBoard[] {
 	for (const row of rows) {
 		if (row.length !== header.length) continue
 		const [ats, slug, company] = [row[atsAt], row[slugAt], row[companyAt].trim()]
-		if (!isAtsId(ats) || !slug) continue
+		if (!isAtsId(ats) || !PLAIN_SLUG.test(slug)) continue
 		const key = `${ats}/${slug}`
 		if (seen.has(key)) continue
 		seen.add(key)
