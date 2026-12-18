@@ -201,15 +201,49 @@ test('placeOf: remote with no region, or with a region away from Spain, is not o
 	assert.equal(placeOf(at('Remote - LATAM'), 'REMOTE').openToSpain, false)
 	assert.equal(placeOf(at('Remote, Americas'), 'REMOTE').openToSpain, false)
 
-	assert.equal(placeOf(at('Remote - US'), 'REMOTE').openToSpain, false)
+	const us = placeOf(at('Remote - US'), 'REMOTE')
+	assert.deepEqual(us.countries, ['US'])
+	assert.equal(us.openToSpain, false)
 
 	const unitedStates = placeOf(at('Remote - United States'), 'REMOTE')
 	assert.deepEqual(unitedStates.countries, ['US'])
 	assert.equal(unitedStates.openToSpain, false)
 })
 
-test('placeOf: "us" is not read as a country, so a Spanish office next to it keeps its province', () => {
-	assert.deepEqual(placeOf(at('Join us in Madrid'), 'ONSITE').provinces, ['madrid'])
+test('placeOf: a Valencia next to "US" is not Spain', () => {
+	assert.deepEqual(placeOf(at('Valencia, US'), 'ONSITE').provinces, [])
+})
+
+test('placeOf: "anywhere" in a place that names a country means anywhere in that country', () => {
+	const mexico = placeOf(at('Anywhere in Mexico'), 'REMOTE')
+	assert.deepEqual(mexico.countries, ['MX'])
+	assert.equal(mexico.openToSpain, false)
+
+	assert.equal(placeOf([{ text: 'Anywhere', countryCode: 'NG' }], 'REMOTE').openToSpain, false)
+	assert.equal(placeOf(at('Remote - Anywhere in the US'), 'REMOTE').openToSpain, false)
+	assert.equal(placeOf(at('Remote - Global (United States only)'), 'REMOTE').openToSpain, false)
+})
+
+test('placeOf: a Spanish city named like a bigger one abroad needs another sign of Spain', () => {
+	for (const text of ['Guadalajara, Jalisco', 'León, Guanajuato', 'Mérida, Yucatán', 'Toledo, OH', 'Cartagena de Indias', 'Monterrey, Nuevo León']) {
+		assert.equal(placeOf(at(text), 'ONSITE').inSpain, false, text)
+	}
+	assert.deepEqual(placeOf(at('Guadalajara, Spain'), 'ONSITE').provinces, ['guadalajara'])
+	assert.deepEqual(placeOf(at('Córdoba', 'Madrid'), 'ONSITE').provinces, ['cordoba', 'madrid'])
+	// Valencia is mostly Spain's on these boards: alone it is Spain.
+	assert.deepEqual(placeOf(at('Valencia'), 'ONSITE').provinces, ['valencia'])
+})
+
+test('placeOf: a name written twice is cut out both times', () => {
+	assert.equal(placeOf(at('Port of Spain, Port of Spain Corporation, Trinidad and Tobago'), 'ONSITE').inSpain, false)
+	assert.deepEqual(placeOf(at('San Sebastián de los Reyes, San Sebastián de los Reyes'), 'ONSITE').provinces, ['madrid'])
+	assert.deepEqual(placeOf(at('Valladolid, Castilla y León, Castilla y León'), 'ONSITE').provinces, ['valladolid'])
+})
+
+test('placeOf: a country gets its current code, not a retired one', () => {
+	assert.deepEqual(placeOf(at('Berlin, Germany'), 'ONSITE').countries, ['DE'])
+	assert.deepEqual(placeOf(at('Belgrade, Serbia'), 'ONSITE').countries, ['RS'])
+	assert.deepEqual(placeOf(at('Hanoi, Vietnam'), 'ONSITE').countries, ['VN'])
 })
 
 test('placeOf: a Spanish region whose name holds a province is the region', () => {
@@ -262,6 +296,15 @@ const MODE_CASES: [name: string, patch: Partial<Parameters<typeof workModeOf>[0]
 	['hybrid tech in a tag-free text', { description: 'Storage, hybrid cloud and Kubernetes.' }, 'UNKNOWN'],
 	['hybrid cloud is technology, not a work mode', { description: 'Experience with hybrid cloud and hybrid apps.' }, 'UNKNOWN'],
 	['remote sensing is a field, not a work mode', { title: 'Remote Sensing Engineer' }, 'UNKNOWN'],
+	['holidays next to the office say nothing', { description: 'Benefits: 25 days of holiday, a modern office in central Madrid.' }, 'UNKNOWN'],
+	['holidays next to the office say nothing, in Spanish', { description: 'Ofrecemos: oficina céntrica, 23 días de vacaciones.' }, 'UNKNOWN'],
+	['five office days a week is not hybrid', { description: 'You will work from our office five days a week.' }, 'UNKNOWN'],
+	[
+		'a remote role with visits to customers is remote',
+		{ description: 'This is a remote role. You may be asked to be on site at customer locations.' },
+		'REMOTE'
+	],
+	['fully remote with some travel on site is remote', { description: 'Fully remote, with occasional travel on site in Madrid.' }, 'REMOTE'],
 	['the title and places win over the description', { places: [{ text: 'Remote - Spain' }], description: 'An office-based role.' }, 'REMOTE'],
 	['no signal at all', {}, 'UNKNOWN']
 ]

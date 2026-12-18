@@ -227,11 +227,12 @@ const SPANISH_REGIONS = [
 ]
 
 /**
- * Country names boards write that Intl.DisplayNames doesn't give. No bare "us": it is also the English
- * pronoun, and a false country would drop the Spanish province next to it.
+ * Country names boards write that Intl.DisplayNames doesn't give. A place field holds no prose, so "us" there is
+ * the country ("Remote - US"), not the pronoun.
  */
 const EXTRA_COUNTRY_NAMES: Record<string, string> = {
 	espanya: 'ES',
+	us: 'US',
 	usa: 'US',
 	'united states of america': 'US',
 	uk: 'GB',
@@ -263,6 +264,9 @@ function intlCountryNames() {
 		for (const second of letters) {
 			const code = first + second
 			if (NOT_COUNTRIES.has(code)) continue
+			// A retired code like DD (East Germany) is named "Germany" too: keep only the code in use, DE.
+			const inUse = Intl.getCanonicalLocales(`und-${code}`)[0] === `und-${code}`
+			if (!inUse) continue
 			for (const display of displays) {
 				const name = display.of(code)
 				if (name && name !== code) names.push([normalize(name), code])
@@ -272,22 +276,14 @@ function intlCountryNames() {
 	return names
 }
 
-/** A Spanish city that is also a big city abroad, with those countries. */
-const ALSO_ABROAD: Record<string, string[]> = {
-	valencia: ['VE', 'US'],
-	cordoba: ['AR'],
-	guadalajara: ['MX'],
-	merida: ['MX', 'VE'],
-	leon: ['MX', 'NI'],
-	granada: ['NI'],
-	cartagena: ['CO'],
-	toledo: ['US'],
-	salamanca: ['MX'],
-	valladolid: ['MX'],
-	zamora: ['MX', 'EC'],
-	cuenca: ['EC'],
-	'la rioja': ['AR']
-}
+/**
+ * Spanish cities named like a city or region abroad that is as big or bigger: Guadalajara and León in Mexico, Córdoba
+ * in Argentina. Without a country in their place they count only when the job says Spain some other way.
+ */
+const ALSO_ABROAD = new Set(['cordoba', 'guadalajara', 'merida', 'leon', 'cartagena', 'toledo', 'salamanca', 'valladolid', 'zamora', 'cuenca', 'la rioja'])
+
+/** Valencia is mostly Spain's on these boards: alone it is Spain, unless the job names Venezuela or the US. */
+const VALENCIA_ABROAD = ['VE', 'US']
 
 /** Every known name with its meaning, longest first, so "castilla y leon" is read before "leon". */
 const NAMES = buildNames()
@@ -322,7 +318,8 @@ function meaningsIn(text: string) {
 		const needle = ` ${name} `
 		if (!rest.includes(needle)) continue
 		found.push(meaning)
-		rest = rest.replaceAll(needle, ' | ')
+		// One at a time: replaceAll misses the second of two names in a row, since they share the space between.
+		while (rest.includes(needle)) rest = rest.replace(needle, ' | ')
 	}
 	return found
 }
@@ -369,28 +366,36 @@ export function placeOf(places: Place[], workMode: WorkMode): Placement {
 
 	const countries = new Set(namedCountries)
 	const provinces = new Set<ProvinceId>()
+	/** Provinces named like a city abroad, waiting for another sign of Spain. */
+	const doubtful = new Set<ProvinceId>()
 	let openRegion = false
 	let worldwide = false
 
 	for (const place of read) {
 		// "Córdoba, Argentina": a place in another country has no Spanish province.
 		const abroad = place.countries.size > 0 && !place.countries.has('ES')
+		const bare = place.countries.size === 0
 		for (const { province, name } of place.provinces) {
 			if (abroad) continue
 			// A bare "Valencia" next to "Caracas, Venezuela" may be either city: leave it out.
-			const bare = place.countries.size === 0
-			const elsewhere = ALSO_ABROAD[name] ?? []
-			if (bare && elsewhere.some(country => namedCountries.has(country))) continue
-			provinces.add(province)
-			countries.add('ES')
+			if (bare && name === 'valencia' && VALENCIA_ABROAD.some(country => namedCountries.has(country))) continue
+			if (bare && ALSO_ABROAD.has(name)) doubtful.add(province)
+			else provinces.add(province)
 		}
 		if (!remote) continue
 		for (const region of place.regions) {
 			for (const country of region) countries.add(country)
 			if (region.includes('ES')) openRegion = true
 		}
-		if (place.worldwide) worldwide = true
+		// "Anywhere in Mexico" is anywhere in Mexico, not the world.
+		if (place.worldwide && bare) worldwide = true
 	}
+
+	// "Guadalajara" alone may be Mexico's; next to "Madrid" it is Spain's.
+	if (namedCountries.has('ES') || provinces.size > 0) {
+		for (const province of doubtful) provinces.add(province)
+	}
+	if (provinces.size > 0) countries.add('ES')
 
 	// Europe also holds ES, but a remote job open to Europe is not in Spain.
 	const inSpain = namedCountries.has('ES') || provinces.size > 0
@@ -427,8 +432,11 @@ const MODE_WORDS: Record<KnownMode, RegExp> = {
 	ONSITE: /\b(on site|onsite|presencial|in office|office based)\b/
 }
 
-/** "3 days", "four days", "dos días" */
-const SOME_DAYS = '(\\d+|one|two|three|four|five|un|uno|dos|tres|cuatro|cinco) (dias|days)'
+/** "3 days", "four days", "dos días": up to four, since five office days is no hybrid and 25 days is a holiday. */
+const FEW_DAYS = '([1-4]|one|two|three|four|un|uno|dos|tres|cuatro) (dias|days)'
+
+/** "3 days a week", "2 días a la semana", "2 days/week" */
+const FEW_DAYS_A_WEEK = `${FEW_DAYS}( (a|per|each|every|por|a la|cada))? (week|semana)`
 
 /** Explicit phrases, for the description, which also talks about the company, the team and the product. */
 const MODE_PHRASES: Record<KnownMode, RegExp> = {
@@ -455,11 +463,11 @@ const MODE_PHRASES: Record<KnownMode, RegExp> = {
 	HYBRID: anyPhrase([
 		'hybrid (work|working|workplace|model|role|position|setup|set up|schedule|policy|mode|arrangement|format|basis|approach)',
 		'on a hybrid',
-		`hybrid ${SOME_DAYS}`,
+		`hybrid ${FEW_DAYS}`,
 		'(modelo|modalidad|trabajo|puesto|formato|jornada|esquema|regimen) (hibrido|hibrida)',
 		// "2 días a la semana en la oficina", "from our Madrid office 3 days a week"
-		`${SOME_DAYS}( \\w+){0,5} (oficina|office)`,
-		`(oficina|office)( \\w+){0,5} ${SOME_DAYS}`,
+		`${FEW_DAYS_A_WEEK}( \\w+){0,5} (oficina|office)`,
+		`(oficina|office)( \\w+){0,5} ${FEW_DAYS_A_WEEK}`,
 		// A few remote days are a perk of an office job.
 		'\\d+ (remote days|days remote|dias remotos|dias en remoto)',
 		'dias de (teletrabajo|teletreball)',
@@ -471,7 +479,9 @@ const MODE_PHRASES: Record<KnownMode, RegExp> = {
 		'presencial en (nuestras|nuestra|la|las) oficinas?',
 		'fully on site',
 		'100 on site',
-		'on ?site (role|position|job|in|at)',
+		// Not "on site at customer locations" or "travel on site in Madrid": visits, not where the job is.
+		'on ?site (role|position|job)',
+		'on ?site (in|at) our',
 		// Not a bare "office-based": "remote, office-based or flexible" lists options.
 		'office based (role|position|job)',
 		'(role|position|job) is office based',
