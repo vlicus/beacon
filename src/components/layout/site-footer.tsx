@@ -1,11 +1,12 @@
+import type { ComponentProps } from 'react'
 import { useTranslations } from 'next-intl'
 import Icon from '@components/ui/icon'
 import { CONTACT } from '@lib/contact'
 import cn from '@utils/cn'
 
-// min-h-6 min-w-6: a 24 px target even when a phone shows only the icon.
+// At least 24 px when a phone shows only the icon, and a 44 px touch area through the after: inset, like the Sheet's close button.
 const LINK =
-	'inline-flex min-h-6 min-w-6 items-center justify-center gap-1.5 rounded-sm outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'
+	'relative inline-flex min-h-6 min-w-6 items-center justify-center gap-1.5 rounded-sm outline-none after:absolute after:-inset-2.5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'
 
 function Dot() {
 	return <span aria-hidden>·</span>
@@ -17,6 +18,8 @@ function Dot() {
  */
 export function FooterLinks() {
 	const t = useTranslations('Footer')
+	// aria-label replaces a link's content, so the new-tab note goes in the label rather than an sr-only span.
+	const tJobs = useTranslations('Jobs')
 
 	return (
 		<p className='flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted-foreground'>
@@ -28,12 +31,17 @@ export function FooterLinks() {
 				<span className='sm:hidden'>{t('email')}</span>
 			</a>
 			<Dot />
-			<a href={CONTACT.linkedin} target='_blank' rel='noopener' aria-label={t('linkedinLabel', { name: CONTACT.name })} className={LINK}>
+			<a
+				href={CONTACT.linkedin}
+				target='_blank'
+				rel='noopener'
+				aria-label={`${t('linkedinLabel', { name: CONTACT.name })} ${tJobs('newTab')}`}
+				className={LINK}>
 				<Icon icon='fa:linkedin' aria-hidden className='size-4' />
 				<span className='hidden sm:inline'>LinkedIn</span>
 			</a>
 			<Dot />
-			<a href={CONTACT.github} target='_blank' rel='noopener' aria-label={t('githubLabel')} className={LINK}>
+			<a href={CONTACT.github} target='_blank' rel='noopener' aria-label={`${t('githubLabel')} ${tJobs('newTab')}`} className={LINK}>
 				<Icon icon='fa:github' aria-hidden className='size-4' />
 				<span className='hidden sm:inline'>GitHub</span>
 			</a>
@@ -41,17 +49,13 @@ export function FooterLinks() {
 	)
 }
 
-type Props = {
-	className?: string
-}
-
 /** The footer at the end of a page, as wide as its main. The home page floats it instead (FloatingFooter). */
-export function SiteFooter(context: Props) {
-	const { className } = context
+export function SiteFooter(context: ComponentProps<'footer'>) {
+	const { className, ...props } = context
 
 	return (
-		<footer className={cn('border-t', className)}>
-			<div className='mx-auto w-full max-w-5xl px-4 py-4'>
+		<footer className={cn('border-t py-4', className)} {...props}>
+			<div className='mx-auto w-full max-w-5xl px-4'>
 				<FooterLinks />
 			</div>
 		</footer>

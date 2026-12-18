@@ -34,9 +34,12 @@ test('footer: every link has an accessible name', () => {
 	for (const anchor of anchors) assert.match(anchor, /aria-label="[^"]+"/)
 })
 
-test('footer: external links open in a new tab', () => {
+test('footer: external links open in a new tab and say so', () => {
 	for (const href of [CONTACT.linkedin, CONTACT.github]) {
 		assert.match(anchorTo(href), /target="_blank"/)
 		assert.match(anchorTo(href), /rel="noopener"/)
+		// aria-label replaces the link's content, so an sr-only note inside it would not be read.
+		const label = anchorTo(href).match(/aria-label="([^"]+)"/)?.[1] ?? ''
+		assert.ok(label.endsWith(` ${es.Jobs.newTab}`), label)
 	}
 })
