@@ -2,13 +2,16 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { ATS_IDS, createBoardClient, type AtsId } from '@scraper/ats/board'
 import {
 	discoverSystem,
+	dropsToWrite,
 	planBoards,
 	readAllBoards,
 	rowsToWrite,
+	systemEmpty,
 	systemFailed,
 	weeklyOrder,
 	type BoardResult,
 	type BoardRow,
+	type BoardWrite,
 	type PlannedBoard
 } from '@scraper/ats/discover'
 import { READERS } from '@scraper/ats/index'
@@ -52,13 +55,13 @@ async function readTable(db: Db) {
 async function runSystem(ats: AtsId, boards: PlannedBoard[], deadline: number, db: Db | null): Promise<SystemRun> {
 	const startedAt = Date.now()
 	const unsaved: BoardResult[] = []
-	const save = async () => {
-		const rows = rowsToWrite(unsaved.splice(0), new Date().toISOString())
+	const upsert = async (rows: BoardWrite[]) => {
 		if (!db || rows.length === 0) return
 		// Only these columns are sent, so excluded and excerpt_only keep their values.
 		const { error } = await db.from('boards').upsert(rows, { onConflict: 'ats,slug' })
 		if (error) throw new Error(`${ats}: boards upsert failed: ${error.message}`)
 	}
+	const save = () => upsert(rowsToWrite(unsaved.splice(0), new Date().toISOString()))
 	const { results } = await discoverSystem(boards, {
 		reader: READERS[ats],
 		client: createBoardClient({ fetch, sleep }),
@@ -70,6 +73,8 @@ async function runSystem(ats: AtsId, boards: PlannedBoard[], deadline: number, d
 		}
 	})
 	await save()
+	// The drops to 0 wait until the whole system is read: see dropsToWrite.
+	await upsert(dropsToWrite(results, new Date().toISOString()))
 	return { ats, planned: boards.length, results, minutes: (Date.now() - startedAt) / 60_000 }
 }
 
@@ -116,6 +121,10 @@ async function main() {
 		report(run.value)
 		if (systemFailed(run.value.results)) {
 			console.error(`${run.value.ats}: more than 20 % of its boards failed`)
+			failed = true
+		}
+		if (systemEmpty(run.value.results)) {
+			console.error(`${run.value.ats}: no board had eligible jobs, so none was set to 0`)
 			failed = true
 		}
 	})

@@ -3,9 +3,11 @@ import { test } from 'node:test'
 import { BoardNotFoundError, type BoardJob, type BoardReader } from '@scraper/ats/board'
 import {
 	discoverSystem,
+	dropsToWrite,
 	planBoards,
 	readAllBoards,
 	rowsToWrite,
+	systemEmpty,
 	systemFailed,
 	weeklyOrder,
 	type BoardResult,
@@ -163,20 +165,41 @@ test('write: a new board without eligible jobs is not written', () => {
 	assert.deepEqual(rows, [{ ats: 'lever', slug: 'busy', company: 'busy', eligible_jobs: 3, checked_at: CHECKED_AT }])
 })
 
-test('write: a known board that is now gone is written with 0', () => {
-	const rows = rowsToWrite([result(planned('gone', { known: true }), 'not-found', 0), result(planned('quiet', { known: true }), 'read', 0)], CHECKED_AT)
+test('write: a known board that drops to 0 waits for the drops, at the end', () => {
+	const results = [
+		result(planned('gone', { known: true }), 'not-found', 0),
+		result(planned('quiet', { known: true }), 'read', 0),
+		result(planned('empty'), 'read', 0),
+		result(planned('busy'), 'read', 3)
+	]
 	assert.deepEqual(
-		rows.map(row => [row.slug, row.eligible_jobs]),
-		[
-			['gone', 0],
-			['quiet', 0]
-		]
+		rowsToWrite(results, CHECKED_AT).map(row => row.slug),
+		['busy']
 	)
+	assert.deepEqual(dropsToWrite(results, CHECKED_AT), [
+		{ ats: 'lever', slug: 'gone', company: 'gone', eligible_jobs: 0, checked_at: CHECKED_AT },
+		{ ats: 'lever', slug: 'quiet', company: 'quiet', eligible_jobs: 0, checked_at: CHECKED_AT }
+	])
+})
+
+test('drops: a system where no board has eligible jobs drops none, so an API change cannot empty the table', () => {
+	const results = [result(planned('gone', { known: true }), 'not-found', 0), result(planned('quiet', { known: true }), 'read', 0)]
+	assert.deepEqual(dropsToWrite(results, CHECKED_AT), [])
 })
 
 test("write: a failed board is never written, so it keeps last week's count", () => {
-	const rows = rowsToWrite([result(planned('broken', { known: true }), 'failed', 0), result(planned('new'), 'failed', 0)], CHECKED_AT)
-	assert.deepEqual(rows, [])
+	const results = [result(planned('broken', { known: true }), 'failed', 0), result(planned('new'), 'failed', 0), result(planned('busy'), 'read', 3)]
+	assert.deepEqual(
+		rowsToWrite(results, CHECKED_AT).map(row => row.slug),
+		['busy']
+	)
+	assert.deepEqual(dropsToWrite(results, CHECKED_AT), [])
+})
+
+test('systemEmpty: every board read gave no eligible jobs', () => {
+	assert.equal(systemEmpty([result(planned('gone'), 'not-found', 0), result(planned('broken'), 'failed', 0)]), true)
+	assert.equal(systemEmpty([result(planned('gone'), 'not-found', 0), result(planned('busy'), 'read', 1)]), false)
+	assert.equal(systemEmpty([]), false)
 })
 
 test('systemFailed: more than 20 % failed', () => {

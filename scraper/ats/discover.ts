@@ -87,14 +87,33 @@ export async function discoverSystem(boards: PlannedBoard[], deps: SystemDeps) {
 
 export type BoardWrite = { ats: AtsId; slug: string; company: string | null; eligible_jobs: number; checked_at: string }
 
-/**
- * The rows to upsert: companies with eligible jobs, and the ones already in the table, so one that drops to 0 is
- * updated. A failed read is never written: the row keeps last week's count.
- */
+function toWrite({ board, company, eligibleJobs }: BoardResult, checkedAt: string): BoardWrite {
+	return { ats: board.ats, slug: board.slug, company, eligible_jobs: eligibleJobs, checked_at: checkedAt }
+}
+
+/** The rows to upsert as the companies are read: those with eligible jobs. */
 export function rowsToWrite(results: BoardResult[], checkedAt: string): BoardWrite[] {
+	return results.filter(result => result.eligibleJobs > 0).map(result => toWrite(result, checkedAt))
+}
+
+/**
+ * Every company read gave no eligible jobs. That is no real week: it is what a system looks like when its API
+ * changes, with every board gone (404) or a list that no longer parses.
+ */
+export function systemEmpty(results: BoardResult[]) {
+	return results.length > 0 && results.every(result => result.eligibleJobs === 0)
+}
+
+/**
+ * The rows to upsert once a system is read: the companies already in the table that drop to 0, so the ingest
+ * stops reading them. None if the system came back empty, or the ingest would read none of its companies and the
+ * cleanup would delete all its jobs. A failed read is never written: the row keeps last week's count.
+ */
+export function dropsToWrite(results: BoardResult[], checkedAt: string): BoardWrite[] {
+	if (systemEmpty(results)) return []
 	return results
-		.filter(result => result.outcome !== 'failed' && (result.eligibleJobs > 0 || result.board.known))
-		.map(({ board, company, eligibleJobs }) => ({ ats: board.ats, slug: board.slug, company, eligible_jobs: eligibleJobs, checked_at: checkedAt }))
+		.filter(result => result.outcome !== 'failed' && result.eligibleJobs === 0 && result.board.known)
+		.map(result => toWrite(result, checkedAt))
 }
 
 /** Too many of the companies read failed: see tooManyFailed. */
