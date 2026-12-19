@@ -14,6 +14,9 @@ import { normalizeSalary } from '@scraper/salary'
 /** About how much of the description a company marked excerpt_only shows. */
 export const EXCERPT_LENGTH = 500
 
+// ingest.yml stops the run at 30 min: this leaves time for the install, the upserts, the cleanup and the duplicates.
+const TIME_LIMIT_MS = 20 * 60 * 1000
+
 type JobContext = { ats: AtsId; board: ActiveBoard; job: BoardJob; assessment: Assessment; seenAt: string }
 
 /** An eligible board job in JobInput's shape. */
@@ -25,7 +28,8 @@ export function toJobInput(context: JobContext): JobInput {
 	const salary = job.salary
 	return {
 		source: ats,
-		external_id: job.id,
+		// With the slug: BambooHR numbers each company's jobs on its own, so an id alone can be two jobs.
+		external_id: `${board.slug}/${job.id}`,
 		title: job.title,
 		company,
 		location: locationOf(job),
@@ -74,7 +78,14 @@ export function excerpt(text: string) {
 	return `${start}…`.toWellFormed()
 }
 
-type ReadDeps = { ats: AtsId; reader: BoardReader; client: BoardClient; seenAt: string }
+type ReadDeps = {
+	ats: AtsId
+	reader: BoardReader
+	client: BoardClient
+	seenAt: string
+	/** No board is started after it; the ones left count as failed. */
+	deadline: number
+}
 
 /**
  * One company's eligible jobs. Throws BoardNotFoundError when its board is gone. On SmartRecruiters and BambooHR
@@ -112,6 +123,10 @@ export async function readBoards(boards: ActiveBoard[], deps: ReadDeps): Promise
 	const jobs: unknown[] = []
 	const failures: string[] = []
 	for (const board of boards) {
+		if (Date.now() >= deps.deadline) {
+			failures.push(`${board.slug}: not read before the time limit`)
+			continue
+		}
 		try {
 			jobs.push(...(await readBoard(board, deps)))
 		} catch (error) {
@@ -122,6 +137,9 @@ export async function readBoards(boards: ActiveBoard[], deps: ReadDeps): Promise
 	if (tooManyFailed(failures.length, boards.length)) {
 		throw new PartialFetchError(jobs, new Error(`${failures.length} of ${boards.length} boards failed; the first: ${failures[0]}`))
 	}
+	// Every board had eligible jobs at the last discovery: none at all means the system's API changed (every board
+	// gone, or every list empty), and a green run would let the cleanup delete all its jobs.
+	if (boards.length > 0 && jobs.length === 0) throw new Error(`no job from any of the ${boards.length} boards`)
 	// A few failing companies don't fail the source: their jobs expire in two days, like any job no longer seen.
 	for (const failure of failures) console.warn(`${deps.ats}: ${failure}`)
 	return jobs
@@ -134,7 +152,13 @@ export function atsSource(ats: AtsId): Source {
 		fetchJobs: ({ boards }) =>
 			readBoards(
 				boards.filter(board => board.ats === ats),
-				{ ats, reader: READERS[ats], client: createBoardClient({ fetch, sleep }), seenAt: new Date().toISOString() }
+				{
+					ats,
+					reader: READERS[ats],
+					client: createBoardClient({ fetch, sleep }),
+					seenAt: new Date().toISOString(),
+					deadline: Date.now() + TIME_LIMIT_MS
+				}
 			)
 	}
 }

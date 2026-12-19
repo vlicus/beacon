@@ -8,7 +8,7 @@ import type { AtsId, BoardJob } from '@scraper/ats/board'
 import { assessJob } from '@scraper/ats/eligible'
 import { fakeClient } from '@scraper/ats/fake-client'
 import { READERS } from '@scraper/ats/index'
-import { PartialFetchError, type ActiveBoard } from '@scraper/ingest'
+import { PartialFetchError, prepare, type ActiveBoard } from '@scraper/ingest'
 import { EXCERPT_LENGTH, readBoards, toJobInput } from '@scraper/sources/ats'
 
 const SEEN_AT = '2026-12-19T06:00:00.000Z'
@@ -92,15 +92,15 @@ const ASHBY_LINEAR = ashbyUrl('linear')
 const SR_POSTINGS = 'https://api.smartrecruiters.com/v1/companies/Inetum2/postings'
 const SR_PAGE = `${SR_POSTINGS}?limit=100&offset=0`
 
-const deps = (ats: AtsId, bodies: Record<string, string>) => ({ ats, reader: READERS[ats], client: fakeClient(bodies), seenAt: SEEN_AT })
+const deps = (ats: AtsId, bodies: Record<string, string>) => ({ ats, reader: READERS[ats], client: fakeClient(bodies), seenAt: SEEN_AT, deadline: Infinity })
 
 test('ats: reads each board and keeps only its eligible jobs', async () => {
 	// Linear's fixture: two eligible jobs (remote in Europe), two that are not, and one unlisted copy.
 	const jobs = await readBoards([activeBoard({ slug: 'linear' })], deps('ashby', { [ASHBY_LINEAR]: JSON.stringify(ashbyBody) }))
 	const ids = jobs.map(job => JobInputSchema.parse(job).external_id)
 	assert.deepEqual(
-		ids.map(id => id.slice(0, 8)),
-		['d3bc1ced', '1d652292']
+		ids.map(id => id.slice(0, 'linear/'.length + 8)),
+		['linear/d3bc1ced', 'linear/1d652292']
 	)
 })
 
@@ -143,7 +143,27 @@ test('ats: a job whose detail is gone is dropped, and the rest of its board kept
 	)
 	assert.deepEqual(
 		jobs.map(job => JobInputSchema.parse(job).external_id),
-		['1']
+		['Inetum2/1']
 	)
 	assert.equal(JobInputSchema.parse(jobs[0]).url, srDetail.postingUrl)
+})
+
+test('ats: two companies with the same job id keep both jobs', async () => {
+	// BambooHR numbers each company's jobs on its own: "601" can be a job at two companies.
+	const body = JSON.stringify(ashbyBody)
+	const boards = [activeBoard({ slug: 'linear' }), activeBoard({ slug: 'linear-copy' })]
+	const jobs = await readBoards(boards, deps('ashby', { [ASHBY_LINEAR]: body, [ashbyUrl('linear-copy')]: body }))
+	assert.equal(prepare(jobs).jobs.length, 4)
+})
+
+test('ats: no job from any board fails the source, and no board at all is fine', async () => {
+	// Every board had eligible jobs at the last discovery: none at all means the API changed, and a green run
+	// would let the cleanup delete the whole system's jobs.
+	await assert.rejects(readBoards([activeBoard({ slug: 'gone' })], deps('ashby', {})), /no job/)
+	assert.deepEqual(await readBoards([], deps('ashby', {})), [])
+})
+
+test('ats: past the time limit the boards left count as failed', async () => {
+	const pastLimit = { ...deps('ashby', { [ASHBY_LINEAR]: JSON.stringify(ashbyBody) }), deadline: 0 }
+	await assert.rejects(readBoards([activeBoard({ slug: 'linear' })], pastLimit), /time limit/)
 })
