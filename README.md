@@ -1,47 +1,76 @@
 # Beacon
 
-Remote tech jobs you can apply to from Spain, with filters that live in the URL.
+Tech jobs you can apply to from Spain, remote, hybrid and on-site, with filters that live in the URL.
 
 **Live:** [beacon-radar-ai.vercel.app](https://beacon-radar-ai.vercel.app), in English and Spanish.
 
-Beacon lists tech jobs from [Himalayas](https://himalayas.app) that are open to applicants in Spain, worldwide-remote ones included. You filter by technology, seniority, posting date and minimum salary. Every filter is part of the URL, so a search can be bookmarked, shared, or written by someone else.
+Beacon lists tech jobs open to applicants in Spain from two kinds of source: [Himalayas](https://himalayas.app), and the job boards of hundreds of companies on eight hiring systems (Ashby, Greenhouse, SmartRecruiters, Teamtailor, Workable, Recruitee, Lever and BambooHR). You filter by technology, work mode, province, seniority, posting date and minimum salary. Every filter is part of the URL, so a search can be bookmarked, shared, or written by someone else.
 
 That last part is what the **Use Beacon with your AI** page (`/ai`) is for. It gives you a text to paste into your own AI chat (Claude, ChatGPT, Gemini…) along with your CV, and the AI answers with a Beacon link that has your filters set. Beacon itself never calls an AI and never sees your CV.
 
-## Source and attribution
+## Sources and attribution
 
-Every job comes from the Himalayas public API (`/jobs/api/search?country=ES`), limited to its Developer, Data Science and Hardware Engineer categories plus jobs with no category. Beacon follows its terms:
+The [Sources page](https://beacon-radar-ai.vercel.app/fuentes) (`/fuentes`) tells visitors where the jobs come from, shows when each source last updated, and explains how a company can have its jobs taken down.
+
+### Himalayas
+
+Jobs come from the Himalayas public API (`/jobs/api/search?country=ES`), limited to its Developer, Data Science and Hardware Engineer categories plus jobs with no category. Beacon follows its terms:
 
 - **Apply** opens the job's `applicationLink` unchanged. It points to the job on himalayas.app, so it is also the visible "via Himalayas" attribution.
 - There is no `JobPosting` structured data, and jobs are not passed on to other aggregators.
 - Jobs are never sent to an AI.
-- Closed and expired jobs go away: each run walks the whole feed, and a job not seen for two days is deleted. A run in which the source fails deletes nothing, so a broken feed cannot empty the list.
 - The scraper stays within the free key's limits: about one request a second, and fewer than 800 requests a day against a limit of 10,000.
+
+### Company job boards
+
+Companies publish their jobs through hiring systems (ATS) with public job board APIs that need no key. Beacon reads the boards of eight of them:
+
+- **Which companies:** the [StoreSignal ATS job boards directory](https://github.com/storesignalhq/ats-job-boards), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Beacon filters it: every Monday it goes through the whole list and keeps, in the `boards` table, the companies with tech jobs open to Spain. The ingest reads only those (about 600).
+- **Terms:** each system's terms of use were read before Beacon started reading it, in December 2026, and none sets a request limit. If a system asks Beacon to stop, it stops.
+- **Politeness:** at most one request a second to each system, honouring `Retry-After`. Requests identify themselves as `Beacon (+https://beacon-radar-ai.vercel.app/fuentes)`.
+- **What is kept:** the title, company, description, places, work mode, salary when the system gives one, and the link to the job, unchanged. Recruiters' contact fields are never stored, and Ashby jobs marked as unlisted (`isListed: false`) are skipped.
+- **Each job** names its company and links to the original with "via {system}". No logos.
+- **Taking jobs down:** a company that writes to `samu.cobas.beacon@gmail.com` gets its jobs removed (`boards.excluded`) or shown as an excerpt of about 500 characters (`boards.excerpt_only`).
+- Aggregators that repost other companies' jobs (Jobgether) are excluded.
+
+### Every source
+
+- Closed and expired jobs go away: each run reads every job of each source, and a job not seen for two days is deleted. Only a source whose run went well cleans up, so a broken feed cannot empty the list. A hiring system fails its run when more than 20 % of its boards fail, or when none of them gives a job.
+- The same job is shown once. A job on two boards of the same company, or on a company board and on Himalayas, shares a key built from the company and the normalised title; `mark_duplicates()` keeps one visible, the company's own board first.
 
 ## How it works
 
 ```
-Supabase pg_cron, 06:23 and 18:23 UTC ──▶ GitHub Actions
-  pnpm ingest ──▶ Himalayas API (country=ES, ~380 pages)
-      │  finds technologies, maps seniority to a level, converts salaries to EUR
+Supabase pg_cron, Mondays 01:00 UTC ──▶ GitHub Actions
+  pnpm discover ──▶ StoreSignal's list (CSV) ──▶ every company on the 8 systems, at most 1 request/s per system
+      │  counts each company's jobs that are tech and open to Spain; stops starting companies after 4 hours
       ▼
-Supabase Postgres: jobs, scraper_logs        written with the secret key, by the scraper only
+Supabase Postgres: boards                    the companies with such jobs; excluded and excerpt_only set by hand
+
+Supabase pg_cron, 06:23 and 18:23 UTC ──▶ GitHub Actions
+  pnpm ingest ──▶ Himalayas API + the boards in `boards`, every source at once, each at its own pace
+      │  finds technologies, work mode, provinces and level, converts salaries to EUR
+      ▼
+Supabase Postgres: jobs, scraper_logs        then per-source cleanup, mark_duplicates(), refresh_search_words()
       ▲
       │  read-only through RLS (publishable key)
 /api/jobs, /api/sources                      Next.js Route Handlers, cached by the CDN for 5 minutes
       ▲
       │  the same filters always give the same query string
-Browser: /?tech=react,typescript&level=SENIOR      filter form and an infinite job list
+Browser: /?tech=react&mode=hybrid&province=madrid      filter form and an infinite job list
 ```
 
 The AI page sits beside it:
 
 ```
-/ai ──copy the text──▶ your AI chat, with your CV ──▶ /?tech=…&level=…&salary=… ──▶ Beacon
+/ai ──copy the text──▶ your AI chat, with your CV ──▶ /?tech=…&level=…&mode=…&province=… ──▶ Beacon
 ```
 
 - **Technologies** are found without AI, by matching the title and description against a fixed dictionary ([`src/lib/technologies.ts`](src/lib/technologies.ts)). Himalayas tags are categories, not technologies.
-- **Level** comes from the Himalayas seniority: Entry-level is `JUNIOR`, Mid-level `MID`, Senior `SENIOR`, and Manager, Director or Executive `LEAD`.
+- **Which board jobs count** comes from rules in [`scraper/ats/rules.ts`](scraper/ats/rules.ts), without AI: a tech title, and a place in Spain or a remote job open to Spain, Europe or the world. Jobs only for Latin America or Brazil are left out for now.
+- **Work mode** is `REMOTE`, `HYBRID`, `ONSITE` or `UNKNOWN`: first what the system says, then the title and places, then the description. When nothing says it, it stays `UNKNOWN` rather than guess, and the job card says so.
+- **Province** comes from the job's places: city names in Spanish, English and the co-official languages, and postal codes, whose first two digits are the province's INE code ([`src/lib/provinces.ts`](src/lib/provinces.ts)).
+- **Level** comes from the Himalayas seniority (Entry-level is `JUNIOR`, Mid-level `MID`, Senior `SENIOR`, and Manager, Director or Executive `LEAD`), and for board jobs from the words in the title.
 - **Salary** is shown in its own currency. A yearly figure in EUR, at fixed rates, is used only by the minimum-salary filter.
 - **Search** (`q`) is Postgres full-text search over the title, company and description. When it finds nothing, Beacon suggests a spelling correction built from the words in the jobs (`pg_trgm`), but only if the corrected search finds jobs. Each ingest refreshes that word list.
 - **The first page of jobs** is rendered on the server, so it is in the HTML that people and search engines get. The next pages come from `/api/jobs` as you scroll.
@@ -54,9 +83,11 @@ The AI page sits beside it:
 | `q` | Free text, up to 100 characters | `q=platform` |
 | `tech` | Ids from the technology dictionary | `tech=react,typescript` |
 | `level` | `JUNIOR`, `MID`, `SENIOR`, `LEAD` | `level=SENIOR,LEAD` |
+| `mode` | `REMOTE`, `HYBRID`, `ONSITE`. Jobs that don't state their work mode are left out once you pick one | `mode=hybrid,onsite` |
+| `province` | Province ids from [`src/lib/provinces.ts`](src/lib/provinces.ts). Remote jobs show too, after the province's own | `province=madrid` |
 | `since` | `DAY`, `WEEK`, `MONTH` | `since=WEEK` |
 | `salary` | Minimum yearly salary in EUR | `salary=50000` |
-| `source` | A source id; today only `himalayas` | `source=himalayas` |
+| `source` | `himalayas`, `ashby`, `greenhouse`, `smartrecruiters`, `teamtailor`, `workable`, `recruitee`, `lever`, `bamboohr` | `source=greenhouse` |
 
 Lists are comma-separated, or repeat the key (`tech=react&tech=typescript`), and values ignore case. Unknown parameters and values are dropped rather than rejected, so a link written by hand or by an AI still shows jobs. ChatGPT, for example, adds `utm_source=chatgpt.com` to the links it gives: Beacon ignores it, and it leaves the URL as soon as you change a filter.
 
@@ -81,13 +112,19 @@ You need Node.js 26 (the version CI and Vercel use), pnpm, a Supabase project an
    | `SUPABASE_SECRET_KEY` | The scraper only; it bypasses RLS | GitHub Actions secrets, never Vercel |
    | `HIMALAYAS_SECRET_KEY` | The scraper only | GitHub Actions secrets |
 
-4. Load the jobs. A full pass takes about 7 minutes:
+4. Find the company boards. A full pass reads about 25,000 boards and stops starting new ones after 4 hours; `--ats` and `--limit` make a short one, and `--dry-run` writes nothing:
+
+   ```sh
+   pnpm discover --ats=greenhouse,lever --limit=200
+   ```
+
+5. Load the jobs. Himalayas takes about 7 minutes, and the company boards run alongside, up to 20 minutes per system; `--dry-run=jobs.jsonl` writes nothing to the database and saves the jobs to a file to read by hand:
 
    ```sh
    pnpm ingest
    ```
 
-5. Start the app and open http://localhost:3000. URLs carry no language: the app shows your browser's language, or Spanish if it is neither, until you pick one in the header, which a cookie remembers:
+6. Start the app and open http://localhost:3000. URLs carry no language: the app shows your browser's language, or Spanish if it is neither, until you pick one in the header, which a cookie remembers:
 
    ```sh
    pnpm dev
@@ -101,13 +138,13 @@ pnpm typecheck           # types (tsc --noEmit)
 pnpm lint
 ```
 
-The tests cover the technology dictionary, salary normalisation, the Himalayas adapter, the job query, the URL filters, the job card's formatting, the language redirect, the `Render` component and the AI prompt.
+The tests cover the technology dictionary, salary normalisation, the Himalayas adapter, the readers of the eight hiring systems (with saved responses), the rules for tech titles, work mode, places and level, the weekly discovery, the ingest runner, the job query, the URL filters, the job card's formatting, the language redirect, the footer, the `Render` component and the AI prompt.
 
 ## Deployment
 
 - **Vercel** deploys `main` through its Git integration.
 - **Supabase**'s GitHub integration applies new files in `supabase/migrations/` on every push to `main`.
-- **GitHub Actions** runs the ingest ([`.github/workflows/ingest.yml`](.github/workflows/ingest.yml)). Supabase pg_cron starts it twice a day through GitHub's API, with a token kept in Supabase Vault as `github_dispatch_token`. It can also be started by hand.
+- **GitHub Actions** runs the ingest ([`.github/workflows/ingest.yml`](.github/workflows/ingest.yml)) and the weekly discovery ([`.github/workflows/discover.yml`](.github/workflows/discover.yml)). Supabase pg_cron starts them through GitHub's API, with a token kept in Supabase Vault as `github_dispatch_token`: the ingest at 06:23 and 18:23 UTC, the discovery on Mondays at 01:00 UTC. Both can also be started by hand.
 
 ## Stack
 
@@ -115,4 +152,4 @@ Next.js 16 (App Router, Cache Components), React 19, next-intl, next-themes, Tan
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE). The list of company job boards is StoreSignal's, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
