@@ -30,6 +30,22 @@ export function shortLocation(location: string | null, max = 3) {
 	return { names, more: places.length - names.length }
 }
 
+/**
+ * Where a job is, for the card and the Sheet. A job in a Spanish province that is not remote is at its cities: the text
+ * before the first comma of each place, each once. Any other job is open to its places, as shortLocation lists them.
+ * Null: open to anywhere.
+ */
+export function jobPlaces({ location, provinces, work_mode }: Pick<Job, 'location' | 'provinces' | 'work_mode'>, max = 3) {
+	if (location && provinces.length > 0 && work_mode !== 'REMOTE') {
+		const cities = [...new Set(location.split('; ').map(place => place.split(',')[0].trim()))]
+		const names = cities.slice(0, max)
+		return { kind: 'cities' as const, names, more: cities.length - names.length }
+	}
+	const places = shortLocation(location, max)
+	if (!places) return null
+	return { kind: 'openTo' as const, ...places }
+}
+
 export type DescriptionBlock =
 	| { type: 'heading'; text: string }
 	| { type: 'paragraph'; text: string }

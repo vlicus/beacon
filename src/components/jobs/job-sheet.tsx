@@ -8,7 +8,7 @@ import Badge from '@components/ui/badge'
 import { buttonVariants } from '@components/ui/button'
 import Icon from '@components/ui/icon'
 import { Sheet } from '@components/ui/sheet'
-import { cardTechs, descriptionBlocks, formatSalary, shortLocation, type DescriptionBlock } from '@lib/job-display'
+import { cardTechs, descriptionBlocks, formatSalary, jobPlaces, type DescriptionBlock } from '@lib/job-display'
 import { SOURCES } from '@lib/sources'
 import cn from '@utils/cn'
 
@@ -18,7 +18,7 @@ import type { Job } from '@lib/schemas/job'
 type Props = { job: Job; selectedTechs: string[] }
 type BadgeVariant = ComponentProps<typeof Badge>['variant']
 
-/** Countries listed before the rest fold away: a job can be open to more than a hundred. */
+/** Countries or cities listed before the rest fold away: a job can be open to more than a hundred countries. */
 const PLACES_SHOWN = 6
 
 const SECTION_TITLE = 'flex items-center gap-2 text-base font-semibold before:h-4 before:w-1 before:rounded-full before:bg-primary'
@@ -47,13 +47,22 @@ export function JobSheet(context: Props) {
 		{ key: 'mode', icon: 'lucide:laptop', label: t('workModeLabel'), value: workMode, wide: false }
 	] as const
 
-	const places = shortLocation(job.location, Infinity)
+	const places = jobPlaces(job, Infinity)
 	let shownPlaces = t('anywhere')
 	let hiddenPlaces: string[] = []
 	if (places) {
 		shownPlaces = places.names.slice(0, PLACES_SHOWN).join(', ')
 		hiddenPlaces = places.names.slice(PLACES_SHOWN)
 	}
+	// An on-site, hybrid or unstated job in Spain is at its cities, not open to them.
+	let placesLabel = t('openToLabel')
+	let morePlaces = t('morePlaces', { count: hiddenPlaces.length })
+	if (places?.kind === 'cities') {
+		placesLabel = t('placeLabel')
+		morePlaces = t('moreCities', { count: hiddenPlaces.length })
+	}
+	// A company board has no categories: no empty "Categories" for its jobs.
+	const hasCategories = job.tags.length > 0 || SOURCES[job.source].techCategories !== undefined
 	// A technology the reader searched for is filled with the brand colour; the rest are outlined, as on the card.
 	const techItems = cardTechs(job.technologies, selectedTechs, Infinity).map(tech => {
 		let variant: BadgeVariant = 'outline'
@@ -80,27 +89,32 @@ export function JobSheet(context: Props) {
 				</Sheet.Header>
 
 				<div className='grid gap-8 px-4 pb-2'>
-					<dl className='grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg border border-primary/25 bg-primary/5 p-3 sm:grid-cols-[1.4fr_1fr_1fr]'>
-						{facts.map(fact => (
-							// The icon sits in the padding: a dl's div may hold only its dt and dd.
-							<div key={fact.key} className={cn('relative grid min-h-8 content-start gap-0.5 pl-10', { 'col-span-2 sm:col-span-1': fact.wide })}>
-								<dt className='text-xs text-muted-foreground'>
-									<span aria-hidden className='absolute top-0 left-0 grid size-8 place-items-center rounded-md bg-primary/10 text-primary'>
-										<Icon icon={fact.icon} className='size-4' />
-									</span>
-									{fact.label}
-								</dt>
-								<Render value={fact.value}>
-									<Render.If>
-										<dd className='font-medium'>{fact.value}</dd>
-									</Render.If>
-									<Render.Else>
-										<dd className='text-muted-foreground'>{t('notStated')}</dd>
-									</Render.Else>
-								</Render>
-							</div>
-						))}
-					</dl>
+					<div className='grid gap-2'>
+						<dl className='grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg border border-primary/25 bg-primary/5 p-3 sm:grid-cols-[1.4fr_1fr_1fr]'>
+							{facts.map(fact => (
+								// The icon sits in the padding: a dl's div may hold only its dt and dd.
+								<div key={fact.key} className={cn('relative grid min-h-8 content-start gap-0.5 pl-10', { 'col-span-2 sm:col-span-1': fact.wide })}>
+									<dt className='text-xs text-muted-foreground'>
+										<span aria-hidden className='absolute top-0 left-0 grid size-8 place-items-center rounded-md bg-primary/10 text-primary'>
+											<Icon icon={fact.icon} className='size-4' />
+										</span>
+										{fact.label}
+									</dt>
+									<Render value={fact.value}>
+										<Render.If>
+											<dd className='font-medium'>{fact.value}</dd>
+										</Render.If>
+										<Render.Else>
+											<dd className='text-muted-foreground'>{t('notStated')}</dd>
+										</Render.Else>
+									</Render>
+								</div>
+							))}
+						</dl>
+						<Render.If value={job.work_mode === 'UNKNOWN'}>
+							<p className='text-sm text-muted-foreground'>{t('workModeUnknownHint')}</p>
+						</Render.If>
+					</div>
 
 					<Render value={blocks.length}>
 						<Render.If>
@@ -122,13 +136,13 @@ export function JobSheet(context: Props) {
 							{t('detailsTitle')}
 						</h3>
 						<dl className='grid gap-4'>
-							<Detail label={t('openToLabel')}>
+							<Detail label={placesLabel}>
 								<p>{shownPlaces}</p>
 								<Render value={hiddenPlaces.length}>
 									<Render.If>
 										<details className='group'>
 											<summary className='flex w-fit cursor-pointer list-none items-center gap-1 rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden'>
-												{t('morePlaces', { count: hiddenPlaces.length })}
+												{morePlaces}
 												<Icon
 													icon='lucide:chevron-down'
 													aria-hidden
@@ -140,16 +154,18 @@ export function JobSheet(context: Props) {
 									</Render.If>
 								</Render>
 							</Detail>
-							<Detail label={t('categoriesLabel')}>
-								<Render value={job.tags.length}>
-									<Render.If>
-										<BadgeList items={job.tags.map(category => ({ key: category, label: category, variant: 'secondary' }))} />
-									</Render.If>
-									<Render.Else>
-										<UncategorizedBadge source={job.source} />
-									</Render.Else>
-								</Render>
-							</Detail>
+							<Render.If value={hasCategories}>
+								<Detail label={t('categoriesLabel')}>
+									<Render value={job.tags.length}>
+										<Render.If>
+											<BadgeList items={job.tags.map(category => ({ key: category, label: category, variant: 'secondary' }))} />
+										</Render.If>
+										<Render.Else>
+											<UncategorizedBadge source={job.source} />
+										</Render.Else>
+									</Render>
+								</Detail>
+							</Render.If>
 							<Render value={techItems.length}>
 								<Render.If>
 									<Detail label={t('techLabel')}>
