@@ -10,6 +10,9 @@ import type { ScraperRuntime } from '@scraper/runtime'
  */
 export type Source = { id: SourceId; fetchJobs(runtime: ScraperRuntime): Promise<unknown[]> }
 
+/** A row of `boards` as the ingest reads it: a company with eligible jobs, not excluded. */
+export type ActiveBoard = { ats: string; slug: string; company: string | null; excerpt_only: boolean }
+
 const TEXT_OPTIONS: HtmlToTextOptions = {
 	wordwrap: false,
 	selectors: [
