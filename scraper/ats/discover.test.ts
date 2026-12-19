@@ -7,6 +7,7 @@ import {
 	readAllBoards,
 	rowsToWrite,
 	systemFailed,
+	weeklyOrder,
 	type BoardResult,
 	type BoardRow,
 	type PlannedBoard,
@@ -53,6 +54,14 @@ test('plan: a table row of an unknown system is ignored', () => {
 		[...plan.values()].flat().map(board => `${board.ats}/${board.slug}`),
 		['greenhouse/feverup']
 	)
+})
+
+test('weekly order: one week from the end, the next in list order', () => {
+	const boards = [planned('first'), planned('middle'), planned('last')]
+	// The first run, on Friday 18-12, read in list order: the cron's first Monday starts from the end.
+	assert.deepEqual(slugs(weeklyOrder(boards, Date.parse('2026-12-21T01:00:00Z'))), ['last', 'middle', 'first'])
+	assert.deepEqual(slugs(weeklyOrder(boards, Date.parse('2026-12-28T01:00:00Z'))), ['first', 'middle', 'last'])
+	assert.deepEqual(slugs(boards), ['first', 'middle', 'last'], 'the plan itself is left as it was')
 })
 
 function job(title: string, places: BoardJob['places'], company: string | null = null): BoardJob {

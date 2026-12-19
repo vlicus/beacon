@@ -1,6 +1,16 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 import { ATS_IDS, createBoardClient, type AtsId } from '@scraper/ats/board'
-import { discoverSystem, planBoards, readAllBoards, rowsToWrite, systemFailed, type BoardResult, type BoardRow, type PlannedBoard } from '@scraper/ats/discover'
+import {
+	discoverSystem,
+	planBoards,
+	readAllBoards,
+	rowsToWrite,
+	systemFailed,
+	weeklyOrder,
+	type BoardResult,
+	type BoardRow,
+	type PlannedBoard
+} from '@scraper/ats/discover'
 import { READERS } from '@scraper/ats/index'
 import { parseBoardsCsv, STORESIGNAL_CSV_URL } from '@scraper/ats/storesignal'
 import { createDb, type Db } from '@scraper/db'
@@ -92,7 +102,9 @@ async function main() {
 	console.log(`${listed.length} boards listed, ${table.length} in the table`)
 
 	const systems = ATS_IDS.filter(ats => !only || only.includes(ats))
-	const runs = await Promise.allSettled(systems.map(ats => runSystem(ats, (plan.get(ats) ?? []).slice(0, limit), deadline, db)))
+	// --limit keeps the first companies of the list, whatever the week's order.
+	const boardsOf = (ats: AtsId) => weeklyOrder((plan.get(ats) ?? []).slice(0, limit), Date.now())
+	const runs = await Promise.allSettled(systems.map(ats => runSystem(ats, boardsOf(ats), deadline, db)))
 
 	let failed = false
 	runs.forEach((run, index) => {

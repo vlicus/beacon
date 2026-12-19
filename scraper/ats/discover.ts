@@ -34,6 +34,19 @@ export function planBoards(listed: ListedBoard[], table: BoardRow[]): Map<AtsId,
 	return plan
 }
 
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+
+/**
+ * A system that hits the time limit never reaches the end of its list if every week starts at the top. Workable
+ * does: it turns Beacon away with 429 and reads about 3/4 of its companies in 4 h. So every other week the list is
+ * read from the end, and in two weeks every company is read. The ones left unread keep last week's count.
+ */
+export function weeklyOrder(boards: PlannedBoard[], now: number) {
+	const week = Math.floor(now / WEEK_MS)
+	if (week % 2 === 1) return boards
+	return [...boards].reverse()
+}
+
 export type BoardResult = { board: PlannedBoard; outcome: 'read' | 'not-found' | 'failed'; eligibleJobs: number; company: string | null; error?: string }
 
 export type SystemDeps = {
