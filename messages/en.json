@@ -112,7 +112,7 @@
 			"open": "Open your AI chat: Claude, ChatGPT, Gemini or another.",
 			"paste": "Press “Show the text”, copy it and paste it into the chat.",
 			"cv": "Attach your CV or paste it after the text, then send.",
-			"link": "Open the link it gives you. You can change any filter afterwards."
+			"link": "Open the link it gives you. If pressing it doesn't take you to Beacon, copy it and paste it into the address bar. You can change any filter afterwards."
 		},
 		"showPrompt": "Show the text",
 		"dialogTitle": "Text for your AI",
@@ -130,7 +130,7 @@
 			"place": "Add the city you live in and whether you want remote, hybrid or on-site work, if you want the link to filter by them.",
 			"salary": "Add the salary you want, if you want the link to filter by it."
 		},
-		"prompt": "Read the CV I attach or paste below and build a link to Beacon, a list of tech jobs open to Spain, remote, hybrid and on-site, with the filters that fit me.\n\nRules:\n1. tech: up to 10 technologies from my CV, using only these ids, written exactly like this: {techIds}. Leave out anything that is not on the list.\n2. level: 1 or 2 of these values: {levels}. Less than 2 years of professional experience: JUNIOR. From 2 to 5 years: MID. More than 5 years: SENIOR. If I lead people or teams: LEAD.\n3. mode: only if my CV or I say which work mode I prefer, 1 or 2 of these values: {modes}. REMOTE is remote, HYBRID hybrid and ONSITE on-site. Otherwise leave it out.\n4. province: only if my CV or I say where I live in Spain, the id of that province, from this list, written exactly like this: {provinceIds}. Otherwise leave it out.\n5. salary: only if my CV or I give a figure, as whole gross euros a year with no separators (for example 50000). Otherwise leave it out.\n6. Use no other parameter: no q, since or source.\n\nSeparate values with commas and no spaces. Reply only with the link, like this example:\n{baseUrl}?tech=react,typescript&level=SENIOR&mode=HYBRID&province=madrid&salary=50000\nand then one line explaining what you chose."
+		"prompt": "Read the CV I attach or paste below and build a link to Beacon, a list of tech jobs open to Spain, remote, hybrid and on-site, with the filters that fit me.\n\nRules:\n1. tech: up to 10 technologies from my CV, using only these ids, written exactly like this: {techIds}. Leave out anything that is not on the list.\n2. level: 1 or 2 of these values: {levels}. Less than 2 years of professional experience: JUNIOR. From 2 to 5 years: MID. More than 5 years: SENIOR. If I lead people or teams: LEAD.\n3. mode: only if my CV or I say which work mode I prefer, 1 or 2 of these values: {modes}. REMOTE is remote, HYBRID hybrid and ONSITE on-site. Otherwise leave it out.\n4. province: only if my CV or I say where I live in Spain, the id of that province, from this list, written exactly like this: {provinceIds}. Otherwise leave it out.\n5. salary: only if my CV or I give a figure, as whole gross euros a year with no separators (for example 50000). Otherwise leave it out.\n6. Use no other parameter: no q, since or source.\n\nSeparate values with commas and no spaces. Reply only with the link, like this example:\n{baseUrl}?tech=react,typescript&level=SENIOR&mode=HYBRID&province=madrid&salary=50000\nand then one line explaining what you chose. If you are Gemini, write the link inside a code block, so it doesn't turn into a Google search."
 	},
 	"SourcesPage": {
 		"metaTitle": "Where the jobs come from",
