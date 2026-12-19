@@ -138,6 +138,7 @@
 		"intro": "Where Beacon's jobs come from, and how to ask for one to be taken down.",
 		"originTitle": "Where they come from",
 		"origin": "Twice a day, Beacon reads the tech jobs open to Spain from <himalayas>Himalayas</himalayas> and from the job boards of hundreds of companies, which publish through {count} hiring systems: {systems}. Every job links to the original, unchanged, and says where it comes from.",
+		"statusTitle": "Status of each source",
 		"companiesTitle": "The list of companies",
 		"companies": "The companies come from the <list>StoreSignal ATS job boards directory</list>, under the <license>CC BY 4.0</license> license. Beacon does not use all of it: every week it goes through the list and keeps the companies with tech jobs open to Spain.",
 		"takedownTitle": "Taking jobs down",

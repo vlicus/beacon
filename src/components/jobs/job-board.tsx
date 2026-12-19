@@ -1,29 +1,15 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { HydrationBoundary, QueryClient, QueryClientProvider, type DehydratedState } from '@tanstack/react-query'
+import { HydrationBoundary, QueryClientProvider, type DehydratedState } from '@tanstack/react-query'
 import { useSearchParams } from 'next/navigation'
 import { BackToTop } from '@components/jobs/back-to-top'
 import { JobList } from '@components/jobs/job-list'
 import { SearchForm } from '@components/jobs/search-form'
 import { SourcesStatus } from '@components/jobs/sources-status'
 import { FloatingFooter } from '@components/layout/floating-footer'
+import getQueryClient from '@lib/query-client'
 import Jobs from '@models/jobs'
-
-// staleTime matches the CDN's s-maxage. The data changes twice a day, so returning to the tab
-// does not refetch every loaded page.
-const QUERY_OPTIONS = {
-	defaultOptions: { queries: { staleTime: 5 * 60_000, refetchOnWindowFocus: false } }
-}
-
-let browserQueryClient: QueryClient | undefined
-
-function getQueryClient() {
-	// A fresh client per server render; one shared client in the browser.
-	if (typeof window === 'undefined') return new QueryClient(QUERY_OPTIONS)
-	browserQueryClient ??= new QueryClient(QUERY_OPTIONS)
-	return browserQueryClient
-}
 
 /** `state`: the first page of jobs the server fetched. `now`: the server's render time, so relative dates hydrate unchanged. */
 type Props = { state: DehydratedState; now: Date }

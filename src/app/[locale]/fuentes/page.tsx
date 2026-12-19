@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { getFormatter, getTranslations } from 'next-intl/server'
+import { SourcesDetail } from '@components/jobs/sources-status'
 import { SiteFooter } from '@components/layout/site-footer'
 import { CONTACT } from '@lib/contact'
 import { SOURCE_IDS, SOURCES } from '@lib/sources'
@@ -52,6 +53,15 @@ export default async function SourcesPage() {
 							systems: format.list(SYSTEMS, { type: 'conjunction' })
 						})}
 					</p>
+				</section>
+
+				<section aria-labelledby='sources-status' className='mt-10 max-w-2xl'>
+					<h2 id='sources-status' className='text-lg font-semibold tracking-tight'>
+						{t('statusTitle')}
+					</h2>
+					<div className='mt-3'>
+						<SourcesDetail />
+					</div>
 				</section>
 
 				<section aria-labelledby='sources-companies' className='mt-10 max-w-2xl'>

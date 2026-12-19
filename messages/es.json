@@ -138,6 +138,7 @@
 		"intro": "De dónde salen las ofertas de Beacon y cómo pedir que se retire una.",
 		"originTitle": "De dónde salen",
 		"origin": "Beacon lee dos veces al día las ofertas de tecnología abiertas a España de <himalayas>Himalayas</himalayas> y de las webs de empleo de cientos de empresas, que publican en {count} sistemas de selección: {systems}. Cada oferta enlaza a la original sin tocarla y dice de dónde viene.",
+		"statusTitle": "Estado de cada fuente",
 		"companiesTitle": "La lista de empresas",
 		"companies": "Las empresas salen del <list>StoreSignal ATS job boards directory</list>, con licencia <license>CC BY 4.0</license>. Beacon no la usa entera: cada semana la repasa y se queda con las empresas que tienen ofertas de tecnología abiertas a España.",
 		"takedownTitle": "Retirar ofertas",

@@ -1,21 +1,32 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
 import Render from '@components/render'
 import { Skeleton } from '@components/ui/skeleton'
+import { Link } from '@i18n/navigation'
+import getQueryClient from '@lib/query-client'
 import { SOURCES } from '@lib/sources'
 import Sources, { type RunSummary } from '@models/sources'
 import cn from '@utils/cn'
+
+type StatusProps = {
+	/** One line per source, for the sources page, instead of Himalayas and the company boards together. */
+	perSource?: boolean
+}
 
 /**
  * When each source last updated: Himalayas, and the company boards together. It keeps a stalled ingestion in view (say,
  * the token that starts the ingest expired). While it loads it shows a placeholder line; if it fails, nothing: the list matters more.
  */
-export function SourcesStatus() {
+export function SourcesStatus(context: StatusProps) {
+	const { perSource = false } = context
 	const t = useTranslations('Sources')
 	const { data, isPending } = useQuery(Sources.queryOptions())
+
+	let summaries = Sources.summarize(data?.runs ?? [])
+	if (perSource) summaries = Sources.bySource(data?.runs ?? [])
 
 	return (
 		// Holds one line in every state, so nothing below moves when the runs arrive.
@@ -26,8 +37,8 @@ export function SourcesStatus() {
 			</Render.If>
 			{/* An empty <ul> with a name reads as "list, 0 items": it shows only once there are runs. */}
 			<Render.If value={data?.runs.length}>
-				<ul aria-label={t('label')} className='flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground'>
-					{Sources.summarize(data?.runs ?? []).map(summary => (
+				<ul aria-label={t('label')} className={cn('flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground', { 'flex-col gap-y-2': perSource })}>
+					{summaries.map(summary => (
 						<SourceRun key={summary.key} summary={summary} />
 					))}
 				</ul>
@@ -36,31 +47,45 @@ export function SourcesStatus() {
 	)
 }
 
+/** The status of every source, one per line, for the sources page. It brings its own query client: that page has no JobBoard. */
+export function SourcesDetail() {
+	return (
+		<QueryClientProvider client={getQueryClient()}>
+			<SourcesStatus perSource />
+		</QueryClientProvider>
+	)
+}
+
+const LINK = 'rounded-sm underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'
+
 type Props = { summary: RunSummary }
 
-function SourceRun(context: Props) {
+/** One line of the status. A source links to its home page; the company boards together, to the sources page. */
+export function SourceRun(context: Props) {
 	const { summary } = context
 	const t = useTranslations('Sources')
 	const tJobs = useTranslations('Jobs')
 	const format = useFormatter()
 	const now = useNow()
-	const { label, homepage } = SOURCES.himalayas
 
-	let source = label
-	let link: (chunks: ReactNode) => ReactNode = chunks => (
-		<a
-			href={homepage}
-			target='_blank'
-			rel='noopener'
-			className='rounded-sm underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'>
-			{chunks}
-			<span className='sr-only'> {tJobs('newTab')}</span>
-		</a>
-	)
-	// No link yet: the page that lists the company boards comes in phase E.
+	let source: string
+	let link: (chunks: ReactNode) => ReactNode
 	if (summary.key === 'boards') {
 		source = t('boards')
-		link = chunks => chunks
+		link = chunks => (
+			<Link href='/fuentes' className={LINK}>
+				{chunks}
+			</Link>
+		)
+	} else {
+		const { label, homepage } = SOURCES[summary.key]
+		source = label
+		link = chunks => (
+			<a href={homepage} target='_blank' rel='noopener' className={LINK}>
+				{chunks}
+				<span className='sr-only'> {tJobs('newTab')}</span>
+			</a>
+		)
 	}
 	const values = { source, key: summary.key, count: summary.count, time: format.relativeTime(new Date(summary.startedAt), now), link }
 

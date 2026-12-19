@@ -25,3 +25,16 @@ test('Sources.summarize: no company board run, no boards line', () => {
 		{ key: 'himalayas', failed: true, count: 0, startedAt: '2026-12-21T06:00:00Z' }
 	])
 })
+
+test('Sources.bySource gives one line per source that ran, in the order of SOURCE_IDS', () => {
+	const runs = [
+		run('lever', 'error', 5, '2026-12-20T18:00:00Z'),
+		run('himalayas', 'success', 120, '2026-12-21T06:00:00Z'),
+		run('ashby', 'success', 10, '2026-12-21T06:00:00Z')
+	]
+	assert.deepEqual(Sources.bySource(runs), [
+		{ key: 'himalayas', failed: false, count: 120, startedAt: '2026-12-21T06:00:00Z' },
+		{ key: 'ashby', failed: false, count: 10, startedAt: '2026-12-21T06:00:00Z' },
+		{ key: 'lever', failed: true, count: 5, startedAt: '2026-12-20T18:00:00Z' }
+	])
+})
