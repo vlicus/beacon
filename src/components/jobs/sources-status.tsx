@@ -7,7 +7,7 @@ import Render from '@components/render'
 import { Skeleton } from '@components/ui/skeleton'
 import { Link } from '@i18n/navigation'
 import getQueryClient from '@lib/query-client'
-import { SOURCES } from '@lib/sources'
+import { SOURCE_IDS, SOURCES } from '@lib/sources'
 import Sources, { type RunSummary } from '@models/sources'
 import cn from '@utils/cn'
 
@@ -17,8 +17,9 @@ type StatusProps = {
 }
 
 /**
- * When each source last updated: Himalayas, and the company boards together. It keeps a stalled ingestion in view (say,
- * the token that starts the ingest expired). While it loads it shows a placeholder line; if it fails, nothing: the list matters more.
+ * When each source last updated: Himalayas and the company boards together, or one line per source on the sources page. It
+ * keeps a stalled ingestion in view (say, the token that starts the ingest expired). While it loads it shows placeholder
+ * lines; if it fails, nothing: the list matters more.
  */
 export function SourcesStatus(context: StatusProps) {
 	const { perSource = false } = context
@@ -26,14 +27,23 @@ export function SourcesStatus(context: StatusProps) {
 	const { data, isPending } = useQuery(Sources.queryOptions())
 
 	let summaries = Sources.summarize(data?.runs ?? [])
-	if (perSource) summaries = Sources.bySource(data?.runs ?? [])
+	let placeholders = 1
+	if (perSource) {
+		summaries = Sources.bySource(data?.runs ?? [])
+		// One line per source, as once every source has run, so the sections below do not jump when the runs arrive.
+		placeholders = SOURCE_IDS.length
+	}
 
 	return (
-		// Holds one line in every state, so nothing below moves when the runs arrive.
+		// Holds at least one line, so the home page's list does not move when the runs arrive.
 		<div className='min-h-5'>
 			<Render.If value={isPending}>
-				{/* Hidden from screen readers: the job list already announces its own loading. */}
-				<Skeleton aria-hidden className='my-0.5 h-4 w-64 max-w-full motion-reduce:animate-none' />
+				{/* Hidden from screen readers: on the home page, the job list already announces its own loading. */}
+				<div aria-hidden className={cn({ 'flex flex-col gap-y-2': perSource })}>
+					{Array.from({ length: placeholders }, (_, index) => (
+						<Skeleton key={index} className='my-0.5 h-4 w-64 max-w-full motion-reduce:animate-none' />
+					))}
+				</div>
 			</Render.If>
 			{/* An empty <ul> with a name reads as "list, 0 items": it shows only once there are runs. */}
 			<Render.If value={data?.runs.length}>

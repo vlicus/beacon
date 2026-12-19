@@ -3,7 +3,8 @@ import { test } from 'node:test'
 import { NextIntlClientProvider } from 'next-intl'
 import { renderToStaticMarkup } from 'react-dom/server'
 import es from '../../../messages/es.json'
-import { SourceRun } from '@components/jobs/sources-status'
+import { SourceRun, SourcesDetail } from '@components/jobs/sources-status'
+import { SOURCE_IDS } from '@lib/sources'
 import type { RunSummary } from '@models/sources'
 
 function render(summary: RunSummary) {
@@ -28,4 +29,14 @@ test("a system's line links to its home page in a new tab and says so", () => {
 	assert.match(anchor, /href="https:\/\/www.greenhouse.com"/)
 	assert.match(anchor, /target="_blank"/)
 	assert.ok(html.includes(es.Jobs.newTab))
+})
+
+test('while the runs load, the sources page holds one placeholder line per source', () => {
+	// On the server the query is still pending, as in the browser before /api/sources answers.
+	const html = renderToStaticMarkup(
+		<NextIntlClientProvider locale='es' messages={es} timeZone='UTC' now={new Date('2026-12-21T07:00:00Z')}>
+			<SourcesDetail />
+		</NextIntlClientProvider>
+	)
+	assert.equal(html.match(/data-slot="skeleton"/g)?.length, SOURCE_IDS.length)
 })
