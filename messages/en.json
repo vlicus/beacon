@@ -112,7 +112,7 @@
 			"open": "Open your AI chat: Claude, ChatGPT, Gemini or another.",
 			"paste": "Press “Show the text”, copy it and paste it into the chat.",
 			"cv": "Attach your CV or paste it after the text, then send.",
-			"link": "Open the link it gives you. If pressing it doesn't take you to Beacon, copy it and paste it into the address bar. You can change any filter afterwards."
+			"link": "Open the link it gives you. If you can't press it, or pressing it doesn't take you to Beacon, copy it and paste it into the address bar. You can change any filter afterwards."
 		},
 		"showPrompt": "Show the text",
 		"dialogTitle": "Text for your AI",

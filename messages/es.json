@@ -112,7 +112,7 @@
 			"open": "Abre el chat de tu IA: Claude, ChatGPT, Gemini u otra.",
 			"paste": "Pulsa “Ver el texto”, cópialo y pégalo en el chat.",
 			"cv": "Adjunta tu CV o pégalo después del texto, y envía.",
-			"link": "Abre el enlace que te devuelva. Si al pulsarlo no llegas a Beacon, cópialo y pégalo en la barra de direcciones. Luego puedes cambiar cualquier filtro."
+			"link": "Abre el enlace que te devuelva. Si no puedes pulsarlo, o al pulsarlo no llegas a Beacon, cópialo y pégalo en la barra de direcciones. Luego puedes cambiar cualquier filtro."
 		},
 		"showPrompt": "Ver el texto",
 		"dialogTitle": "Texto para tu IA",
