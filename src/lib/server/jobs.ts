@@ -18,13 +18,15 @@ export const CACHE_CONTROL = 'public, s-maxage=300, stale-while-revalidate=3600'
 const JOB_COLUMNS = Object.keys(JobSchema.shape).join(',')
 
 /** search_jobs's filter arguments. The list and its count both build them here, so the two always agree. */
-function filterArgs({ q, tech, level, since, salary, source }: JobFilters, now: Date) {
+function filterArgs({ q, tech, level, mode, province, since, salary, source }: JobFilters, now: Date) {
 	let publishedSince: string | null = null
 	if (since) publishedSince = new Date(now.getTime() - SINCE_DAYS[since] * DAY_MS).toISOString()
 	return {
 		query: q,
 		tech_ids: tech,
 		level_ids: level,
+		mode_ids: mode,
+		province_ids: province,
 		published_since: publishedSince,
 		min_salary_eur: salary ?? null,
 		source_id: source ?? null

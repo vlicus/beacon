@@ -80,7 +80,17 @@ test('queryJobs passes every filter to search_jobs and asks for one row more tha
 	const now = new Date('2026-12-15T12:00:00Z')
 	const page = await queryJobs(
 		db,
-		{ q: 'react dev', tech: ['react', 'typescript'], level: ['SENIOR'], since: 'WEEK', salary: 50000, source: 'himalayas', page: 3 },
+		{
+			q: 'react dev',
+			tech: ['react', 'typescript'],
+			level: ['SENIOR'],
+			mode: ['HYBRID'],
+			province: ['madrid'],
+			since: 'WEEK',
+			salary: 50000,
+			source: 'himalayas',
+			page: 3
+		},
 		now
 	)
 
@@ -92,6 +102,8 @@ test('queryJobs passes every filter to search_jobs and asks for one row more tha
 		query: 'react dev',
 		tech_ids: ['react', 'typescript'],
 		level_ids: ['SENIOR'],
+		mode_ids: ['HYBRID'],
+		province_ids: ['madrid'],
 		published_since: '2026-12-08T12:00:00.000Z',
 		min_salary_eur: 50000,
 		source_id: 'himalayas',
@@ -112,6 +124,8 @@ test('queryJobs without filters sends empty ones, and a short page has no more',
 		query: '',
 		tech_ids: [],
 		level_ids: [],
+		mode_ids: [],
+		province_ids: [],
 		published_since: null,
 		min_salary_eur: null,
 		source_id: null,
@@ -140,7 +154,7 @@ test('countJobs sends the list filters without a limit, and returns the total Po
 	const now = new Date('2026-12-15T12:00:00Z')
 	const result = await countJobs(
 		db,
-		{ q: 'react dev', tech: ['react'], level: ['SENIOR'], since: 'WEEK', salary: 50000, source: 'himalayas' },
+		{ q: 'react dev', tech: ['react'], level: ['SENIOR'], mode: ['HYBRID'], province: ['madrid'], since: 'WEEK', salary: 50000, source: 'himalayas' },
 		now
 	)
 
@@ -149,6 +163,8 @@ test('countJobs sends the list filters without a limit, and returns the total Po
 		query: 'react dev',
 		tech_ids: ['react'],
 		level_ids: ['SENIOR'],
+		mode_ids: ['HYBRID'],
+		province_ids: ['madrid'],
 		published_since: '2026-12-08T12:00:00.000Z',
 		min_salary_eur: 50000,
 		source_id: 'himalayas',

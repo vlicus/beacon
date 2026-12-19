@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { LEVELS, SourceIdSchema, type Job } from '@lib/schemas/job'
+import { PROVINCE_IDS } from '@lib/provinces'
+import { LEVELS, SourceIdSchema, WORK_MODES, type Job } from '@lib/schemas/job'
 import { TECH_IDS } from '@lib/technologies'
 
 /** The deepest /api/jobs page: 250 pages of 20 jobs. */
@@ -31,6 +32,9 @@ export const JobsQuerySchema = z.object({
 	q: z.string().trim().max(100).catch(''),
 	tech: csvList([...TECH_IDS].sort(), value => value.toLowerCase()),
 	level: csvList(LEVELS, value => value.toUpperCase()),
+	// No UNKNOWN: a URL with only that works as no filter.
+	mode: csvList(WORK_MODES, value => value.toUpperCase()),
+	province: csvList(PROVINCE_IDS, value => value.toLowerCase()),
 	since: z
 		.string()
 		.transform(value => value.toUpperCase())
@@ -52,7 +56,9 @@ export function paramsToQuery(params: URLSearchParams) {
 	return {
 		...Object.fromEntries(params),
 		tech: params.getAll('tech').join(','),
-		level: params.getAll('level').join(',')
+		level: params.getAll('level').join(','),
+		mode: params.getAll('mode').join(','),
+		province: params.getAll('province').join(',')
 	}
 }
 

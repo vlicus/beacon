@@ -13,11 +13,13 @@ function fromParams(params: URLSearchParams) {
 }
 
 /** The same filters always give the same string, so the page URL stays tidy and the CDN reuses its entries. */
-function toQuery({ q, tech, level, since, salary, source, page }: JobFilters & { page?: number }) {
+function toQuery({ q, tech, level, mode, province, since, salary, source, page }: JobFilters & { page?: number }) {
 	const params = new URLSearchParams()
 	if (q) params.set('q', q)
 	if (tech.length > 0) params.set('tech', tech.join(','))
 	if (level.length > 0) params.set('level', level.join(','))
+	if (mode.length > 0) params.set('mode', mode.join(','))
+	if (province.length > 0) params.set('province', province.join(','))
 	if (since) params.set('since', since)
 	if (salary) params.set('salary', String(salary))
 	if (source) params.set('source', source)

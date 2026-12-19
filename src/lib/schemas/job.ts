@@ -7,8 +7,11 @@ import { TechIdSchema } from '@lib/technologies'
 
 export const SourceIdSchema = z.enum(SOURCE_IDS)
 
-/** UNKNOWN when the source doesn't say; the card then shows no work-mode badge. */
-const WorkModeSchema = z.enum(['REMOTE', 'HYBRID', 'ONSITE', 'UNKNOWN'])
+/** The work modes a filter can pick. */
+export const WORK_MODES = ['REMOTE', 'HYBRID', 'ONSITE'] as const
+
+/** UNKNOWN when the source doesn't say; no work-mode filter shows it. */
+const WorkModeSchema = z.enum([...WORK_MODES, 'UNKNOWN'])
 
 /** In seniority order: filters and badges list levels this way. */
 export const LEVELS = ['JUNIOR', 'MID', 'SENIOR', 'LEAD'] as const

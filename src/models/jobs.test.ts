@@ -27,17 +27,40 @@ test('JobsQuerySchema ignores retired and invalid params', () => {
 	assert.equal(JobsQuerySchema.parse({ salary: '0' }).salary, undefined)
 })
 
+test('JobsQuerySchema reads work modes and provinces as people and AIs write them', () => {
+	const query = JobsQuerySchema.parse({ mode: 'hybrid, onsite,unknown,remote', province: 'Valencia,madrid,inventada' })
+	assert.deepEqual(query.mode, ['REMOTE', 'HYBRID', 'ONSITE'])
+	assert.deepEqual(query.province, ['madrid', 'valencia'])
+})
+
+test('an unknown work mode or province works as no filter', () => {
+	const query = JobsQuerySchema.parse({ mode: 'unknown', province: 'inventada' })
+	assert.deepEqual(query.mode, [])
+	assert.deepEqual(query.province, [])
+})
+
 test('Jobs.toQuery writes the same filters as the same URL, with readable commas', () => {
-	const filters = JobFiltersSchema.parse({ tech: 'typescript,react', level: 'LEAD,SENIOR', since: 'WEEK', salary: '50000' })
-	assert.equal(Jobs.toQuery(filters), 'tech=react,typescript&level=SENIOR,LEAD&since=WEEK&salary=50000')
+	const filters = JobFiltersSchema.parse({
+		tech: 'typescript,react',
+		level: 'LEAD,SENIOR',
+		mode: 'onsite,hybrid',
+		province: 'valencia,madrid',
+		since: 'WEEK',
+		salary: '50000'
+	})
+	assert.equal(Jobs.toQuery(filters), 'tech=react,typescript&level=SENIOR,LEAD&mode=HYBRID,ONSITE&province=madrid,valencia&since=WEEK&salary=50000')
 	assert.equal(Jobs.toQuery({ ...filters, page: 2 }).endsWith('&page=2'), true)
 })
 
 test('paramsToQuery reads a list written with commas, with a repeated key or both', () => {
-	const params = new URLSearchParams('tech=vue&tech=react,typescript&level=senior&level=lead&salary=50000')
+	const params = new URLSearchParams(
+		'tech=vue&tech=react,typescript&level=senior&level=lead&salary=50000&mode=remote&mode=hybrid&province=madrid&province=sevilla,valencia'
+	)
 	const filters = JobFiltersSchema.parse(paramsToQuery(params))
 	assert.deepEqual(filters.tech, ['react', 'typescript', 'vue'])
 	assert.deepEqual(filters.level, ['SENIOR', 'LEAD'])
+	assert.deepEqual(filters.mode, ['REMOTE', 'HYBRID'])
+	assert.deepEqual(filters.province, ['madrid', 'sevilla', 'valencia'])
 	assert.equal(filters.salary, 50_000)
 })
 
