@@ -98,6 +98,7 @@
 	},
 	"Sources": {
 		"label": "Source status",
+		"boards": "Company job boards",
 		"updated": "<link>{source}</link>: {count, plural, one {# job} other {# jobs}}, updated {time}",
 		"failed": "<link>{source}</link>: last update failed {time}"
 	},

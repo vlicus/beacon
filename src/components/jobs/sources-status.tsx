@@ -4,16 +4,14 @@ import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
 import Render from '@components/render'
-import Icon from '@components/ui/icon'
 import { Skeleton } from '@components/ui/skeleton'
-import type { ScraperLog } from '@lib/schemas/scraper-log'
 import { SOURCES } from '@lib/sources'
-import Sources from '@models/sources'
+import Sources, { type RunSummary } from '@models/sources'
 import cn from '@utils/cn'
 
 /**
- * When each source last updated. It keeps a stalled ingestion in view (say, the token that starts
- * the ingest expired). While it loads it shows a placeholder line; if it fails, nothing: the list matters more.
+ * When each source last updated: Himalayas, and the company boards together. It keeps a stalled ingestion in view (say,
+ * the token that starts the ingest expired). While it loads it shows a placeholder line; if it fails, nothing: the list matters more.
  */
 export function SourcesStatus() {
 	const t = useTranslations('Sources')
@@ -29,8 +27,8 @@ export function SourcesStatus() {
 			{/* An empty <ul> with a name reads as "list, 0 items": it shows only once there are runs. */}
 			<Render.If value={data?.runs.length}>
 				<ul aria-label={t('label')} className='flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground'>
-					{data?.runs.map(run => (
-						<SourceRun key={run.source} run={run} />
+					{Sources.summarize(data?.runs ?? []).map(summary => (
+						<SourceRun key={summary.key} summary={summary} />
 					))}
 				</ul>
 			</Render.If>
@@ -38,33 +36,35 @@ export function SourcesStatus() {
 	)
 }
 
-type Props = { run: ScraperLog }
+type Props = { summary: RunSummary }
 
 function SourceRun(context: Props) {
-	const { run } = context
+	const { summary } = context
 	const t = useTranslations('Sources')
 	const tJobs = useTranslations('Jobs')
 	const format = useFormatter()
 	const now = useNow()
-	const { label, homepage } = SOURCES[run.source]
-	const values = {
-		source: label,
-		count: run.jobs_upserted,
-		time: format.relativeTime(new Date(run.started_at), now),
-		link: (chunks: ReactNode) => (
-			<a
-				href={homepage}
-				target='_blank'
-				rel='noopener'
-				className='inline-flex items-center gap-0.5 rounded-sm underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'>
-				{chunks}
-				<Icon icon='lucide:external-link' aria-hidden className='size-3' />
-				<span className='sr-only'> {tJobs('newTab')}</span>
-			</a>
-		)
-	}
+	const { label, homepage } = SOURCES.himalayas
 
-	const failed = run.status === 'error'
+	let source = label
+	let link: (chunks: ReactNode) => ReactNode = chunks => (
+		<a
+			href={homepage}
+			target='_blank'
+			rel='noopener'
+			className='rounded-sm underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'>
+			{chunks}
+			<span className='sr-only'> {tJobs('newTab')}</span>
+		</a>
+	)
+	// No link yet: the page that lists the company boards comes in phase E.
+	if (summary.key === 'boards') {
+		source = t('boards')
+		link = chunks => chunks
+	}
+	const values = { source, key: summary.key, count: summary.count, time: format.relativeTime(new Date(summary.startedAt), now), link }
+
+	const failed = summary.failed
 
 	return (
 		<li className='flex items-center gap-2'>

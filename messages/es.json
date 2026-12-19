@@ -98,7 +98,8 @@
 	},
 	"Sources": {
 		"label": "Estado de las fuentes",
-		"updated": "<link>{source}</link>: {count, plural, one {# oferta} other {# ofertas}}, actualizada {time}",
+		"boards": "Webs de empresas",
+		"updated": "<link>{source}</link>: {count, plural, one {# oferta} other {# ofertas}}, {key, select, boards {actualizadas} other {actualizada}} {time}",
 		"failed": "<link>{source}</link>: la última actualización falló {time}"
 	},
 	"AiPage": {
