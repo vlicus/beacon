@@ -49,14 +49,24 @@ export function FooterLinks() {
 	)
 }
 
-/** The footer at the end of a page, as wide as its main. The home page floats it instead (FloatingFooter). */
-export function SiteFooter(context: ComponentProps<'footer'>) {
-	const { className, ...props } = context
+type Props = ComponentProps<'footer'> & {
+	/** Less room above and below the links, for the floating bar. */
+	compact?: boolean
+}
+
+/**
+ * The footer at the end of a page. Its top line is as wide as the page's content, like the job cards, not the whole
+ * screen. The home page floats it instead (FloatingFooter).
+ */
+export function SiteFooter(context: Props) {
+	const { className, compact = false, ...props } = context
 
 	return (
-		<footer className={cn('border-t py-4', className)} {...props}>
+		<footer className={className} {...props}>
 			<div className='mx-auto w-full max-w-5xl px-4'>
-				<FooterLinks />
+				<div className={cn('border-t py-4', { 'py-2': compact })}>
+					<FooterLinks />
+				</div>
 			</div>
 		</footer>
 	)

@@ -36,12 +36,12 @@ export function FloatingFooter(context: Props) {
 	return (
 		<SiteFooter
 			ref={bar}
+			compact
 			// Always rendered, so it can slide; `invisible` also takes it out of the tab order and the accessibility tree.
 			// Opaque in both themes, since the list scrolls under it. Below the dialogs and the Sheet (z-50) and BackToTop (z-40).
-			className={cn(
-				'fixed inset-x-0 bottom-0 z-30 bg-background py-2 transition-[opacity,translate,visibility] motion-reduce:transition-none dark:bg-background',
-				{ 'invisible translate-y-full opacity-0': !visible }
-			)}
+			className={cn('fixed inset-x-0 bottom-0 z-30 bg-background transition-[opacity,translate,visibility] motion-reduce:transition-none dark:bg-background', {
+				'invisible translate-y-full opacity-0': !visible
+			})}
 		/>
 	)
 }
