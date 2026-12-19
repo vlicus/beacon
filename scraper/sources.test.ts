@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { DESCRIPTION_MAX, JobInputSchema, JobSchema, type JobInput } from '@lib/schemas/job'
 import { findTechnologies } from '@lib/technologies'
 import body from '@scraper/fixtures/himalayas.json'
-import { PartialFetchError, prepare, toText } from '@scraper/ingest'
+import { PartialFetchError, prepare, sourcesToClean, toText } from '@scraper/ingest'
 import { fetchAllJobs, normalize } from '@scraper/sources/himalayas'
 
 // A real search response from 2026-12-15, trimmed to four jobs: a tech job with a yearly salary, a tech job
@@ -176,4 +176,9 @@ test('prepare fails a source whose jobs are all invalid, and names the first pro
 	const job = jobs[0]
 	assert.throws(() => prepare([{ ...job, url: 'not a url' }, null]), /all 2 jobs are invalid[\s\S]*url/)
 	assert.deepEqual(prepare([]), { jobs: [], invalid: 0 })
+})
+
+test('sourcesToClean keeps only the sources whose run went well', () => {
+	assert.deepEqual(sourcesToClean([{ source: 'himalayas', status: 'success' }]), ['himalayas'])
+	assert.deepEqual(sourcesToClean([{ source: 'himalayas', status: 'error' }]), [])
 })

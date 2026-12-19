@@ -1,23 +1,55 @@
+import { writeFileSync } from 'node:fs'
+import type { JobInput } from '@lib/schemas/job'
 import type { ScraperLog } from '@lib/schemas/scraper-log'
+import { readAllBoards } from '@scraper/ats/discover'
 import { createDb } from '@scraper/db'
-import { PartialFetchError, prepare, type Source } from '@scraper/ingest'
+import { PartialFetchError, prepare, sourcesToClean, type ActiveBoard, type Source, type SourceContext } from '@scraper/ingest'
 import { readRuntime } from '@scraper/runtime'
 import { sources } from '@scraper/sources'
 
-// `pnpm ingest`: GitHub Actions runs it twice a day, started by Supabase pg_cron; locally it reads .env.
+// `pnpm ingest`: GitHub Actions runs it twice a day, started by Supabase pg_cron; locally it reads .env. It reads
+// Himalayas and the company job boards in the boards table, every source at once, each at its own pace.
+//
+//   --dry-run          reads the boards and the sources and checks the jobs, but writes nothing; prints each source's counts
+//   --dry-run=<file>   the same, and writes the valid jobs to <file> as JSON Lines, to read them by hand
 
 const UPSERT_BATCH = 500
-// Each run walks the whole feed, so a closed job stops being seen. A failed run skips the cleanup.
+// Each run reads every job of each source, so a closed job stops being seen. Only the sources whose run went well
+// clean up.
 const KEEP_DAYS = 2
+
+const dryRunArg = process.argv.find(arg => arg === '--dry-run' || arg.startsWith('--dry-run='))
+const dryRun = dryRunArg !== undefined
+let dryRunFile: string | undefined
+if (dryRunArg?.startsWith('--dry-run=')) dryRunFile = dryRunArg.slice('--dry-run='.length)
 
 // A missing or wrong variable fails here, by name, before any request.
 const runtime = readRuntime()
 const db = createDb(runtime)
 
-/** Fetches one source and upserts its jobs. It never throws, so a failing source doesn't stop the others. */
-async function ingest(source: Source, seenAt: string) {
+type Outcome = { log: Omit<ScraperLog, 'id'>; jobs: JobInput[] }
+
+/** The companies the ATS sources read: those with eligible jobs at the last discovery, and not excluded. */
+function readActiveBoards() {
+	return readAllBoards(async (from, to) => {
+		// Ordered by the key, so the pages neither skip nor repeat a row.
+		const { data, error } = await db
+			.from('boards')
+			.select('ats, slug, company, excerpt_only')
+			.gt('eligible_jobs', 0)
+			.eq('excluded', false)
+			.order('ats')
+			.order('slug')
+			.range(from, to)
+		if (error) throw new Error(`boards read failed: ${error.message}`)
+		return data as ActiveBoard[]
+	})
+}
+
+/** Fetches one source and upserts its valid jobs. It never throws, so a failing source doesn't stop the others. */
+async function ingest(source: Source, context: SourceContext, seenAt: string): Promise<Outcome> {
 	const startedAt = new Date()
-	const log: Omit<ScraperLog, 'id'> = {
+	const log: Outcome['log'] = {
 		source: source.id,
 		started_at: startedAt.toISOString(),
 		duration_ms: 0,
@@ -27,13 +59,14 @@ async function ingest(source: Source, seenAt: string) {
 		jobs_invalid: 0,
 		error: null
 	}
+	let jobs: JobInput[] = []
 	try {
 		let items: unknown[]
 		let failure: PartialFetchError | undefined
 		try {
-			items = await source.fetchJobs(runtime)
+			items = await source.fetchJobs(context)
 		} catch (error) {
-			// Pages read before a failure still refresh their jobs' last_seen_at; the run is still logged as failed.
+			// Jobs read before a failure still refresh their last_seen_at; the run is still logged as failed.
 			if (!(error instanceof PartialFetchError)) throw error
 			items = error.jobs
 			failure = error
@@ -41,59 +74,96 @@ async function ingest(source: Source, seenAt: string) {
 		// Both counts go in first: prepare() throws when no job is valid, so then every job found is invalid.
 		log.jobs_found = items.length
 		log.jobs_invalid = items.length
-		const { jobs, invalid } = prepare(items)
-		log.jobs_invalid = invalid
-		for (let i = 0; i < jobs.length; i += UPSERT_BATCH) {
-			// first_seen_at stays out of the payload, so an update keeps the first sighting.
-			const batch = jobs.slice(i, i + UPSERT_BATCH).map(job => ({ ...job, last_seen_at: seenAt }))
-			const { error } = await db.from('jobs').upsert(batch, { onConflict: 'source,external_id' })
-			if (error) throw new Error(`upsert failed: ${error.message}`)
-			log.jobs_upserted += batch.length
-		}
+		const prepared = prepare(items)
+		jobs = prepared.jobs
+		log.jobs_invalid = prepared.invalid
+		if (!dryRun) await upsert(jobs, seenAt, log)
 		if (failure) throw failure
 	} catch (error) {
 		log.status = 'error'
 		log.error = String(error)
 	}
 	log.duration_ms = Date.now() - startedAt.getTime()
-	return log
+	return { log, jobs }
+}
+
+async function upsert(jobs: JobInput[], seenAt: string, log: Outcome['log']) {
+	for (let i = 0; i < jobs.length; i += UPSERT_BATCH) {
+		// first_seen_at stays out of the payload, so an update keeps the first sighting.
+		const batch = jobs.slice(i, i + UPSERT_BATCH).map(job => ({ ...job, last_seen_at: seenAt }))
+		const { error } = await db.from('jobs').upsert(batch, { onConflict: 'source,external_id' })
+		if (error) throw new Error(`upsert failed: ${error.message}`)
+		log.jobs_upserted += batch.length
+	}
+}
+
+/** Prints a source's run and, unless it is a dry run, saves its log. False when the run or its log failed. */
+async function report({ log, jobs }: Outcome) {
+	console.log(
+		`${log.source}: ${log.status}, ${log.jobs_found} found, ${jobs.length} valid, ${log.jobs_invalid} invalid, ${log.jobs_upserted} upserted, ${log.duration_ms} ms`
+	)
+	if (log.error) console.error(`${log.source}: ${log.error}`)
+	if (dryRun) return !log.error
+	const { error } = await db.from('scraper_logs').insert(log)
+	if (error) console.error(`${log.source}: scraper_logs insert failed: ${error.message}`)
+	return !log.error && !error
+}
+
+/** Deletes, for each source whose run went well, the jobs it has not seen in KEEP_DAYS. False when the delete failed. */
+async function cleanUp(logs: Outcome['log'][]) {
+	const toClean = sourcesToClean(logs)
+	const skipped = logs.map(log => log.source).filter(source => !toClean.includes(source))
+	if (skipped.length > 0) console.error(`cleanup skipped for ${skipped.join(', ')}: the run failed`)
+	if (toClean.length === 0) return true
+
+	const cutoff = new Date(Date.now() - KEEP_DAYS * 24 * 60 * 60 * 1000).toISOString()
+	const { error, count } = await db.from('jobs').delete({ count: 'exact' }).in('source', toClean).lt('last_seen_at', cutoff)
+	if (error) {
+		console.error(`cleanup failed: ${error.message}`)
+		return false
+	}
+	console.log(`cleanup of ${toClean.join(', ')}: deleted ${count} jobs not seen since ${cutoff}`)
+	return true
 }
 
 async function main() {
 	const seenAt = new Date().toISOString()
-	let failed = false
+	// Before any source, and a failure stops the run: with no boards, every ATS source would end well with no
+	// jobs, and its cleanup would delete them all two days later.
+	const boards = await readActiveBoards()
+	console.log(`boards: ${boards.length} active company boards`)
 
-	for (const source of Object.values(sources)) {
-		const log = await ingest(source, seenAt)
-		console.log(`${log.source}: ${log.status}, ${log.jobs_found} found, ${log.jobs_upserted} upserted, ${log.jobs_invalid} invalid, ${log.duration_ms} ms`)
-		if (log.error) console.error(`${log.source}: ${log.error}`)
-		const { error } = await db.from('scraper_logs').insert(log)
-		if (error) console.error(`${log.source}: scraper_logs insert failed: ${error.message}`)
-		if (log.error || error) failed = true
+	let failed = false
+	const outcomes = await Promise.all(
+		Object.values(sources).map(async source => {
+			const outcome = await ingest(source, { runtime, boards }, seenAt)
+			if (!(await report(outcome))) failed = true
+			return outcome
+		})
+	)
+
+	if (dryRun) {
+		if (dryRunFile) {
+			const valid = outcomes.flatMap(outcome => outcome.jobs)
+			writeFileSync(dryRunFile, valid.map(job => `${JSON.stringify(job)}\n`).join(''))
+			console.log(`wrote ${valid.length} valid jobs to ${dryRunFile}`)
+		}
+		if (failed) process.exitCode = 1
+		return
 	}
 
-	// A failed source refreshed few or none of its jobs: after two days without a good run, the cleanup
-	// would delete live jobs, all of them if the source failed outright. The next good run cleans up.
-	if (failed) {
-		console.error('cleanup skipped: a source failed')
-	} else {
-		const cutoff = new Date(Date.now() - KEEP_DAYS * 24 * 60 * 60 * 1000).toISOString()
-		const { error, count } = await db.from('jobs').delete({ count: 'exact' }).lt('last_seen_at', cutoff)
+	if (!(await cleanUp(outcomes.map(outcome => outcome.log)))) failed = true
+
+	// mark_duplicates keeps one row of the jobs seen in several places (supabase/migrations); then the word list
+	// behind the search's spelling corrections follows the jobs.
+	for (const name of ['mark_duplicates', 'refresh_search_words']) {
+		const { error } = await db.rpc(name)
 		if (error) {
-			console.error(`cleanup failed: ${error.message}`)
+			console.error(`${name} failed: ${error.message}`)
 			failed = true
 		} else {
-			console.log(`cleanup: deleted ${count} jobs not seen since ${cutoff}`)
+			console.log(`${name}: done`)
 		}
-	}
-
-	// The word list behind the search's spelling corrections (supabase/migrations) follows the jobs.
-	const refresh = await db.rpc('refresh_search_words')
-	if (refresh.error) {
-		console.error(`search words refresh failed: ${refresh.error.message}`)
-		failed = true
-	} else {
-		console.log('search words refreshed')
 	}
 
 	// Exit code 1 turns the Actions run red.

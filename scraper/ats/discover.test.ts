@@ -201,3 +201,13 @@ test('readAllBoards: reads every page of 1,000 rows', async () => {
 		[2000, 2999]
 	])
 })
+
+test('readAllBoards: a page that fails throws, never a shorter list', async () => {
+	await assert.rejects(
+		readAllBoards(async from => {
+			if (from > 0) throw new Error('boards read failed')
+			return Array.from({ length: 1000 }, (_, index) => ({ index }))
+		}),
+		/boards read failed/
+	)
+})

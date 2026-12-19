@@ -106,8 +106,8 @@ export function systemFailed(results: BoardResult[]) {
 const TABLE_PAGE = 1000
 
 /** Every row of the boards table. PostgREST answers at most 1,000 rows, so it reads page by page until a short one. */
-export async function readAllBoards(fetchPage: (from: number, to: number) => Promise<BoardRow[]>) {
-	const rows: BoardRow[] = []
+export async function readAllBoards<T>(fetchPage: (from: number, to: number) => Promise<T[]>): Promise<T[]> {
+	const rows: T[] = []
 	for (let from = 0; ; from += TABLE_PAGE) {
 		const page = await fetchPage(from, from + TABLE_PAGE - 1)
 		rows.push(...page)

@@ -136,7 +136,7 @@ async function getPage(page: number, { fetch, sleep, key }: Deps): Promise<unkno
 
 export const himalayas: Source = {
 	id: 'himalayas',
-	fetchJobs: runtime =>
+	fetchJobs: ({ runtime }) =>
 		fetchAllJobs({
 			fetch,
 			sleep: ms => new Promise(resolve => setTimeout(resolve, ms)),

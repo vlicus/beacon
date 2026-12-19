@@ -1,17 +1,26 @@
 import { convert, type HtmlToTextOptions } from 'html-to-text'
 import { z } from 'zod'
 import { DESCRIPTION_MAX, JobInputSchema, type JobInput } from '@lib/schemas/job'
+import type { ScraperLog } from '@lib/schemas/scraper-log'
 import type { SourceId } from '@lib/sources'
 import type { ScraperRuntime } from '@scraper/runtime'
 
-/**
- * A job source. fetchJobs gets the run's checked environment, for the source's own API key, and returns
- * jobs in JobInput's shape; the runner validates them.
- */
-export type Source = { id: SourceId; fetchJobs(runtime: ScraperRuntime): Promise<unknown[]> }
-
 /** A row of `boards` as the ingest reads it: a company with eligible jobs, not excluded. */
 export type ActiveBoard = { ats: string; slug: string; company: string | null; excerpt_only: boolean }
+
+/** What every source gets in a run: the checked environment, for its own API key, and the active company boards. */
+export type SourceContext = { runtime: ScraperRuntime; boards: ActiveBoard[] }
+
+/** A job source. fetchJobs returns jobs in JobInput's shape; the runner validates them. */
+export type Source = { id: SourceId; fetchJobs(context: SourceContext): Promise<unknown[]> }
+
+/**
+ * The sources whose run went well. A failed one refreshed few or none of its jobs: after two days without a good
+ * run, its cleanup would delete live jobs, all of them if it failed outright.
+ */
+export function sourcesToClean(logs: Pick<ScraperLog, 'source' | 'status'>[]): SourceId[] {
+	return logs.filter(log => log.status === 'success').map(log => log.source)
+}
 
 const TEXT_OPTIONS: HtmlToTextOptions = {
 	wordwrap: false,
