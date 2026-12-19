@@ -1,7 +1,7 @@
 {
 	"Metadata": {
-		"title": "Ofertas de tecnología en remoto abiertas a España | Beacon",
-		"description": "Ofertas de tecnología en remoto abiertas a España, de Himalayas, con filtros por tecnología, nivel, fecha y salario.",
+		"title": "Ofertas de tecnología abiertas a España | Beacon",
+		"description": "Ofertas de tecnología abiertas a España, en remoto, híbridas y presenciales, con filtros por tecnología, modalidad, provincia, nivel, fecha y salario.",
 		"ogImageAlt": "El logo de Beacon: un faro cuyo haz cruza la palabra BEACON, sobre el mar"
 	},
 	"Header": {
@@ -13,8 +13,8 @@
 		"darkTheme": "Tema oscuro"
 	},
 	"Home": {
-		"title": "Ofertas de tecnología en remoto, abiertas a España",
-		"subtitle": "Ofertas recientes de Himalayas, actualizadas dos veces al día. Filtra por tecnología, nivel, fecha y salario."
+		"title": "Ofertas de tecnología abiertas a España: en remoto, híbridas y presenciales",
+		"subtitle": "Ofertas recientes de Himalayas y de las webs de empleo de cientos de empresas, actualizadas dos veces al día. Filtra por tecnología, modalidad, provincia, nivel, fecha y salario."
 	},
 	"Jobs": {
 		"searchLabel": "Buscar ofertas",
@@ -106,7 +106,7 @@
 		"metaTitle": "Usa Beacon con tu IA",
 		"metaDescription": "Tu IA lee tu CV y te da un enlace a Beacon con los filtros adecuados. Beacon nunca ve tu CV.",
 		"title": "Usa Beacon con tu IA",
-		"intro": "Tu IA lee tu CV y te devuelve un enlace a Beacon con los filtros de tecnología, nivel y salario ya puestos. Beacon nunca ve tu CV: se queda en tu chat.",
+		"intro": "Tu IA lee tu CV y te devuelve un enlace a Beacon con los filtros ya puestos: tecnología, nivel, modalidad, provincia y salario. Beacon nunca ve tu CV: se queda en tu chat.",
 		"stepsTitle": "Cómo funciona",
 		"steps": {
 			"open": "Abre el chat de tu IA: Claude, ChatGPT, Gemini u otra.",
@@ -127,9 +127,10 @@
 			"names": "Nombra cada tecnología por su nombre habitual: TypeScript, Kubernetes, PostgreSQL.",
 			"pdf": "Usa un PDF con texto seleccionable, no un escaneo ni una foto.",
 			"years": "Pon las fechas de cada puesto, para que se vean tus años de experiencia.",
+			"place": "Pon la ciudad donde vives y si prefieres trabajar en remoto, híbrido o presencial, si quieres que el enlace filtre por ellos.",
 			"salary": "Indica el salario que buscas, si quieres que el enlace filtre por él."
 		},
-		"prompt": "Lee el CV que te adjunto o pego abajo y crea un enlace a Beacon, una lista de ofertas de tecnología en remoto abiertas a España, con los filtros que encajan conmigo.\n\nReglas:\n1. tech: hasta 10 tecnologías de mi CV, usando solo estos ids y escritos tal cual: {techIds}. Deja fuera lo que no esté en la lista.\n2. level: 1 o 2 de estos valores: {levels}. Menos de 2 años de experiencia profesional: JUNIOR. De 2 a 5 años: MID. Más de 5 años: SENIOR. Si dirijo personas o equipos: LEAD.\n3. salary: solo si mi CV o yo damos una cifra, en euros brutos al año, sin puntos ni espacios (por ejemplo 50000). Si no, no lo pongas.\n4. No uses ningún otro parámetro: ni q, ni since, ni source.\n\nSepara los valores con comas y sin espacios. Responde solo con el enlace, como en este ejemplo:\n{baseUrl}?tech=react,typescript&level=SENIOR&salary=50000\ny después una línea que explique qué elegiste."
+		"prompt": "Lee el CV que te adjunto o pego abajo y crea un enlace a Beacon, una lista de ofertas de tecnología abiertas a España, en remoto, híbridas y presenciales, con los filtros que encajan conmigo.\n\nReglas:\n1. tech: hasta 10 tecnologías de mi CV, usando solo estos ids y escritos tal cual: {techIds}. Deja fuera lo que no esté en la lista.\n2. level: 1 o 2 de estos valores: {levels}. Menos de 2 años de experiencia profesional: JUNIOR. De 2 a 5 años: MID. Más de 5 años: SENIOR. Si dirijo personas o equipos: LEAD.\n3. mode: solo si mi CV o yo decimos qué modalidad prefiero, 1 o 2 de estos valores: {modes}. REMOTE es en remoto, HYBRID híbrido y ONSITE presencial. Si no, no lo pongas.\n4. province: solo si mi CV o yo decimos dónde vivo en España, el id de esa provincia, de esta lista y escrito tal cual: {provinceIds}. Si no, no lo pongas.\n5. salary: solo si mi CV o yo damos una cifra, en euros brutos al año, sin puntos ni espacios (por ejemplo 50000). Si no, no lo pongas.\n6. No uses ningún otro parámetro: ni q, ni since, ni source.\n\nSepara los valores con comas y sin espacios. Responde solo con el enlace, como en este ejemplo:\n{baseUrl}?tech=react,typescript&level=SENIOR&mode=HYBRID&province=madrid&salary=50000\ny después una línea que explique qué elegiste."
 	},
 	"SourcesPage": {
 		"metaTitle": "Fuentes de las ofertas",

@@ -4,32 +4,47 @@ import { createTranslator } from 'next-intl'
 import en from '../../messages/en.json'
 import es from '../../messages/es.json'
 import { aiPromptValues } from '@lib/ai-prompt'
+import { PROVINCE_IDS } from '@lib/provinces'
 import { JobsQuerySchema, paramsToQuery } from '@lib/schemas/jobs-query'
 import { TECH_IDS } from '@lib/technologies'
 
-test('aiPromptValues gives the page URL, every technology id and the levels', () => {
+test('aiPromptValues gives the page URL, every technology id, the levels, the work modes and every province id', () => {
 	assert.deepEqual(aiPromptValues('https://x.test'), {
 		baseUrl: 'https://x.test/',
 		techIds: TECH_IDS.join(', '),
-		levels: 'JUNIOR, MID, SENIOR, LEAD'
+		levels: 'JUNIOR, MID, SENIOR, LEAD',
+		modes: 'REMOTE, HYBRID, ONSITE',
+		provinceIds: PROVINCE_IDS.join(', ')
 	})
 })
+
+/** Every string in a namespace of the catalog, nested ones included. */
+function textsOf(value: unknown): string[] {
+	if (typeof value === 'string') return [value]
+	return Object.values(value as Record<string, unknown>).flatMap(textsOf)
+}
 
 for (const [locale, messages] of [
 	['en', en],
 	['es', es]
 ] as const) {
 	test(`the ${locale} prompt has every value and an example URL that Beacon reads whole`, () => {
-		for (const name of ['{baseUrl}', '{techIds}', '{levels}']) assert.ok(messages.AiPage.prompt.includes(name), name)
+		for (const name of ['{baseUrl}', '{techIds}', '{levels}', '{modes}', '{provinceIds}']) assert.ok(messages.AiPage.prompt.includes(name), name)
 
 		// Formatting it also catches ICU syntax errors in the long text.
 		const values = aiPromptValues('https://x.test')
 		const prompt = createTranslator({ locale, messages, namespace: 'AiPage' })('prompt', values)
-		const example = `${values.baseUrl}?tech=react,typescript&level=SENIOR&salary=50000`
+		const example = `${values.baseUrl}?tech=react,typescript&level=SENIOR&mode=HYBRID&province=madrid&salary=50000`
 		assert.ok(prompt.includes(example), 'the example URL')
 		assert.ok(prompt.includes(values.techIds), 'the technology ids')
+		assert.ok(prompt.includes(values.provinceIds), 'the province ids')
 
 		const query = JobsQuerySchema.parse(paramsToQuery(new URL(example).searchParams))
-		assert.deepEqual([query.tech, query.level, query.salary], [['react', 'typescript'], ['SENIOR'], 50_000])
+		assert.deepEqual([query.tech, query.level, query.mode, query.province, query.salary], [['react', 'typescript'], ['SENIOR'], ['HYBRID'], ['madrid'], 50_000])
+	})
+
+	test(`the ${locale} copy never reads as if every job were remote`, () => {
+		const texts = textsOf([messages.Metadata, messages.Home, messages.AiPage, messages.SourcesPage])
+		for (const text of texts.filter(text => /remot/i.test(text))) assert.match(text, /híbrid|hybrid/i)
 	})
 }

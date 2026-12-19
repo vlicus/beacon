@@ -4,7 +4,7 @@ import { AiPromptDialog } from '@components/ai-prompt-dialog'
 import { SiteFooter } from '@components/layout/site-footer'
 
 const STEPS = ['open', 'paste', 'cv', 'link'] as const
-const TIPS = ['names', 'pdf', 'years', 'salary'] as const
+const TIPS = ['names', 'pdf', 'years', 'place', 'salary'] as const
 
 export async function generateMetadata(): Promise<Metadata> {
 	const t = await getTranslations('AiPage')
