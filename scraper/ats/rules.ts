@@ -1,4 +1,4 @@
-import { PROVINCE_IDS, PROVINCES, type ProvinceId } from '@lib/provinces'
+import { normalize, PROVINCE_IDS, PROVINCES, type ProvinceId } from '@lib/provinces'
 import { LEVELS, type JobInput } from '@lib/schemas/job'
 
 // Pure rules shared by the weekly board discovery and the ingest of company job boards (ATS). They read the
@@ -7,16 +7,6 @@ import { LEVELS, type JobInput } from '@lib/schemas/job'
 type Level = (typeof LEVELS)[number]
 
 export type WorkMode = JobInput['work_mode']
-
-/** Lowercase, no accents, and every run of punctuation or spaces as one space: "L'Hospitalet" → "l hospitalet". */
-function normalize(text: string) {
-	return text
-		.normalize('NFD')
-		.replace(/\p{M}/gu, '')
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, ' ')
-		.trim()
-}
 
 /** A pattern that finds any of the phrases as whole words in normalized text. */
 function anyPhrase(phrases: string[]) {

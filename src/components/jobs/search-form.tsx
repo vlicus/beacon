@@ -3,21 +3,24 @@
 import { useEffect, useId, useRef, type FormEvent } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
 import Render from '@components/render'
-import { TechFilter } from '@components/jobs/tech-filter'
+import { ChipsFilter } from '@components/jobs/chips-filter'
 import { Button } from '@components/ui/button'
 import Icon from '@components/ui/icon'
 import { Input } from '@components/ui/input'
 import { Label } from '@components/ui/label'
 import { Select } from '@components/ui/select'
 import { usePickOnClose } from '@hooks/use-pick-on-close'
-import { LEVELS } from '@lib/schemas/job'
+import { PROVINCE_IDS, PROVINCES, provinceMatches, type ProvinceId } from '@lib/provinces'
+import { LEVELS, WORK_MODES } from '@lib/schemas/job'
 import { SinceSchema } from '@lib/schemas/jobs-query'
+import { TECH_IDS, TECHNOLOGIES, type TechId } from '@lib/technologies'
 import Jobs, { type JobFilters } from '@models/jobs'
 
 /** Minimum yearly salary options, in EUR. */
 const SALARY_STEPS = [30_000, 40_000, 50_000, 60_000, 80_000, 100_000]
 
 type Level = JobFilters['level'][number]
+type WorkMode = JobFilters['mode'][number]
 
 type Props = { filters: JobFilters }
 
@@ -71,8 +74,22 @@ export function SearchForm(context: Props) {
 			.join(', ')
 	}
 
+	const modePick = usePickOnClose(filters.mode, picked => apply({ mode: WORK_MODES.filter(mode => picked.includes(mode)) }))
+
+	function modeText(modes: WorkMode[]) {
+		if (modes.length === 0) return t('anyMode')
+		return WORK_MODES.filter(mode => modes.includes(mode))
+			.map(mode => t(`workMode.${mode}`))
+			.join(', ')
+	}
+
 	let salaryNote
 	if (filters.salary) salaryNote = `${id}-salary-note`
+
+	// Remote jobs are open to every province, so they pass that filter: say so, or they look like a bug.
+	const showsRemote = filters.mode.length === 0 || filters.mode.includes('REMOTE')
+	let provinceNote
+	if (filters.province.length > 0 && showsRemote) provinceNote = `${id}-province-note`
 
 	return (
 		<form role='search' onSubmit={search} className='grid gap-3'>
@@ -101,7 +118,20 @@ export function SearchForm(context: Props) {
 			</div>
 
 			<div className='flex flex-wrap items-start gap-x-4 gap-y-3'>
-				<TechFilter value={filters.tech} onChange={tech => apply({ tech })} />
+				<ChipsFilter
+					items={TECH_IDS}
+					itemLabel={(tech: TechId) => TECHNOLOGIES[tech].label}
+					value={filters.tech}
+					onChange={tech => apply({ tech })}
+					texts={{
+						label: t('techLabel'),
+						placeholder: t('techPlaceholder'),
+						empty: t('techEmpty'),
+						clear: t('clearTechs'),
+						remove: tech => t('removeTech', { tech }),
+						more: count => t('moreTechs', { count })
+					}}
+				/>
 
 				<div className='grid gap-1.5'>
 					<Label htmlFor={`${id}-level`}>{t('levelLabel')}</Label>
@@ -120,6 +150,42 @@ export function SearchForm(context: Props) {
 						</Select.Content>
 					</Select>
 				</div>
+
+				<div className='grid gap-1.5'>
+					<Label htmlFor={`${id}-mode`}>{t('workModeLabel')}</Label>
+					<Select multiple {...modePick}>
+						<Select.Trigger id={`${id}-mode`} className='cursor-pointer w-44'>
+							<Select.Value>{(modes: WorkMode[]) => modeText(modes)}</Select.Value>
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Group>
+								{WORK_MODES.map(mode => (
+									<Select.Item key={mode} value={mode}>
+										{t(`workMode.${mode}`)}
+									</Select.Item>
+								))}
+							</Select.Group>
+						</Select.Content>
+					</Select>
+				</div>
+
+				<ChipsFilter
+					items={PROVINCE_IDS}
+					// In Spanish in both languages: the names the reader knows them by.
+					itemLabel={(province: ProvinceId) => PROVINCES[province].label}
+					filter={provinceMatches}
+					value={filters.province}
+					onChange={province => apply({ province })}
+					texts={{
+						label: t('provinceLabel'),
+						placeholder: t('provincePlaceholder'),
+						empty: t('provinceEmpty'),
+						clear: t('clearProvinces'),
+						remove: province => t('removeProvince', { province }),
+						more: count => t('moreProvinces', { count })
+					}}
+					describedBy={provinceNote}
+				/>
 
 				<div className='grid gap-1.5'>
 					<Label htmlFor={`${id}-since`}>{t('sinceLabel')}</Label>
@@ -162,6 +228,13 @@ export function SearchForm(context: Props) {
 				<Render.If>
 					<p id={salaryNote} className='text-sm text-muted-foreground'>
 						{t('salaryNote')}
+					</p>
+				</Render.If>
+			</Render>
+			<Render value={provinceNote}>
+				<Render.If>
+					<p id={provinceNote} className='text-sm text-muted-foreground'>
+						{t('provinceNote')}
 					</p>
 				</Render.If>
 			</Render>

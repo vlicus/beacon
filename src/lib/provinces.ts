@@ -1,6 +1,19 @@
 type Province = { label: string; code: string; aliases: readonly string[] }
 
 /**
+ * Lowercase, no accents, and every run of punctuation or spaces as one space: "L'Hospitalet" → "l hospitalet".
+ * The form the aliases are written in, and the one scraper/ats/rules.ts compares any board text in.
+ */
+export function normalize(text: string) {
+	return text
+		.normalize('NFD')
+		.replace(/\p{M}/gu, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, ' ')
+		.trim()
+}
+
+/**
  * Spain's 50 provinces plus Ceuta and Melilla, in the order of their Spanish name. The id goes in the URL
  * (`?province=a-coruna`), so it never changes once published.
  *
@@ -284,3 +297,10 @@ export const PROVINCES = {
 export type ProvinceId = keyof typeof PROVINCES
 
 export const PROVINCE_IDS = Object.keys(PROVINCES) as ProvinceId[]
+
+/** The province filter's search: what the reader typed is in its name or one of its aliases, so "coruna" or "Bilbao" find it. */
+export function provinceMatches(id: ProvinceId, query: string) {
+	const text = normalize(query)
+	const province: Province = PROVINCES[id]
+	return normalize(province.label).includes(text) || province.aliases.some(alias => alias.includes(text))
+}

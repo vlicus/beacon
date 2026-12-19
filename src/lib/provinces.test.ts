@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { PROVINCE_IDS, PROVINCES } from '@lib/provinces'
+import { PROVINCE_IDS, PROVINCES, provinceMatches } from '@lib/provinces'
 
 test('there are 52 provinces: the 50 plus Ceuta and Melilla', () => {
 	assert.equal(PROVINCE_IDS.length, 52)
@@ -41,4 +41,13 @@ test('no alias belongs to two provinces', () => {
 			owners.set(alias, id)
 		}
 	}
+})
+
+test('provinceMatches finds a province by its name or a town, without accents or case', () => {
+	assert.equal(provinceMatches('a-coruna', 'Coruña'), true)
+	assert.equal(provinceMatches('a-coruna', 'coruna'), true)
+	assert.equal(provinceMatches('alava', 'vitoria'), true)
+	assert.equal(provinceMatches('bizkaia', 'Bilb'), true)
+	assert.equal(provinceMatches('madrid', 'bilbao'), false)
+	assert.equal(provinceMatches('madrid', ''), true)
 })
