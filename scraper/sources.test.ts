@@ -60,6 +60,24 @@ test('himalayas: a yearly salary is kept in its own currency', () => {
 	assert.equal(job?.salary_currency, salaried.currency)
 })
 
+test('himalayas: countries are ISO codes, and none when open worldwide', () => {
+	const several = byId(senior)?.countries ?? []
+	for (const code of ['ES', 'GB', 'DE']) assert.ok(several.includes(code), code)
+	assert.deepEqual(several, [...several].sort())
+	assert.deepEqual(byId(salaried)?.countries, [])
+	assert.deepEqual(byId(senior)?.provinces, [])
+})
+
+test('himalayas: match_key joins the company and the title', () => {
+	assert.equal(byId(senior)?.match_key, 'look4it|sap program manager manufacturing industry')
+})
+
+test('JobSchema reads a row from before the company boards, with no match_key', () => {
+	// The shape a row has in production until the first ingest after the push.
+	const row = { ...jobs[0], id: crypto.randomUUID(), first_seen_at: jobs[0].published_at, last_seen_at: jobs[0].published_at, match_key: null }
+	assert.equal(JobSchema.safeParse(row).success, true)
+})
+
 /** A fetch that answers each page from `pages` (1-based) and records every request. */
 function fakeFetch(pages: (Response | (() => Response))[]) {
 	const requests: Request[] = []

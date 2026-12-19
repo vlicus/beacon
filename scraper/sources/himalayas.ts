@@ -3,6 +3,7 @@ import { LEVELS } from '@lib/schemas/job'
 import { SOURCES } from '@lib/sources'
 import { findTechnologies } from '@lib/technologies'
 import { PartialFetchError, toText, type Source } from '@scraper/ingest'
+import { matchKey, placeOf } from '@scraper/ats/rules'
 import { normalizeSalary } from '@scraper/salary'
 
 // `country=ES` already keeps the jobs open to applicants in Spain, worldwide ones included. `sort=recent`
@@ -73,6 +74,12 @@ function toJobInput(job: HimalayasJob) {
 		title: job.title,
 		company: job.companyName,
 		location: job.locationRestrictions.join('; ') || null,
+		countries: placeOf(
+			job.locationRestrictions.map(text => ({ text })),
+			'REMOTE'
+		).countries,
+		provinces: [],
+		match_key: matchKey(job.companyName, job.title),
 		// Himalayas asks for its applicationLink, unchanged, on every Apply button.
 		url: job.applicationLink,
 		description,

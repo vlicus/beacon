@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { PROVINCE_IDS } from '@lib/provinces'
 import { SOURCE_IDS } from '@lib/sources'
 import { TechIdSchema } from '@lib/technologies'
 
@@ -12,6 +13,8 @@ const WorkModeSchema = z.enum(['REMOTE', 'HYBRID', 'ONSITE', 'UNKNOWN'])
 /** In seniority order: filters and badges list levels this way. */
 export const LEVELS = ['JUNIOR', 'MID', 'SENIOR', 'LEAD'] as const
 const LevelSchema = z.enum(LEVELS)
+
+const ProvinceIdSchema = z.enum(PROVINCE_IDS)
 
 /** The scraper cuts longer descriptions to this length. */
 export const DESCRIPTION_MAX = 20_000
@@ -27,8 +30,13 @@ export const JobInputSchema = z.object({
 	external_id: z.string().min(1),
 	title: z.string().trim().min(1),
 	company: z.string().trim().min(1),
-	/** Countries the job is open to, joined with "; " (some names hold a comma). Null: anywhere. */
+	/** Himalayas: the countries the job is open to; a company board: its places. Joined with "; ". Null: anywhere, or not given. */
 	location: z.string().nullable(),
+	/** ISO 3166-1 alpha-2 codes. Empty: open worldwide. */
+	countries: z.array(z.string().regex(/^[A-Z]{2}$/)),
+	provinces: z.array(ProvinceIdSchema),
+	/** Company and title, normalized: the rows that share it are one job seen in several places. */
+	match_key: z.string().min(1),
 	url: z.httpUrl(),
 	description: z.string().max(DESCRIPTION_MAX),
 	/** The source's categories; empty when it gives none. */
@@ -49,7 +57,8 @@ export const JobInputSchema = z.object({
 })
 
 /** A row as /api/jobs reads it. */
-export const JobSchema = JobInputSchema.extend({
+// No match_key: the web does not use it, and rows from before the first ingest with it hold null.
+export const JobSchema = JobInputSchema.omit({ match_key: true }).extend({
 	// Lenient on purpose: a technology dropped from the dictionary must not break /api/jobs before the
 	// next ingest rewrites the rows.
 	technologies: z.array(z.string()),

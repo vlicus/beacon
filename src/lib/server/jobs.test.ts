@@ -54,6 +54,8 @@ function job(n: number): Job {
 		title: `Job ${n}`,
 		company: 'Acme',
 		location: null,
+		countries: [],
+		provinces: [],
 		url: `https://himalayas.app/companies/acme/jobs/${n}`,
 		description: '',
 		tags: [],
