@@ -17,7 +17,15 @@ const TECH_TITLES = [
 	'Senior Marketing Data Analyst',
 	'Senior Software Engineer, Marketing Systems',
 	'Sales Data Analyst',
-	'Talent Pool: Data Engineer (m/f/d)'
+	'Talent Pool: Data Engineer (m/f/d)',
+	// Security jobs.
+	'Analista de Ciberseguridad',
+	'Cybersecurity Analyst',
+	'Cloud Security Operations Consultant (Azure)',
+	'Técnico/a de Seguridad Informática',
+	'Responsable de Seguridad de la Información',
+	'Analista SOC N2',
+	'Pentester Senior'
 ]
 
 // Titles that name an engineer, a technology or a tech team without being a software job.
@@ -37,7 +45,13 @@ const NOT_TECH_TITLES = [
 	'Principal Technical Marketing Engineer',
 	'Talent Acquisition Specialist (Platform & SRE, IT)',
 	'Field Service Engineer',
-	'Join Our Non-Engineering Talent Network'
+	'Join Our Non-Engineering Talent Network',
+	// "Security" and "seguridad" alone are guards, safety and risk prevention.
+	'Vigilante de Seguridad',
+	'Security Officer',
+	'Técnico/a de Seguridad y Salud Laboral',
+	'Cybersecurity Account Executive',
+	'Cybersecurity Recruiter'
 ]
 
 for (const title of TECH_TITLES) {

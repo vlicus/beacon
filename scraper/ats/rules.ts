@@ -79,12 +79,33 @@ const OTHER_ENGINEERING = [
 	'construction',
 	'construccion'
 ]
+// Not "security" or "seguridad" alone: they also name guards, safety and risk prevention jobs.
+const SECURITY_WORDS = anyPhrase([
+	'cybersecurity',
+	'cyber security',
+	'ciberseguridad',
+	'infosec',
+	'information security',
+	'seguridad informatica',
+	'seguridad de la informacion',
+	'security engineer',
+	'security analyst',
+	'security operations',
+	'cloud security',
+	'application security',
+	'network security',
+	'soc',
+	'pentester',
+	'penetration tester',
+	'ethical hacker'
+])
+
 const NOT_TECH_WORDS = anyPhrase([...SELLING_THE_PRODUCT, ...HIRING_FOR_IT, ...OTHER_ENGINEERING])
 
-/** Whether a job title names a software, data, QA, IT or hardware job. */
+/** Whether a job title names a software, data, QA, IT, security or hardware job. */
 export function isTechTitle(title: string) {
 	const text = normalize(title)
-	return TECH_WORDS.test(text) && !NOT_TECH_WORDS.test(text)
+	return (TECH_WORDS.test(text) || SECURITY_WORDS.test(text)) && !NOT_TECH_WORDS.test(text)
 }
 
 const LEVEL_WORDS: Record<Level, RegExp> = {
