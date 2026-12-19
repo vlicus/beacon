@@ -78,16 +78,16 @@ The AI page sits beside it:
 
 ### URL parameters
 
-| Parameter | Values | Example |
-|---|---|---|
-| `q` | Free text, up to 100 characters | `q=platform` |
-| `tech` | Ids from the technology dictionary | `tech=react,typescript` |
-| `level` | `JUNIOR`, `MID`, `SENIOR`, `LEAD` | `level=SENIOR,LEAD` |
-| `mode` | `REMOTE`, `HYBRID`, `ONSITE`. Jobs that don't state their work mode are left out once you pick one | `mode=hybrid,onsite` |
-| `province` | Province ids from [`src/lib/provinces.ts`](src/lib/provinces.ts). Remote jobs show too, after the province's own | `province=madrid` |
-| `since` | `DAY`, `WEEK`, `MONTH` | `since=WEEK` |
-| `salary` | Minimum yearly salary in EUR | `salary=50000` |
-| `source` | `himalayas`, `ashby`, `greenhouse`, `smartrecruiters`, `teamtailor`, `workable`, `recruitee`, `lever`, `bamboohr` | `source=greenhouse` |
+| Parameter  | Values                                                                                                            | Example                 |
+| ---------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `q`        | Free text, up to 100 characters                                                                                   | `q=platform`            |
+| `tech`     | Ids from the technology dictionary                                                                                | `tech=react,typescript` |
+| `level`    | `JUNIOR`, `MID`, `SENIOR`, `LEAD`                                                                                 | `level=SENIOR,LEAD`     |
+| `mode`     | `REMOTE`, `HYBRID`, `ONSITE`. Jobs that don't state their work mode are left out once you pick one                | `mode=hybrid,onsite`    |
+| `province` | Province ids from [`src/lib/provinces.ts`](src/lib/provinces.ts). Remote jobs show too, after the province's own  | `province=madrid`       |
+| `since`    | `DAY`, `WEEK`, `MONTH`                                                                                            | `since=WEEK`            |
+| `salary`   | Minimum yearly salary in EUR                                                                                      | `salary=50000`          |
+| `source`   | `himalayas`, `ashby`, `greenhouse`, `smartrecruiters`, `teamtailor`, `workable`, `recruitee`, `lever`, `bamboohr` | `source=greenhouse`     |
 
 Lists are comma-separated, or repeat the key (`tech=react&tech=typescript`), and values ignore case. Unknown parameters and values are dropped rather than rejected, so a link written by hand or by an AI still shows jobs. ChatGPT, for example, adds `utm_source=chatgpt.com` to the links it gives: Beacon ignores it, and it leaves the URL as soon as you change a filter.
 
@@ -105,12 +105,12 @@ You need Node.js 26 (the version CI and Vercel use), pnpm, a Supabase project an
 
 3. Copy [`.env.example`](.env.example) to `.env` and fill it in:
 
-   | Variable | Used by | In production |
-   |---|---|---|
-   | `SUPABASE_URL` | The web app and the scraper | Vercel and GitHub Actions secrets |
-   | `SUPABASE_PUBLISHABLE_KEY` | The web app, read-only through RLS | Vercel |
-   | `SUPABASE_SECRET_KEY` | The scraper only; it bypasses RLS | GitHub Actions secrets, never Vercel |
-   | `HIMALAYAS_SECRET_KEY` | The scraper only | GitHub Actions secrets |
+   | Variable                   | Used by                            | In production                        |
+   | -------------------------- | ---------------------------------- | ------------------------------------ |
+   | `SUPABASE_URL`             | The web app and the scraper        | Vercel and GitHub Actions secrets    |
+   | `SUPABASE_PUBLISHABLE_KEY` | The web app, read-only through RLS | Vercel                               |
+   | `SUPABASE_SECRET_KEY`      | The scraper only; it bypasses RLS  | GitHub Actions secrets, never Vercel |
+   | `HIMALAYAS_SECRET_KEY`     | The scraper only                   | GitHub Actions secrets               |
 
 4. Find the company boards. A full pass reads about 25,000 boards and stops starting new ones after 4 hours; `--ats` and `--limit` make a short one, and `--dry-run` writes nothing:
 
