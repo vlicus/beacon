@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react'
 import { useTranslations } from 'next-intl'
 import Icon from '@components/ui/icon'
+import { Link } from '@i18n/navigation'
 import { CONTACT } from '@lib/contact'
 import cn from '@utils/cn'
 
@@ -13,7 +14,7 @@ function Dot() {
 }
 
 /**
- * Who made Beacon and how to reach them, in one line. Phones get shorter words and bare icons, so every link
+ * Who made Beacon, how to reach them and where the jobs come from, in one line. Phones get shorter words and bare icons, so every link
  * carries its full name in aria-label. Works in Server and Client Components alike.
  */
 export function FooterLinks() {
@@ -22,7 +23,8 @@ export function FooterLinks() {
 	const tJobs = useTranslations('Jobs')
 
 	return (
-		<p className='flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted-foreground dark:text-primary'>
+		// Below 360 px the gaps narrow, so the line still fits at 320 px (12 px short with gap-x-2).
+		<p className='flex flex-wrap items-center justify-center gap-x-2 gap-y-1 max-[360px]:gap-x-1.5 text-sm text-muted-foreground dark:text-primary'>
 			<span className='hidden sm:inline'>{t('madeBy', { name: CONTACT.name })}</span>
 			<span className='sm:hidden'>{CONTACT.name}</span>
 			<Dot />
@@ -45,6 +47,10 @@ export function FooterLinks() {
 				<Icon icon='fa:github' aria-hidden className='size-4' />
 				<span className='hidden sm:inline'>GitHub</span>
 			</a>
+			<Dot />
+			<Link href='/fuentes' className={LINK}>
+				{t('sources')}
+			</Link>
 		</p>
 	)
 }

@@ -131,7 +131,20 @@
 		},
 		"prompt": "Lee el CV que te adjunto o pego abajo y crea un enlace a Beacon, una lista de ofertas de tecnología en remoto abiertas a España, con los filtros que encajan conmigo.\n\nReglas:\n1. tech: hasta 10 tecnologías de mi CV, usando solo estos ids y escritos tal cual: {techIds}. Deja fuera lo que no esté en la lista.\n2. level: 1 o 2 de estos valores: {levels}. Menos de 2 años de experiencia profesional: JUNIOR. De 2 a 5 años: MID. Más de 5 años: SENIOR. Si dirijo personas o equipos: LEAD.\n3. salary: solo si mi CV o yo damos una cifra, en euros brutos al año, sin puntos ni espacios (por ejemplo 50000). Si no, no lo pongas.\n4. No uses ningún otro parámetro: ni q, ni since, ni source.\n\nSepara los valores con comas y sin espacios. Responde solo con el enlace, como en este ejemplo:\n{baseUrl}?tech=react,typescript&level=SENIOR&salary=50000\ny después una línea que explique qué elegiste."
 	},
+	"SourcesPage": {
+		"metaTitle": "Fuentes de las ofertas",
+		"metaDescription": "De dónde salen las ofertas de Beacon, cuándo se actualizan y cómo pedir que se retire una.",
+		"title": "Fuentes",
+		"intro": "De dónde salen las ofertas de Beacon y cómo pedir que se retire una.",
+		"originTitle": "De dónde salen",
+		"origin": "Beacon lee dos veces al día las ofertas de tecnología abiertas a España de <himalayas>Himalayas</himalayas> y de las webs de empleo de cientos de empresas, que publican en {count} sistemas de selección: {systems}. Cada oferta enlaza a la original sin tocarla y dice de dónde viene.",
+		"companiesTitle": "La lista de empresas",
+		"companies": "Las empresas salen del <list>StoreSignal ATS job boards directory</list>, con licencia <license>CC BY 4.0</license>. Beacon no la usa entera: cada semana la repasa y se queda con las empresas que tienen ofertas de tecnología abiertas a España.",
+		"takedownTitle": "Retirar ofertas",
+		"takedown": "Si tu empresa no quiere que sus ofertas salgan en Beacon, o prefiere que se vea solo un extracto de cada una, escribe a <mail>{email}</mail> con el nombre de la empresa y el enlace a su web de empleo. Te respondo en unos días."
+	},
 	"Footer": {
+		"sources": "Fuentes",
 		"madeBy": "Hecho por {name}",
 		"email": "Email",
 		"emailLabel": "Enviar un email a {email}",

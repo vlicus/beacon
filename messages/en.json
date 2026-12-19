@@ -131,7 +131,20 @@
 		},
 		"prompt": "Read the CV I attach or paste below and build a link to Beacon, a list of remote tech jobs open to Spain, with the filters that fit me.\n\nRules:\n1. tech: up to 10 technologies from my CV, using only these ids, written exactly like this: {techIds}. Leave out anything that is not on the list.\n2. level: 1 or 2 of these values: {levels}. Less than 2 years of professional experience: JUNIOR. From 2 to 5 years: MID. More than 5 years: SENIOR. If I lead people or teams: LEAD.\n3. salary: only if my CV or I give a figure, as whole gross euros a year with no separators (for example 50000). Otherwise leave it out.\n4. Use no other parameter: no q, since or source.\n\nSeparate values with commas and no spaces. Reply only with the link, like this example:\n{baseUrl}?tech=react,typescript&level=SENIOR&salary=50000\nand then one line explaining what you chose."
 	},
+	"SourcesPage": {
+		"metaTitle": "Where the jobs come from",
+		"metaDescription": "Where Beacon's jobs come from, when they update and how to ask for one to be taken down.",
+		"title": "Sources",
+		"intro": "Where Beacon's jobs come from, and how to ask for one to be taken down.",
+		"originTitle": "Where they come from",
+		"origin": "Twice a day, Beacon reads the tech jobs open to Spain from <himalayas>Himalayas</himalayas> and from the job boards of hundreds of companies, which publish through {count} hiring systems: {systems}. Every job links to the original, unchanged, and says where it comes from.",
+		"companiesTitle": "The list of companies",
+		"companies": "The companies come from the <list>StoreSignal ATS job boards directory</list>, under the <license>CC BY 4.0</license> license. Beacon does not use all of it: every week it goes through the list and keeps the companies with tech jobs open to Spain.",
+		"takedownTitle": "Taking jobs down",
+		"takedown": "If your company does not want its jobs on Beacon, or would rather show only an excerpt of each, write to <mail>{email}</mail> with the company's name and a link to its job board. I'll reply within a few days."
+	},
 	"Footer": {
+		"sources": "Sources",
 		"madeBy": "Made by {name}",
 		"email": "Email",
 		"emailLabel": "Send an email to {email}",

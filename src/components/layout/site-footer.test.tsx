@@ -16,11 +16,16 @@ const html = renderToStaticMarkup(
 const anchors = html.match(/<a\b[^>]*>/g) ?? []
 const anchorTo = (href: string) => anchors.find(anchor => anchor.includes(`href="${href}"`)) ?? ''
 
-test('footer: links to the Beacon email, LinkedIn and the repo', () => {
-	assert.equal(anchors.length, 3)
+test('footer: links to the Beacon email, LinkedIn, the repo and the sources page', () => {
+	assert.equal(anchors.length, 4)
 	assert.ok(anchorTo(`mailto:${BEACON_EMAIL}`))
 	assert.ok(anchorTo(CONTACT.linkedin))
 	assert.ok(anchorTo(CONTACT.github))
+	assert.ok(anchorTo('/fuentes'))
+})
+
+test('footer: the sources page opens in the same tab', () => {
+	assert.doesNotMatch(anchorTo('/fuentes'), /target=/)
 })
 
 test('footer: the Beacon address is the only email on it', () => {
@@ -31,7 +36,13 @@ test('footer: the Beacon address is the only email on it', () => {
 })
 
 test('footer: every link has an accessible name', () => {
-	for (const anchor of anchors) assert.match(anchor, /aria-label="[^"]+"/)
+	// A link with visible text needs no aria-label; one that may show only an icon does.
+	const links = html.match(/<a\b[^>]*>.*?<\/a>/g) ?? []
+	assert.equal(links.length, anchors.length)
+	for (const link of links) {
+		const text = link.replace(/<[^>]+>/g, '').trim()
+		assert.ok(/aria-label="[^"]+"/.test(link) || text.length > 0, link)
+	}
 })
 
 test('footer: external links open in a new tab and say so', () => {
