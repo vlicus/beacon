@@ -5,6 +5,7 @@ import type { Job } from '@lib/schemas/job'
 import { JobsQuerySchema, MAX_PAGE } from '@lib/schemas/jobs-query'
 import type { ScraperLog } from '@lib/schemas/scraper-log'
 import { countJobs, PAGE_SIZE, queryJobs, queryLatestRuns } from '@lib/server/jobs'
+import { SOURCE_IDS } from '@lib/sources'
 
 /** A client whose requests never leave the process: it records each URL and JSON body and answers with `rows`. */
 function fakeDb(rows: unknown[]) {
@@ -269,6 +270,6 @@ test('queryLatestRuns keeps the newest run of each known source', async () => {
 	)
 	const [url] = urls
 	assert.equal(url.pathname, '/rest/v1/scraper_logs')
-	assert.equal(url.searchParams.get('source'), 'in.(himalayas)')
+	assert.equal(url.searchParams.get('source'), `in.(${SOURCE_IDS.join(',')})`)
 	assert.equal(url.searchParams.get('order'), 'started_at.desc')
 })

@@ -89,7 +89,7 @@ export async function countJobs(db: SupabaseClient, filters: JobFilters, now = n
 	return { total: z.number().int().min(0).parse(count) }
 }
 
-/** The newest run of each source. 50 rows cover about 12 days of two runs a day per source. */
+/** The newest run of each source. 50 rows cover almost 3 days of two runs a day of the 9 sources. */
 export async function queryLatestRuns(db: SupabaseClient): Promise<SourcesResponse> {
 	const { data, error } = await db
 		.from('scraper_logs')

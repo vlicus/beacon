@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { z } from 'zod'
-import { BoardNotFoundError, createBoardClient, isoDate, joinPlace, parseJson, unescapeHtml, USER_AGENT } from '@scraper/ats/board'
+import { BoardNotFoundError, createBoardClient, isoDate, joinPlace, parseJson, tooManyFailed, unescapeHtml, USER_AGENT } from '@scraper/ats/board'
 
 type Answer = () => Response
 
@@ -112,4 +112,10 @@ test('joinPlace: joins the parts once each, without empty ones', () => {
 	assert.equal(joinPlace(['London', null, 'London', ' ', 'United Kingdom']), 'London, United Kingdom')
 	assert.equal(joinPlace(['Madrid', 'madrid', '28001', 'ES']), 'Madrid, 28001, ES')
 	assert.equal(joinPlace([null, undefined, '']), '')
+})
+
+test('tooManyFailed: more than one board in five', () => {
+	assert.equal(tooManyFailed(1, 5), false)
+	assert.equal(tooManyFailed(2, 5), true)
+	assert.equal(tooManyFailed(0, 0), false)
 })

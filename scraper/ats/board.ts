@@ -43,6 +43,11 @@ export type BoardReader = {
 	describeJob?(slug: string, job: BoardJob, client: BoardClient): Promise<BoardJob>
 }
 
+/** More than 20 % of the companies read failed: the system's API changed or turned Beacon away. */
+export function tooManyFailed(failed: number, total: number) {
+	return failed > total * 0.2
+}
+
 /** The company no longer has a board on that system. */
 export class BoardNotFoundError extends Error {
 	constructor(url: string) {

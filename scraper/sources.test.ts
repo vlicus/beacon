@@ -179,6 +179,9 @@ test('prepare fails a source whose jobs are all invalid, and names the first pro
 })
 
 test('sourcesToClean keeps only the sources whose run went well', () => {
-	assert.deepEqual(sourcesToClean([{ source: 'himalayas', status: 'success' }]), ['himalayas'])
-	assert.deepEqual(sourcesToClean([{ source: 'himalayas', status: 'error' }]), [])
+	const logs = [
+		{ source: 'himalayas', status: 'success' },
+		{ source: 'ashby', status: 'error' }
+	] as const
+	assert.deepEqual(sourcesToClean([...logs]), ['himalayas'])
 })

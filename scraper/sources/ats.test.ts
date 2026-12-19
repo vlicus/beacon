@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { z } from 'zod'
 import { JobInputSchema } from '@lib/schemas/job'
-import { ATS_IDS, type BoardJob } from '@scraper/ats/board'
+import ashbyBody from '@scraper/fixtures/ashby.json'
+import srDetail from '@scraper/fixtures/smartrecruiters-detail.json'
+import srBody from '@scraper/fixtures/smartrecruiters.json'
+import type { AtsId, BoardJob } from '@scraper/ats/board'
 import { assessJob } from '@scraper/ats/eligible'
-import type { ActiveBoard } from '@scraper/ingest'
-import { EXCERPT_LENGTH, toJobInput } from '@scraper/sources/ats'
+import { fakeClient } from '@scraper/ats/fake-client'
+import { READERS } from '@scraper/ats/index'
+import { PartialFetchError, type ActiveBoard } from '@scraper/ingest'
+import { EXCERPT_LENGTH, readBoards, toJobInput } from '@scraper/sources/ats'
 
 const SEEN_AT = '2026-12-19T06:00:00.000Z'
-
-// The ATS ids are not in SOURCE_IDS until their adapters are registered.
-const AtsJobInputSchema = JobInputSchema.extend({ source: z.enum(ATS_IDS) })
 
 function job(overrides: Partial<BoardJob> = {}): BoardJob {
 	return {
@@ -35,7 +36,7 @@ function activeBoard(overrides: Partial<ActiveBoard> = {}): ActiveBoard {
 function convert(boardJob: BoardJob, board = activeBoard(), seenAt = SEEN_AT) {
 	const assessment = assessJob(boardJob)
 	assert.ok(assessment, 'the job should be eligible')
-	return AtsJobInputSchema.parse(toJobInput({ ats: 'ashby', board, job: boardJob, assessment, seenAt }))
+	return JobInputSchema.parse(toJobInput({ ats: 'ashby', board, job: boardJob, assessment, seenAt }))
 }
 
 test('ats: a hybrid job in Madrid keeps its place, mode, province and country', () => {
@@ -83,4 +84,66 @@ test('ats: a job without a date takes the run time', () => {
 test('ats: assessJob turns down a title that is not tech, or a place not open to Spain', () => {
 	assert.equal(assessJob(job({ title: 'Account Executive' })), null)
 	assert.equal(assessJob(job({ places: [{ text: 'Austin, Texas, United States' }], workMode: 'ONSITE' })), null)
+})
+
+// The fixtures and URLs of scraper/ats/ashby.test.ts and scraper/ats/smartrecruiters.test.ts.
+const ashbyUrl = (slug: string) => `https://api.ashbyhq.com/posting-api/job-board/${slug}?includeCompensation=true`
+const ASHBY_LINEAR = ashbyUrl('linear')
+const SR_POSTINGS = 'https://api.smartrecruiters.com/v1/companies/Inetum2/postings'
+const SR_PAGE = `${SR_POSTINGS}?limit=100&offset=0`
+
+const deps = (ats: AtsId, bodies: Record<string, string>) => ({ ats, reader: READERS[ats], client: fakeClient(bodies), seenAt: SEEN_AT })
+
+test('ats: reads each board and keeps only its eligible jobs', async () => {
+	// Linear's fixture: two eligible jobs (remote in Europe), two that are not, and one unlisted copy.
+	const jobs = await readBoards([activeBoard({ slug: 'linear' })], deps('ashby', { [ASHBY_LINEAR]: JSON.stringify(ashbyBody) }))
+	const ids = jobs.map(job => JobInputSchema.parse(job).external_id)
+	assert.deepEqual(
+		ids.map(id => id.slice(0, 8)),
+		['d3bc1ced', '1d652292']
+	)
+})
+
+test('ats: a board that is gone is not a failure', async () => {
+	const jobs = await readBoards([activeBoard({ slug: 'linear' }), activeBoard({ slug: 'gone' })], deps('ashby', { [ASHBY_LINEAR]: JSON.stringify(ashbyBody) }))
+	assert.equal(jobs.length, 2)
+})
+
+test('ats: one board in five failing is fine; two fail the source and keep the jobs read', async () => {
+	const ok = { jobs: [] }
+	const bodies = {
+		[ASHBY_LINEAR]: JSON.stringify(ashbyBody),
+		[ashbyUrl('a')]: JSON.stringify(ok),
+		[ashbyUrl('b')]: JSON.stringify(ok),
+		[ashbyUrl('c')]: '<html>'
+	}
+	const five = ['linear', 'a', 'b', 'c', 'd'].map(slug => activeBoard({ slug }))
+	assert.equal((await readBoards(five, deps('ashby', { ...bodies, [ashbyUrl('d')]: JSON.stringify(ok) }))).length, 2)
+	await assert.rejects(readBoards(five, deps('ashby', { ...bodies, [ashbyUrl('d')]: '<html>' })), (error: unknown) => {
+		assert.ok(error instanceof PartialFetchError)
+		assert.equal(error.jobs.length, 2)
+		return true
+	})
+})
+
+test('ats: a job whose detail is gone is dropped, and the rest of its board kept', async () => {
+	// Two eligible SmartRecruiters postings; only the first still has its detail.
+	const javaDev = { ...srBody.content[2], name: 'Desarrollador/a Java', location: { country: 'es', remote: true, hybrid: false } }
+	const list = {
+		...srBody,
+		totalFound: 2,
+		content: [
+			{ ...javaDev, id: '1' },
+			{ ...javaDev, id: '2' }
+		]
+	}
+	const jobs = await readBoards(
+		[activeBoard({ ats: 'smartrecruiters', slug: 'Inetum2' })],
+		deps('smartrecruiters', { [SR_PAGE]: JSON.stringify(list), [`${SR_POSTINGS}/1`]: JSON.stringify(srDetail) })
+	)
+	assert.deepEqual(
+		jobs.map(job => JobInputSchema.parse(job).external_id),
+		['1']
+	)
+	assert.equal(JobInputSchema.parse(jobs[0]).url, srDetail.postingUrl)
 })

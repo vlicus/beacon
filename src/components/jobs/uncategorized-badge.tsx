@@ -17,9 +17,14 @@ export function UncategorizedBadge(context: Props) {
 	const t = useTranslations('Jobs')
 	const format = useFormatter()
 	const { label, techCategories } = SOURCES[source]
+	// Only a source with categories lists jobs without one.
+	if (!techCategories) return null
 	return (
 		<Popover>
-			<Badge variant='secondary' className='cursor-pointer outline-none hover:bg-secondary/80 data-popup-open:bg-secondary/80' render={<Popover.Trigger openOnHover />}>
+			<Badge
+				variant='secondary'
+				className='cursor-pointer outline-none hover:bg-secondary/80 data-popup-open:bg-secondary/80'
+				render={<Popover.Trigger openOnHover />}>
 				{t('uncategorized')}
 				<Icon icon='lucide:info' aria-hidden data-icon='inline-end' />
 			</Badge>

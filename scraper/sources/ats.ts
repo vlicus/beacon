@@ -1,9 +1,11 @@
+import { setTimeout as sleep } from 'node:timers/promises'
 import type { JobInput } from '@lib/schemas/job'
 import { findTechnologies } from '@lib/technologies'
-import type { AtsId, BoardJob } from '@scraper/ats/board'
-import type { Assessment } from '@scraper/ats/eligible'
+import { BoardNotFoundError, createBoardClient, tooManyFailed, type AtsId, type BoardClient, type BoardJob, type BoardReader } from '@scraper/ats/board'
+import { assessJob, type Assessment } from '@scraper/ats/eligible'
+import { READERS } from '@scraper/ats/index'
 import { levelsOf, matchKey } from '@scraper/ats/rules'
-import type { ActiveBoard } from '@scraper/ingest'
+import { PartialFetchError, type ActiveBoard, type Source } from '@scraper/ingest'
 import { normalizeSalary } from '@scraper/salary'
 
 // The ingest of the company job boards in the `boards` table, the same for the 8 systems: what differs between
@@ -15,7 +17,7 @@ export const EXCERPT_LENGTH = 500
 type JobContext = { ats: AtsId; board: ActiveBoard; job: BoardJob; assessment: Assessment; seenAt: string }
 
 /** An eligible board job in JobInput's shape. */
-export function toJobInput(context: JobContext): Omit<JobInput, 'source'> & { source: AtsId } {
+export function toJobInput(context: JobContext): JobInput {
 	const { ats, board, job, assessment, seenAt } = context
 	const company = companyOf(board, job)
 	let description = assessment.description
@@ -70,4 +72,69 @@ export function excerpt(text: string) {
 	const start = text.slice(0, EXCERPT_LENGTH).replace(/\s+\S*$/, '')
 	// slice() can split an emoji, and Postgres rejects a whole batch over a lone surrogate.
 	return `${start}…`.toWellFormed()
+}
+
+type ReadDeps = { ats: AtsId; reader: BoardReader; client: BoardClient; seenAt: string }
+
+/**
+ * One company's eligible jobs. Throws BoardNotFoundError when its board is gone. On SmartRecruiters and BambooHR
+ * only the jobs eligible by the list ask for their detail, one request each.
+ */
+async function readBoard(board: ActiveBoard, deps: ReadDeps) {
+	const { ats, reader, client, seenAt } = deps
+	const jobs: JobInput[] = []
+	for (const listed of await reader.listJobs(board.slug, client, { descriptions: true })) {
+		let job = listed
+		let assessment = assessJob(job)
+		if (!assessment) continue
+		if (reader.describeJob) {
+			try {
+				job = await reader.describeJob(board.slug, job, client)
+			} catch (error) {
+				// The job closed between the list and its detail: drop it, and keep the rest of the board.
+				if (error instanceof BoardNotFoundError) continue
+				throw error
+			}
+			// Again with the detail: BambooHR's brings the postal code, which can change the place.
+			assessment = assessJob(job)
+			if (!assessment) continue
+		}
+		jobs.push(toJobInput({ ats, board, job, assessment, seenAt }))
+	}
+	return jobs
+}
+
+/**
+ * Reads the companies one by one, in the order given, and returns their eligible jobs. A board that is gone is not a
+ * failure. More than 20 % of the companies failing fails the source, with the jobs already read.
+ */
+export async function readBoards(boards: ActiveBoard[], deps: ReadDeps): Promise<unknown[]> {
+	const jobs: unknown[] = []
+	const failures: string[] = []
+	for (const board of boards) {
+		try {
+			jobs.push(...(await readBoard(board, deps)))
+		} catch (error) {
+			if (error instanceof BoardNotFoundError) continue
+			failures.push(`${board.slug}: ${String(error)}`)
+		}
+	}
+	if (tooManyFailed(failures.length, boards.length)) {
+		throw new PartialFetchError(jobs, new Error(`${failures.length} of ${boards.length} boards failed; the first: ${failures[0]}`))
+	}
+	// A few failing companies don't fail the source: their jobs expire in two days, like any job no longer seen.
+	for (const failure of failures) console.warn(`${deps.ats}: ${failure}`)
+	return jobs
+}
+
+/** One system's source: its companies from the boards table, read with its reader at one request a second. */
+export function atsSource(ats: AtsId): Source {
+	return {
+		id: ats,
+		fetchJobs: ({ boards }) =>
+			readBoards(
+				boards.filter(board => board.ats === ats),
+				{ ats, reader: READERS[ats], client: createBoardClient({ fetch, sleep }), seenAt: new Date().toISOString() }
+			)
+	}
 }

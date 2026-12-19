@@ -1,4 +1,4 @@
-import { ATS_IDS, BoardNotFoundError, type AtsId, type BoardClient, type BoardReader } from '@scraper/ats/board'
+import { ATS_IDS, BoardNotFoundError, tooManyFailed, type AtsId, type BoardClient, type BoardReader } from '@scraper/ats/board'
 import { isEligible } from '@scraper/ats/eligible'
 import { isAtsId, type ListedBoard } from '@scraper/ats/storesignal'
 
@@ -97,10 +97,10 @@ export function rowsToWrite(results: BoardResult[], checkedAt: string): BoardWri
 		.map(({ board, company, eligibleJobs }) => ({ ats: board.ats, slug: board.slug, company, eligible_jobs: eligibleJobs, checked_at: checkedAt }))
 }
 
-/** More than 20 % of the companies read failed: the system's API changed or turned Beacon away. */
+/** Too many of the companies read failed: see tooManyFailed. */
 export function systemFailed(results: BoardResult[]) {
 	const failed = results.filter(result => result.outcome === 'failed').length
-	return failed > results.length * 0.2
+	return tooManyFailed(failed, results.length)
 }
 
 const TABLE_PAGE = 1000
