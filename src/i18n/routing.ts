@@ -5,9 +5,9 @@ export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
 export const routing = defineRouting({
 	locales: ['en', 'es'],
-	// Search engines crawl without a cookie or Accept-Language, so they index this one: Spanish, for a site aimed at Spain.
+	// Everyone without the cookie gets it, search engines included: most readers speak Spanish (Spain and Latin America).
 	defaultLocale: 'es',
-	// URLs carry no locale: the proxy reads it from the cookie (else Accept-Language) and rewrites to the prerendered /en or /es page.
+	// URLs carry no locale: the proxy reads it from the cookie (it ignores Accept-Language) and rewrites to the prerendered /en or /es page.
 	localePrefix: 'never',
 	localeCookie: { maxAge: LOCALE_COOKIE_MAX_AGE }
 })

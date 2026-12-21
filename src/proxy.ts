@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import createMiddleware from 'next-intl/middleware'
 import { COUNTRY_COOKIE, homeCountry } from '@lib/countries'
 import { routing } from '@i18n/routing'
@@ -9,7 +9,11 @@ export default function proxy(request: NextRequest) {
 	const toCountry = countryRedirect(request)
 	if (toCountry) return toCountry
 
-	const response = intl(request)
+	// Spanish unless the reader picked English with the switcher (its cookie): most readers speak Spanish, whatever
+	// their browser asks for. Not localeDetection: false, which would ignore the cookie too.
+	const headers = new Headers(request.headers)
+	headers.delete('accept-language')
+	const response = intl(new NextRequest(request.url, { headers }))
 	// Its redirect from /es?… to /?… re-encodes the query: put the commas back, as toQueryString does (every "%2C" was a comma).
 	const location = response.headers.get('location')
 	if (location) response.headers.set('location', location.replaceAll('%2C', ','))

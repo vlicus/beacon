@@ -40,3 +40,15 @@ test('a prefixed URL from Latin America takes two redirects and then stops', () 
 	assert.equal(second, 'http://x.test/?tech=react&country=MX')
 	assert.equal(locationOf(second ?? '', MEXICO), null)
 })
+
+const rewriteOf = (headers: Record<string, string>) => proxy(new NextRequest('http://x.test/ai', { headers })).headers.get('x-middleware-rewrite')
+
+test('a reader with no language picked gets Spanish, whatever their browser asks for', () => {
+	assert.equal(rewriteOf({ 'accept-language': 'en-US,en;q=0.9' }), 'http://x.test/es/ai')
+	assert.equal(rewriteOf({}), 'http://x.test/es/ai')
+})
+
+test('a language picked with the switcher still wins', () => {
+	assert.equal(rewriteOf({ cookie: 'NEXT_LOCALE=en' }), 'http://x.test/en/ai')
+	assert.equal(rewriteOf({ cookie: 'NEXT_LOCALE=en', 'accept-language': 'es-ES' }), 'http://x.test/en/ai')
+})
