@@ -24,7 +24,7 @@ Not every change needs all 16 cells. Cover what the change can affect:
 
 The only breakpoint Beacon's own components use is `sm` (640 px). Below it, a job card's date drops under the title and the job Sheet takes the full width. `md` (768 px) only changes the input font size (shadcn's `md:text-sm`).
 
-The search form keeps the search box on its own row; the filters below it wrap with `flex-wrap`, not at a breakpoint: one row at 1440 px, two at 820 px (the salary select drops) and one per filter at 390 px.
+The search form keeps the search box on its own row. Below it the filters sit in two rows, each wrapping with `flex-wrap`, not at a breakpoint: where (País, Provincia, Modalidad; with a Latin American country only País) and what (Tecnologías, Nivel, Publicada, Salario). At 1440 px each is one line; at 820 px the salary select drops to a line of its own; at 390 px it is one filter per line.
 
 ## States of the job list
 

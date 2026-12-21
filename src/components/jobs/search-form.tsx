@@ -128,6 +128,7 @@ export function SearchForm(context: Props) {
 				</div>
 			</div>
 
+			{/* Where: the country, and in Spain its provinces and work modes (everything is remote elsewhere). */}
 			<div className='flex flex-wrap items-start gap-x-4 gap-y-3'>
 				<div className='grid gap-1.5'>
 					<Label htmlFor={`${id}-country`}>{t('countryLabel')}</Label>
@@ -147,6 +148,47 @@ export function SearchForm(context: Props) {
 					</Select>
 				</div>
 
+				<Render.Else value={filters.country}>
+					<ChipsFilter
+						items={PROVINCE_IDS}
+						// In Spanish in both languages: the names the reader knows them by.
+						itemLabel={(province: ProvinceId) => PROVINCES[province].label}
+						filter={provinceMatches}
+						value={filters.province}
+						onChange={province => apply({ province })}
+						texts={{
+							label: t('provinceLabel'),
+							placeholder: t('provincePlaceholder'),
+							empty: t('provinceEmpty'),
+							clear: t('clearProvinces'),
+							remove: province => t('removeProvince', { province }),
+							more: count => t('moreProvinces', { count })
+						}}
+						describedBy={provinceNote}
+					/>
+
+					<div className='grid gap-1.5'>
+						<Label htmlFor={`${id}-mode`}>{t('workModeLabel')}</Label>
+						<Select multiple {...modePick}>
+							<Select.Trigger id={`${id}-mode`} className='cursor-pointer w-44'>
+								<Select.Value>{(modes: WorkMode[]) => modeText(modes)}</Select.Value>
+							</Select.Trigger>
+							<Select.Content>
+								<Select.Group>
+									{WORK_MODES.map(mode => (
+										<Select.Item key={mode} value={mode}>
+											{t(`workMode.${mode}`)}
+										</Select.Item>
+									))}
+								</Select.Group>
+							</Select.Content>
+						</Select>
+					</div>
+				</Render.Else>
+			</div>
+
+			{/* What: the job itself. A row of its own, so picking a country never moves these. */}
+			<div className='flex flex-wrap items-start gap-x-4 gap-y-3'>
 				<ChipsFilter
 					items={TECH_IDS}
 					itemLabel={(tech: TechId) => TECHNOLOGIES[tech].label}
@@ -179,44 +221,6 @@ export function SearchForm(context: Props) {
 						</Select.Content>
 					</Select>
 				</div>
-
-				<Render.Else value={filters.country}>
-					<div className='grid gap-1.5'>
-						<Label htmlFor={`${id}-mode`}>{t('workModeLabel')}</Label>
-						<Select multiple {...modePick}>
-							<Select.Trigger id={`${id}-mode`} className='cursor-pointer w-44'>
-								<Select.Value>{(modes: WorkMode[]) => modeText(modes)}</Select.Value>
-							</Select.Trigger>
-							<Select.Content>
-								<Select.Group>
-									{WORK_MODES.map(mode => (
-										<Select.Item key={mode} value={mode}>
-											{t(`workMode.${mode}`)}
-										</Select.Item>
-									))}
-								</Select.Group>
-							</Select.Content>
-						</Select>
-					</div>
-
-					<ChipsFilter
-						items={PROVINCE_IDS}
-						// In Spanish in both languages: the names the reader knows them by.
-						itemLabel={(province: ProvinceId) => PROVINCES[province].label}
-						filter={provinceMatches}
-						value={filters.province}
-						onChange={province => apply({ province })}
-						texts={{
-							label: t('provinceLabel'),
-							placeholder: t('provincePlaceholder'),
-							empty: t('provinceEmpty'),
-							clear: t('clearProvinces'),
-							remove: province => t('removeProvince', { province }),
-							more: count => t('moreProvinces', { count })
-						}}
-						describedBy={provinceNote}
-					/>
-				</Render.Else>
 
 				<div className='grid gap-1.5'>
 					<Label htmlFor={`${id}-since`}>{t('sinceLabel')}</Label>
