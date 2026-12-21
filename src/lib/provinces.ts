@@ -93,7 +93,12 @@ export const PROVINCES = {
 			'barbera del valles',
 			'sant adria de besos',
 			'santa coloma de gramenet',
-			'mollet del valles'
+			'mollet del valles',
+			'sant just desvern',
+			'viladecavalls',
+			'vacarisses',
+			'castellet i la gornal',
+			'la gornal'
 		]
 	},
 	bizkaia: {
@@ -287,7 +292,22 @@ export const PROVINCES = {
 	valencia: {
 		label: 'Valencia',
 		code: '46',
-		aliases: ['valencia', 'paterna', 'gandia', 'torrent', 'sagunto', 'sagunt', 'burjassot', 'manises', 'mislata', 'alzira']
+		aliases: [
+			'valencia',
+			'paterna',
+			'gandia',
+			'torrent',
+			'sagunto',
+			'sagunt',
+			'burjassot',
+			'manises',
+			'mislata',
+			'alzira',
+			'massanassa',
+			'albuixech',
+			'almussafes',
+			'bunol'
+		]
 	},
 	valladolid: { label: 'Valladolid', code: '47', aliases: ['valladolid', 'laguna de duero', 'medina del campo'] },
 	zamora: { label: 'Zamora', code: '49', aliases: ['zamora'] },

@@ -110,6 +110,11 @@ test('placeOf: towns and names in other languages find their province', () => {
 	assert.deepEqual(placeOf(at('Sant Cugat del Vallès'), 'ONSITE').provinces, ['barcelona'])
 	assert.deepEqual(placeOf(at('Donostia'), 'ONSITE').provinces, ['gipuzkoa'])
 	assert.deepEqual(placeOf(at('Seville'), 'ONSITE').provinces, ['sevilla'])
+	// Towns from the phase C dry run (21-12) that left jobs with no province.
+	assert.deepEqual(placeOf(at('Massanassa'), 'HYBRID').provinces, ['valencia'])
+	assert.deepEqual(placeOf(at('Almussafes, VC'), 'ONSITE').provinces, ['valencia'])
+	assert.deepEqual(placeOf(at('Sant Just Desvern, CT'), 'ONSITE').provinces, ['barcelona'])
+	assert.deepEqual(placeOf(at('Viladecavalls'), 'ONSITE').provinces, ['barcelona'])
 })
 
 test('placeOf: the longest name wins over one it contains', () => {
