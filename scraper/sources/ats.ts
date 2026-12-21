@@ -14,7 +14,7 @@ import { normalizeSalary } from '@scraper/salary'
 /** About how much of the description a company marked excerpt_only shows. */
 export const EXCERPT_LENGTH = 500
 
-// ingest.yml stops the run at 30 min: this leaves time for the install, the upserts, the cleanup and the duplicates.
+// The boards run alongside Himalayas, which takes just over an hour of ingest.yml's 90 min: 20 min per system ends them well before it.
 const TIME_LIMIT_MS = 20 * 60 * 1000
 
 type JobContext = { ats: AtsId; board: ActiveBoard; job: BoardJob; assessment: Assessment; seenAt: string }

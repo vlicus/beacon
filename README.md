@@ -14,12 +14,12 @@ The [Sources page](https://beacon-radar-ai.vercel.app/fuentes) (`/fuentes`) tell
 
 ### Himalayas
 
-Jobs come from the Himalayas public API (`/jobs/api/search?country=ES`), limited to its Developer, Data Science and Hardware Engineer categories plus jobs with no category. Beacon follows its terms:
+Jobs come from the Himalayas public API: one search for Spain (`/jobs/api/search?country=ES`), which also brings the jobs open worldwide, then one for each of the 18 Latin American countries without them (`country=MX&exclude_worldwide=true`). They are limited to its Developer, Data Science and Hardware Engineer categories plus jobs with no category. Beacon follows its terms:
 
 - **Apply** opens the job's `applicationLink` unchanged. It points to the job on himalayas.app, so it is also the visible "via Himalayas" attribution.
 - There is no `JobPosting` structured data, and jobs are not passed on to other aggregators.
 - Jobs are never sent to an AI.
-- The scraper stays within the free key's limits: about one request a second, and fewer than 800 requests a day against a limit of 10,000.
+- The scraper stays within the free key's limits: about one request a second, and about 5,500 requests a day (two runs of about 2,750) against a limit of 10,000.
 
 ### Company job boards
 
@@ -118,7 +118,7 @@ You need Node.js 26 (the version CI and Vercel use), pnpm, a Supabase project an
    pnpm discover --ats=greenhouse,lever --limit=200
    ```
 
-5. Load the jobs. Himalayas takes about 7 minutes, and the company boards run alongside, up to 20 minutes per system; `--dry-run=jobs.jsonl` writes nothing to the database and saves the jobs to a file to read by hand:
+5. Load the jobs. Himalayas takes just over an hour, and the company boards run alongside, up to 20 minutes per system; `--dry-run=jobs.jsonl` writes nothing to the database and saves the jobs to a file to read by hand:
 
    ```sh
    pnpm ingest

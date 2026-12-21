@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DESCRIPTION_MAX, JobInputSchema, JobSchema, type JobInput } from '@lib/schemas/job'
+import { LATIN_AMERICA } from '@lib/countries'
 import { findTechnologies } from '@lib/technologies'
 import body from '@scraper/fixtures/himalayas.json'
 import { PartialFetchError, prepare, sourcesToClean, toText } from '@scraper/ingest'
@@ -68,6 +69,12 @@ test('himalayas: countries are ISO codes, and none when open worldwide', () => {
 	assert.deepEqual(byId(senior)?.provinces, [])
 })
 
+test('himalayas: a job whose places name no known country is dropped, not stored as worldwide', () => {
+	const { jobs } = normalize({ jobs: [{ ...salaried, locationRestrictions: ['Atlantis'] }, { ...salaried, locationRestrictions: [] }] })
+	assert.equal(jobs[0], null)
+	assert.deepEqual(JobInputSchema.parse(jobs[1]).countries, [])
+})
+
 test('himalayas: match_key joins the company and the title', () => {
 	assert.equal(byId(senior)?.match_key, 'look4it|sap program manager manufacturing industry')
 })
@@ -78,19 +85,29 @@ test('JobSchema reads a row from before the company boards, with no match_key', 
 	assert.equal(JobSchema.safeParse(row).success, true)
 })
 
-/** A fetch that answers each page from `pages` (1-based) and records every request. */
-function fakeFetch(pages: (Response | (() => Response))[]) {
+type Answer = Response | (() => Response)
+
+/**
+ * A fetch that answers Spain's search page by page from `spain` (1-based), and another country's from
+ * `abroad`. A page left out is empty. It records every request.
+ */
+function fakeFetch(spain: Answer[], abroad: Record<string, Answer[]> = {}) {
 	const requests: Request[] = []
 	const fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
 		const request = new Request(input, init)
 		requests.push(request)
-		const page = Number(new URL(request.url).searchParams.get('page'))
-		const answer = pages[page - 1]
+		const { country, page } = searchOf(request)
+		const pages = country === 'ES' ? spain : (abroad[country] ?? [])
+		const answer = pages[Number(page) - 1] ?? emptyPage()
 		if (typeof answer === 'function') return answer()
 		return answer.clone()
 	}
 	return { fetch, requests }
 }
+
+const searchOf = (request: Request) => Object.fromEntries(new URL(request.url).searchParams)
+const inSpain = (requests: Request[]) => requests.filter(request => searchOf(request).country === 'ES')
+const emptyPage = () => page(0)
 
 const page = (count: number) => Response.json({ jobs: Array.from({ length: count }, (_, i) => ({ ...salaried, guid: `${salaried.guid}-${count}-${i}` })) })
 
@@ -100,7 +117,7 @@ test('fetchAllJobs pages past a short page until an empty one, with the key on e
 	const found = await fetchAllJobs({ fetch, sleep: async ms => void sleeps.push(ms), key: 'test-key' })
 
 	assert.equal(found.length, 6)
-	assert.equal(requests.length, 4)
+	assert.equal(inSpain(requests).length, 4)
 	for (const request of requests) assert.equal(request.headers.get('authorization'), 'Bearer test-key')
 	assert.ok(sleeps.every(ms => ms >= 1000))
 })
@@ -118,7 +135,7 @@ test('fetchAllJobs waits Retry-After on a 429 and asks for the same page again',
 
 	assert.deepEqual(sleeps, [2000])
 	assert.deepEqual(
-		requests.map(r => new URL(r.url).searchParams.get('page')),
+		inSpain(requests).map(request => searchOf(request).page),
 		['1', '1']
 	)
 })
@@ -133,7 +150,37 @@ test('fetchAllJobs that fails partway hands over the pages it already read', asy
 	await assert.rejects(fetchAllJobs({ fetch, sleep: async () => {}, key: 'k' }), (error: unknown) => {
 		assert.ok(error instanceof PartialFetchError)
 		assert.equal(error.jobs.length, 5)
-		assert.match(error.message, /page 3 answered 503; saved the 5 jobs/)
+		assert.match(error.message, /ES page 3 answered 503; saved the 5 jobs/)
+		return true
+	})
+})
+
+test('fetchAllJobs reads Spain first, then each Latin American country without the worldwide jobs', async () => {
+	const oneJob = [page(1)]
+	const abroad = Object.fromEntries(LATIN_AMERICA.map(country => [country, oneJob]))
+	const { fetch, requests } = fakeFetch(oneJob, abroad)
+	const found = await fetchAllJobs({ fetch, sleep: async () => {}, key: 'k' })
+
+	const searches = requests.map(searchOf).filter(search => search.page === '1')
+	assert.deepEqual(
+		searches.map(search => search.country),
+		['ES', ...LATIN_AMERICA]
+	)
+	assert.equal(searches[0].exclude_worldwide, undefined)
+	for (const search of searches.slice(1)) assert.equal(search.exclude_worldwide, 'true', search.country)
+	for (const search of searches) {
+		assert.equal(search.sort, 'recent')
+		assert.equal(search.ai_training, 'hide')
+	}
+	assert.equal(found.length, 19)
+})
+
+test('a failure in a later search keeps every job read before it', async () => {
+	const { fetch } = fakeFetch([page(3), page(2)], { AR: [page(2), new Response(null, { status: 503 })] })
+	await assert.rejects(fetchAllJobs({ fetch, sleep: async () => {}, key: 'k' }), (error: unknown) => {
+		assert.ok(error instanceof PartialFetchError)
+		assert.equal(error.jobs.length, 7)
+		assert.match(error.message, /AR page 2 answered 503; saved the 7 jobs/)
 		return true
 	})
 })

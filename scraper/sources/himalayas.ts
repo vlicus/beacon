@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { LATIN_AMERICA } from '@lib/countries'
 import { LEVELS } from '@lib/schemas/job'
 import { SOURCES } from '@lib/sources'
 import { findTechnologies } from '@lib/technologies'
@@ -6,14 +7,20 @@ import { PartialFetchError, toText, type Source } from '@scraper/ingest'
 import { matchKey, placeOf } from '@scraper/ats/rules'
 import { normalizeSalary } from '@scraper/salary'
 
-// `country=ES` already keeps the jobs open to applicants in Spain, worldwide ones included. `sort=recent`
-// pages by date: the default order ranks by activity and shifts while we walk it. `ai_training=hide`
-// drops AI data-annotation and rating gigs, about 19 % of the feed on 2026-12-15, none of them dev jobs.
-const SEARCH_URL = 'https://himalayas.app/jobs/api/search?country=ES&sort=recent&ai_training=hide'
+// `sort=recent` pages by date: the default order ranks by activity and shifts while we walk it.
+// `ai_training=hide` drops AI data-annotation and rating gigs, about 19 % of the feed on 2026-12-15, none of
+// them dev jobs.
+const SEARCH_URL = 'https://himalayas.app/jobs/api/search?sort=recent&ai_training=hide'
+// `country=XX` keeps the jobs open to applicants in that country, worldwide ones included. Spain's search
+// reads the worldwide jobs; every other country leaves them out, or each would come back 19 times.
+const SEARCHES = [
+	{ country: 'ES', url: `${SEARCH_URL}&country=ES` },
+	...LATIN_AMERICA.map(country => ({ country, url: `${SEARCH_URL}&country=${country}&exclude_worldwide=true` }))
+]
 // The free key allows 60 requests a minute.
 const PAGE_GAP_MS = 1100
 const MAX_ATTEMPTS = 3
-// About 300 pages today; far past that means the feed never ends.
+// Per search. Spain had about 300 pages on 2026-12-21; far past that means the feed never ends.
 const MAX_PAGES = 1000
 
 /** Categories kept as tech. Jobs with no category are kept too. */
@@ -67,6 +74,12 @@ function isWanted(job: HimalayasJob) {
 }
 
 function toJobInput(job: HimalayasJob) {
+	const place = placeOf(
+		job.locationRestrictions.map(text => ({ text })),
+		'REMOTE'
+	)
+	// Places named, none of them known: no countries would read as worldwide and show it in every country.
+	if (job.locationRestrictions.length > 0 && place.countries.length === 0 && !place.openToSpain) return null
 	const description = toText(job.description)
 	return {
 		source: 'himalayas',
@@ -74,10 +87,7 @@ function toJobInput(job: HimalayasJob) {
 		title: job.title,
 		company: job.companyName,
 		location: job.locationRestrictions.join('; ') || null,
-		countries: placeOf(
-			job.locationRestrictions.map(text => ({ text })),
-			'REMOTE'
-		).countries,
+		countries: place.countries,
 		provinces: [],
 		match_key: matchKey(job.companyName, job.title),
 		// Himalayas asks for its applicationLink, unchanged, on every Apply button.
@@ -96,29 +106,35 @@ function toJobInput(job: HimalayasJob) {
 
 type Deps = { fetch: typeof fetch; sleep: (ms: number) => Promise<void>; key: string }
 
+type Search = (typeof SEARCHES)[number]
+
 /**
- * Walks every search page until an empty one. A short page can come before the end, so it doesn't stop.
- * A page that fails ends the walk with a PartialFetchError holding the pages already read.
+ * Walks each search, Spain first, page by page until an empty one. A short page can come before the end,
+ * so it doesn't stop. A page that fails ends the walk with a PartialFetchError holding every page already
+ * read, the earlier searches' included.
  */
 export async function fetchAllJobs(deps: Deps): Promise<unknown[]> {
 	const jobs: unknown[] = []
-	for (let page = 1; page <= MAX_PAGES; page++) {
-		let result: ReturnType<typeof normalize>
-		try {
-			result = normalize(await getPage(page, deps))
-		} catch (error) {
-			throw new PartialFetchError(jobs, error)
+	for (const search of SEARCHES) {
+		for (let page = 1; ; page++) {
+			if (page > MAX_PAGES) throw new Error(`Himalayas ${search.country}: no empty page after ${MAX_PAGES} pages`)
+			let result: ReturnType<typeof normalize>
+			try {
+				result = normalize(await getPage(search, page, deps))
+			} catch (error) {
+				throw new PartialFetchError(jobs, error)
+			}
+			if (result.received === 0) break
+			jobs.push(...result.jobs)
+			await deps.sleep(PAGE_GAP_MS)
 		}
-		if (result.received === 0) return jobs
-		jobs.push(...result.jobs)
-		await deps.sleep(PAGE_GAP_MS)
 	}
-	throw new Error(`Himalayas: no empty page after ${MAX_PAGES} pages`)
+	return jobs
 }
 
-async function getPage(page: number, { fetch, sleep, key }: Deps): Promise<unknown> {
+async function getPage(search: Search, page: number, { fetch, sleep, key }: Deps): Promise<unknown> {
 	for (let attempt = 1; ; attempt++) {
-		const res = await fetch(`${SEARCH_URL}&page=${page}`, {
+		const res = await fetch(`${search.url}&page=${page}`, {
 			headers: { Authorization: `Bearer ${key}` },
 			signal: AbortSignal.timeout(30_000)
 		})
@@ -129,7 +145,7 @@ async function getPage(page: number, { fetch, sleep, key }: Deps): Promise<unkno
 			await sleep(seconds * 1000)
 			continue
 		}
-		if (!res.ok) throw new Error(`Himalayas page ${page} answered ${res.status}`)
+		if (!res.ok) throw new Error(`Himalayas ${search.country} page ${page} answered ${res.status}`)
 		return res.json()
 	}
 }
