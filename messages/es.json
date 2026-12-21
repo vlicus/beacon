@@ -29,6 +29,7 @@
 		"clearTechs": "Quitar todas las tecnologías",
 		"provinceLabel": "Provincia",
 		"provincePlaceholder": "Busca provincia o ciudad",
+		"provinceSpainOnly": "Solo en España",
 		"provinceEmpty": "Ninguna provincia coincide",
 		"removeProvince": "Quitar {province}",
 		"moreProvinces": "+{count} más",

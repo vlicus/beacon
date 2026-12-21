@@ -29,6 +29,7 @@
 		"clearTechs": "Remove all technologies",
 		"provinceLabel": "Province",
 		"provincePlaceholder": "Search a province or city",
+		"provinceSpainOnly": "Spain only",
 		"provinceEmpty": "No province matches",
 		"removeProvince": "Remove {province}",
 		"moreProvinces": "+{count} more",

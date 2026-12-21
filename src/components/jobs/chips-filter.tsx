@@ -26,11 +26,12 @@ type Props<Item extends string> = {
 	}
 	/** The id of a note about the filter, read with the input. */
 	describedBy?: string
+	disabled?: boolean
 }
 
 /** A list filter with its picks as removable chips: technologies, provinces. Typing filters the list. */
 export function ChipsFilter<Item extends string>(context: Props<Item>) {
-	const { items, itemLabel, filter, value, onChange, texts, describedBy } = context
+	const { items, itemLabel, filter, value, onChange, texts, describedBy, disabled = false } = context
 	const id = useId()
 	const anchor = useComboboxAnchor()
 	const pick = usePickOnClose(value, onChange)
@@ -43,7 +44,7 @@ export function ChipsFilter<Item extends string>(context: Props<Item>) {
 		// 20rem to start from: two of these with the three selects make two even rows of three from 820 px. Below 20rem it shrinks.
 		<div className='grid grow basis-80 gap-1.5'>
 			<Label htmlFor={id}>{texts.label}</Label>
-			<Combobox multiple items={items} itemToStringLabel={itemLabel} filter={filter} {...pick}>
+			<Combobox multiple items={items} itemToStringLabel={itemLabel} filter={filter} disabled={disabled} {...pick}>
 				{/* The clear button keeps a column of its own, so chips that wrap never push it onto a line alone. */}
 				<Combobox.Chips ref={anchor} className='flex-nowrap'>
 					<div className='flex min-w-0 flex-1 flex-wrap items-center gap-1'>

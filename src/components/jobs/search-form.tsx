@@ -55,7 +55,7 @@ export function SearchForm(context: Props) {
 	const countryItems = countryOptions(useLocale()).map(option => ({ value: option.id, label: option.label }))
 
 	// The cookie keeps the choice for the next visit, Spain included, so the proxy stops going by the IP. Outside Spain
-	// every job is remote and the provinces are Spain's, so those two filters go.
+	// every job is remote and the provinces are Spain's, so those two filters are emptied.
 	function pickCountry(country: LatinAmericaId | null) {
 		document.cookie = `${COUNTRY_COOKIE}=${country ?? 'ES'}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`
 		apply({ country: country ?? undefined, province: [], mode: [] })
@@ -101,6 +101,17 @@ export function SearchForm(context: Props) {
 	const showsRemote = filters.mode.length === 0 || filters.mode.includes('REMOTE')
 	let provinceNote
 	if (!filters.country && filters.province.length > 0 && showsRemote) provinceNote = `${id}-province-note`
+
+	// Outside Spain both filters stay in place, fixed: every job is remote, and the provinces are Spain's.
+	const outsideSpain = Boolean(filters.country)
+	let modeValue = modePick.value
+	let provinceValue = filters.province
+	let provincePlaceholder = t('provincePlaceholder')
+	if (outsideSpain) {
+		modeValue = ['REMOTE']
+		provinceValue = []
+		provincePlaceholder = t('provinceSpainOnly')
+	}
 
 	return (
 		<form role='search' onSubmit={search} className='grid gap-3'>
@@ -148,43 +159,42 @@ export function SearchForm(context: Props) {
 					</Select>
 				</div>
 
-				<Render.Else value={filters.country}>
-					<ChipsFilter
-						items={PROVINCE_IDS}
-						// In Spanish in both languages: the names the reader knows them by.
-						itemLabel={(province: ProvinceId) => PROVINCES[province].label}
-						filter={provinceMatches}
-						value={filters.province}
-						onChange={province => apply({ province })}
-						texts={{
-							label: t('provinceLabel'),
-							placeholder: t('provincePlaceholder'),
-							empty: t('provinceEmpty'),
-							clear: t('clearProvinces'),
-							remove: province => t('removeProvince', { province }),
-							more: count => t('moreProvinces', { count })
-						}}
-						describedBy={provinceNote}
-					/>
+				<ChipsFilter
+					items={PROVINCE_IDS}
+					// In Spanish in both languages: the names the reader knows them by.
+					itemLabel={(province: ProvinceId) => PROVINCES[province].label}
+					filter={provinceMatches}
+					value={provinceValue}
+					onChange={province => apply({ province })}
+					disabled={outsideSpain}
+					texts={{
+						label: t('provinceLabel'),
+						placeholder: provincePlaceholder,
+						empty: t('provinceEmpty'),
+						clear: t('clearProvinces'),
+						remove: province => t('removeProvince', { province }),
+						more: count => t('moreProvinces', { count })
+					}}
+					describedBy={provinceNote}
+				/>
 
-					<div className='grid gap-1.5'>
-						<Label htmlFor={`${id}-mode`}>{t('workModeLabel')}</Label>
-						<Select multiple {...modePick}>
-							<Select.Trigger id={`${id}-mode`} className='cursor-pointer w-44'>
-								<Select.Value>{(modes: WorkMode[]) => modeText(modes)}</Select.Value>
-							</Select.Trigger>
-							<Select.Content>
-								<Select.Group>
-									{WORK_MODES.map(mode => (
-										<Select.Item key={mode} value={mode}>
-											{t(`workMode.${mode}`)}
-										</Select.Item>
-									))}
-								</Select.Group>
-							</Select.Content>
-						</Select>
-					</div>
-				</Render.Else>
+				<div className='grid gap-1.5'>
+					<Label htmlFor={`${id}-mode`}>{t('workModeLabel')}</Label>
+					<Select multiple {...modePick} value={modeValue} disabled={outsideSpain}>
+						<Select.Trigger id={`${id}-mode`} className='cursor-pointer w-44'>
+							<Select.Value>{(modes: WorkMode[]) => modeText(modes)}</Select.Value>
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Group>
+								{WORK_MODES.map(mode => (
+									<Select.Item key={mode} value={mode}>
+										{t(`workMode.${mode}`)}
+									</Select.Item>
+								))}
+							</Select.Group>
+						</Select.Content>
+					</Select>
+				</div>
 			</div>
 
 			{/* What: the job itself. A row of its own, so picking a country never moves these. */}
