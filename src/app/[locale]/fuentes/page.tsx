@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { getFormatter, getTranslations } from 'next-intl/server'
 import { SourcesDetail } from '@components/jobs/sources-status'
+import { EmailLink } from '@components/layout/email-link'
 import { SiteFooter } from '@components/layout/site-footer'
 import { CONTACT } from '@lib/contact'
 import { SOURCE_IDS, SOURCES } from '@lib/sources'
@@ -78,10 +79,15 @@ export default async function SourcesPage() {
 					<p className='mt-3 text-pretty'>
 						{t.rich('takedown', {
 							email: CONTACT.email,
+							// One span, so a line break never parts the address from its copy button.
 							mail: chunks => (
-								<a href={`mailto:${CONTACT.email}`} className={LINK}>
-									{chunks}
-								</a>
+								<span className='whitespace-nowrap'>
+									<EmailLink
+										className={LINK}
+										buttonClassName='inline-flex size-6 items-center justify-center rounded-sm align-middle outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'>
+										{chunks}
+									</EmailLink>
+								</span>
 							)
 						})}
 					</p>

@@ -45,6 +45,12 @@ test('footer: every link has an accessible name', () => {
 	}
 })
 
+test('footer: a named button copies the email, and a status region says whether it worked', () => {
+	// A mailto link does nothing where no mail app is set up, as with webmail on Windows.
+	assert.match(html, new RegExp(`<button type="button" aria-label="${es.Footer.copyEmail}"`))
+	assert.match(html, /role="status"/)
+})
+
 test('footer: external links open in a new tab and say so', () => {
 	for (const href of [CONTACT.linkedin, CONTACT.github]) {
 		assert.match(anchorTo(href), /target="_blank"/)

@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react'
 import { useTranslations } from 'next-intl'
+import { EmailLink } from '@components/layout/email-link'
 import Icon from '@components/ui/icon'
 import { Link } from '@i18n/navigation'
 import { CONTACT } from '@lib/contact'
@@ -28,10 +29,11 @@ export function FooterLinks() {
 			<span className='hidden sm:inline'>{t('madeBy', { name: CONTACT.name })}</span>
 			<span className='sm:hidden'>{CONTACT.name}</span>
 			<Dot />
-			<a href={`mailto:${CONTACT.email}`} aria-label={t('emailLabel', { email: CONTACT.email })} className={LINK}>
+			{/* No copy button on phones: they nearly always have a mail app, and a long press on the link copies the address. */}
+			<EmailLink aria-label={t('emailLabel', { email: CONTACT.email })} className={LINK} buttonClassName={cn(LINK, 'hidden sm:inline-flex')}>
 				<span className='hidden sm:inline'>{CONTACT.email}</span>
 				<span className='sm:hidden'>{t('email')}</span>
-			</a>
+			</EmailLink>
 			<Dot />
 			<a
 				href={CONTACT.linkedin}

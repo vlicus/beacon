@@ -150,6 +150,9 @@
 		"madeBy": "Hecho por {name}",
 		"email": "Email",
 		"emailLabel": "Enviar un email a {email}",
+		"copyEmail": "Copiar el email",
+		"emailCopied": "Email copiado",
+		"copyEmailFailed": "No se pudo copiar el email",
 		"linkedinLabel": "{name} en LinkedIn",
 		"githubLabel": "El código de Beacon en GitHub"
 	}
