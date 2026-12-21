@@ -22,6 +22,8 @@ const PAGE_GAP_MS = 1100
 const MAX_ATTEMPTS = 3
 // Per search. Spain had about 300 pages on 2026-12-21; far past that means the feed never ends.
 const MAX_PAGES = 1000
+// A run takes 65-70 min. Stopped by ingest.yml's 120 min instead, it would save nothing and log nothing.
+const TIME_LIMIT_MS = 95 * 60 * 1000
 
 /** Categories kept as tech. Jobs with no category are kept too. */
 const TECH_CATEGORIES = new Set(SOURCES.himalayas.techCategories)
@@ -104,20 +106,25 @@ function toJobInput(job: HimalayasJob) {
 	}
 }
 
-type Deps = { fetch: typeof fetch; sleep: (ms: number) => Promise<void>; key: string }
+type Deps = { fetch: typeof fetch; sleep: (ms: number) => Promise<void>; key: string; now: () => number; deadline: number }
 
 type Search = (typeof SEARCHES)[number]
 
 /**
  * Walks each search, Spain first, page by page until an empty one. A short page can come before the end,
- * so it doesn't stop. A page that fails ends the walk with a PartialFetchError holding every page already
- * read, the earlier searches' included.
+ * so it doesn't stop. A page that fails, the time limit or a search that never ends stops the walk with a
+ * PartialFetchError holding every page already read, the earlier searches' included.
  */
 export async function fetchAllJobs(deps: Deps): Promise<unknown[]> {
 	const jobs: unknown[] = []
 	for (const search of SEARCHES) {
 		for (let page = 1; ; page++) {
-			if (page > MAX_PAGES) throw new Error(`Himalayas ${search.country}: no empty page after ${MAX_PAGES} pages`)
+			if (page > MAX_PAGES) {
+				throw new PartialFetchError(jobs, new Error(`Himalayas ${search.country}: no empty page after ${MAX_PAGES} pages`))
+			}
+			if (deps.now() >= deps.deadline) {
+				throw new PartialFetchError(jobs, new Error(`Himalayas stopped at its time limit before ${search.country} page ${page}`))
+			}
 			let result: ReturnType<typeof normalize>
 			try {
 				result = normalize(await getPage(search, page, deps))
@@ -156,6 +163,8 @@ export const himalayas: Source = {
 		fetchAllJobs({
 			fetch,
 			sleep: ms => new Promise(resolve => setTimeout(resolve, ms)),
-			key: runtime.himalayasKey
+			key: runtime.himalayasKey,
+			now: Date.now,
+			deadline: Date.now() + TIME_LIMIT_MS
 		})
 }

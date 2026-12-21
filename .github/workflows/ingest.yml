@@ -21,9 +21,9 @@ jobs:
   ingest:
     runs-on: ubuntu-latest
     # The sources run at once: a full Himalayas pass, Spain and the 18 Latin American countries, is ~2,750
-    # pages at about one a second, just over an hour, and each company board system reads its companies at one
-    # request a second.
-    timeout-minutes: 90
+    # pages at about 1.4 s each, 65-70 min, and each company board system reads its companies at one request a
+    # second. Himalayas stops itself at 95 min, so what it read is still saved before this limit.
+    timeout-minutes: 120
     steps:
       # Pinned to commits: this job holds the key that writes to the database.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
