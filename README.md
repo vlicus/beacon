@@ -4,7 +4,7 @@ Tech jobs you can apply to from Spain, remote, hybrid and on-site, with filters 
 
 **Live:** [beacon-radar-ai.vercel.app](https://beacon-radar-ai.vercel.app), in English and Spanish.
 
-Beacon lists tech jobs open to applicants in Spain from two kinds of source: [Himalayas](https://himalayas.app), and the job boards of hundreds of companies on eight hiring systems (Ashby, Greenhouse, SmartRecruiters, Teamtailor, Workable, Recruitee, Lever and BambooHR). You filter by technology, work mode, province, seniority, posting date and minimum salary. Every filter is part of the URL, so a search can be bookmarked, shared, or written by someone else.
+Beacon lists tech jobs open to applicants in Spain and Latin America from two kinds of source: [Himalayas](https://himalayas.app), and the job boards of hundreds of companies on eight hiring systems (Ashby, Greenhouse, SmartRecruiters, Teamtailor, Workable, Recruitee, Lever and BambooHR). You filter by country, technology, work mode, province, seniority, posting date and minimum salary; outside Spain every job is remote. Every filter is part of the URL, so a search can be bookmarked, shared, or written by someone else.
 
 That last part is what the **Use Beacon with your AI** page (`/ai`) is for. It gives you a text to paste into your own AI chat (Claude, ChatGPT, Gemini…) along with your CV, and the AI answers with a Beacon link that has your filters set. Beacon itself never calls an AI and never sees your CV.
 

@@ -1,7 +1,7 @@
 {
 	"Metadata": {
-		"title": "Tech jobs open to Spain | Beacon",
-		"description": "Tech jobs open to Spain, remote, hybrid and on-site, with filters for technology, work mode, province, level, date and salary.",
+		"title": "Tech jobs open to Spain and Latin America | Beacon",
+		"description": "Tech jobs open to Spain and Latin America: remote, plus hybrid and on-site in Spain. Filter by country, technology, work mode, province, level, date and salary.",
 		"ogImageAlt": "The Beacon logo: a lighthouse whose beam crosses the word BEACON, above the sea"
 	},
 	"Header": {
@@ -13,8 +13,8 @@
 		"darkTheme": "Dark theme"
 	},
 	"Home": {
-		"title": "Tech jobs open to Spain: remote, hybrid and on-site",
-		"subtitle": "Fresh jobs from Himalayas and from the job boards of hundreds of companies, updated twice a day. Filter by technology, work mode, province, level, date and salary."
+		"title": "Tech jobs open to Spain and Latin America",
+		"subtitle": "Fresh jobs from Himalayas and from the job boards of hundreds of companies, updated twice a day: remote, plus hybrid and on-site in Spain. Filter by country, technology, work mode, province, level, date and salary."
 	},
 	"Jobs": {
 		"searchLabel": "Search jobs",
@@ -107,7 +107,7 @@
 		"metaTitle": "Use Beacon with your AI",
 		"metaDescription": "Your AI reads your CV and gives you a Beacon link with the right filters. Beacon never sees your CV.",
 		"title": "Use Beacon with your AI",
-		"intro": "Your AI reads your CV and gives you a link to Beacon with the filters already set: technology, level, work mode, province and salary. Beacon never sees your CV: it stays in your chat.",
+		"intro": "Your AI reads your CV and gives you a link to Beacon with the filters already set: country, technology, level, work mode, province and salary. Beacon never sees your CV: it stays in your chat.",
 		"stepsTitle": "How it works",
 		"steps": {
 			"open": "Open your AI chat: Claude, ChatGPT, Gemini or another.",
@@ -131,7 +131,7 @@
 			"place": "Add the city you live in and whether you want remote, hybrid or on-site work, if you want the link to filter by them.",
 			"salary": "Add the salary you want, if you want the link to filter by it."
 		},
-		"prompt": "Read the CV I attach or paste below and build a link to Beacon, a list of tech jobs open to Spain, remote, hybrid and on-site, with the filters that fit me.\n\nRules:\n1. tech: up to 10 technologies from my CV, using only these ids, written exactly like this: {techIds}. Leave out anything that is not on the list.\n2. level: 1 or 2 of these values: {levels}. Less than 2 years of professional experience: JUNIOR. From 2 to 5 years: MID. More than 5 years: SENIOR. If I lead people or teams: LEAD.\n3. mode: only if my CV or I say which work mode I prefer, 1 or 2 of these values: {modes}. REMOTE is remote, HYBRID hybrid and ONSITE on-site. Otherwise leave it out.\n4. province: only if my CV or I say where I live in Spain, the id of that province, from this list, written exactly like this: {provinceIds}. Otherwise leave it out.\n5. salary: only if my CV or I give a figure, as whole gross euros a year with no separators (for example 50000). Otherwise leave it out.\n6. Use no other parameter: no q, since or source.\n\nSeparate values with commas and no spaces. Reply only with the link, like this example:\n{baseUrl}?tech=react,typescript&level=SENIOR&mode=HYBRID&province=madrid&salary=50000\nand then one line explaining what you chose. If you are Gemini, write the link inside a code block, so it doesn't turn into a Google search."
+		"prompt": "Read the CV I attach or paste below and build a link to Beacon, a list of tech jobs open to Spain and Latin America (remote, plus hybrid and on-site in Spain), with the filters that fit me.\n\nRules:\n1. tech: up to 10 technologies from my CV, using only these ids, written exactly like this: {techIds}. Leave out anything that is not on the list.\n2. level: 1 or 2 of these values: {levels}. Less than 2 years of professional experience: JUNIOR. From 2 to 5 years: MID. More than 5 years: SENIOR. If I lead people or teams: LEAD.\n3. country: only if my CV or I say I live in Latin America, the code of that country, from this list, written exactly like this: {countryIds}. If I live in Spain or it isn't said, leave it out.\n4. mode: only if my CV or I say which work mode I prefer, 1 or 2 of these values: {modes}. REMOTE is remote, HYBRID hybrid and ONSITE on-site. Otherwise, or if you set country (outside Spain every job is remote), leave it out.\n5. province: only if my CV or I say where I live in Spain, the id of that province, from this list, written exactly like this: {provinceIds}. Otherwise leave it out.\n6. salary: only if my CV or I give a figure, as whole gross euros a year with no separators (for example 50000). Otherwise leave it out.\n7. Use no other parameter: no q, since or source.\n\nSeparate values with commas and no spaces. Reply only with the link, like this example:\n{baseUrl}?tech=react,typescript&level=SENIOR&mode=HYBRID&province=madrid&salary=50000\nand then one line explaining what you chose. If you are Gemini, write the link inside a code block, so it doesn't turn into a Google search."
 	},
 	"SourcesPage": {
 		"metaTitle": "Where the jobs come from",
@@ -139,7 +139,7 @@
 		"title": "Sources",
 		"intro": "Where Beacon's jobs come from, and how to ask for one to be taken down.",
 		"originTitle": "Where they come from",
-		"origin": "Twice a day, Beacon reads the tech jobs open to Spain from <himalayas>Himalayas</himalayas> and from the job boards of hundreds of companies, which publish through {count} hiring systems: {systems}. Every job links to the original, unchanged, and says where it comes from.",
+		"origin": "Twice a day, Beacon reads the tech jobs on <himalayas>Himalayas</himalayas> open to Spain and Latin America, and those open to Spain on the job boards of hundreds of companies, which publish through {count} hiring systems: {systems}. Every job links to the original, unchanged, and says where it comes from.",
 		"statusTitle": "Status of each source",
 		"companiesTitle": "The list of companies",
 		"companies": "The companies come from the <list>StoreSignal ATS job boards directory</list>, under the <license>CC BY 4.0</license> license. Beacon does not use all of it: every week it goes through the list and keeps the companies with tech jobs open to Spain.",

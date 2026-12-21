@@ -1,7 +1,7 @@
 {
 	"Metadata": {
-		"title": "Ofertas de tecnología abiertas a España | Beacon",
-		"description": "Ofertas de tecnología abiertas a España, en remoto, híbridas y presenciales, con filtros por tecnología, modalidad, provincia, nivel, fecha y salario.",
+		"title": "Ofertas de tecnología abiertas a España y Latinoamérica | Beacon",
+		"description": "Ofertas de tecnología abiertas a España y Latinoamérica: en remoto, y en España también híbridas y presenciales. Filtra por país, tecnología, modalidad, provincia, nivel, fecha y salario.",
 		"ogImageAlt": "El logo de Beacon: un faro cuyo haz cruza la palabra BEACON, sobre el mar"
 	},
 	"Header": {
@@ -13,8 +13,8 @@
 		"darkTheme": "Tema oscuro"
 	},
 	"Home": {
-		"title": "Ofertas de tecnología abiertas a España: en remoto, híbridas y presenciales",
-		"subtitle": "Ofertas recientes de Himalayas y de las webs de empleo de cientos de empresas, actualizadas dos veces al día. Filtra por tecnología, modalidad, provincia, nivel, fecha y salario."
+		"title": "Ofertas de tecnología abiertas a España y Latinoamérica",
+		"subtitle": "Ofertas recientes de Himalayas y de las webs de empleo de cientos de empresas, actualizadas dos veces al día: en remoto, y en España también híbridas y presenciales. Filtra por país, tecnología, modalidad, provincia, nivel, fecha y salario."
 	},
 	"Jobs": {
 		"searchLabel": "Buscar ofertas",
@@ -107,7 +107,7 @@
 		"metaTitle": "Usa Beacon con tu IA",
 		"metaDescription": "Tu IA lee tu CV y te da un enlace a Beacon con los filtros adecuados. Beacon nunca ve tu CV.",
 		"title": "Usa Beacon con tu IA",
-		"intro": "Tu IA lee tu CV y te devuelve un enlace a Beacon con los filtros ya puestos: tecnología, nivel, modalidad, provincia y salario. Beacon nunca ve tu CV: se queda en tu chat.",
+		"intro": "Tu IA lee tu CV y te devuelve un enlace a Beacon con los filtros ya puestos: país, tecnología, nivel, modalidad, provincia y salario. Beacon nunca ve tu CV: se queda en tu chat.",
 		"stepsTitle": "Cómo funciona",
 		"steps": {
 			"open": "Abre el chat de tu IA: Claude, ChatGPT, Gemini u otra.",
@@ -131,7 +131,7 @@
 			"place": "Pon la ciudad donde vives y si prefieres trabajar en remoto, híbrido o presencial, si quieres que el enlace filtre por ellos.",
 			"salary": "Indica el salario que buscas, si quieres que el enlace filtre por él."
 		},
-		"prompt": "Lee el CV que te adjunto o pego abajo y crea un enlace a Beacon, una lista de ofertas de tecnología abiertas a España, en remoto, híbridas y presenciales, con los filtros que encajan conmigo.\n\nReglas:\n1. tech: hasta 10 tecnologías de mi CV, usando solo estos ids y escritos tal cual: {techIds}. Deja fuera lo que no esté en la lista.\n2. level: 1 o 2 de estos valores: {levels}. Menos de 2 años de experiencia profesional: JUNIOR. De 2 a 5 años: MID. Más de 5 años: SENIOR. Si dirijo personas o equipos: LEAD.\n3. mode: solo si mi CV o yo decimos qué modalidad prefiero, 1 o 2 de estos valores: {modes}. REMOTE es en remoto, HYBRID híbrido y ONSITE presencial. Si no, no lo pongas.\n4. province: solo si mi CV o yo decimos dónde vivo en España, el id de esa provincia, de esta lista y escrito tal cual: {provinceIds}. Si no, no lo pongas.\n5. salary: solo si mi CV o yo damos una cifra, en euros brutos al año, sin puntos ni espacios (por ejemplo 50000). Si no, no lo pongas.\n6. No uses ningún otro parámetro: ni q, ni since, ni source.\n\nSepara los valores con comas y sin espacios. Responde solo con el enlace, como en este ejemplo:\n{baseUrl}?tech=react,typescript&level=SENIOR&mode=HYBRID&province=madrid&salary=50000\ny después una línea que explique qué elegiste. Si eres Gemini, escribe el enlace dentro de un bloque de código, para que no se convierta en una búsqueda de Google."
+		"prompt": "Lee el CV que te adjunto o pego abajo y crea un enlace a Beacon, una lista de ofertas de tecnología abiertas a España y Latinoamérica (en remoto, y en España también híbridas y presenciales), con los filtros que encajan conmigo.\n\nReglas:\n1. tech: hasta 10 tecnologías de mi CV, usando solo estos ids y escritos tal cual: {techIds}. Deja fuera lo que no esté en la lista.\n2. level: 1 o 2 de estos valores: {levels}. Menos de 2 años de experiencia profesional: JUNIOR. De 2 a 5 años: MID. Más de 5 años: SENIOR. Si dirijo personas o equipos: LEAD.\n3. country: solo si mi CV o yo decimos que vivo en Latinoamérica, el código de ese país, de esta lista y escrito tal cual: {countryIds}. Si vivo en España o no se sabe, no lo pongas.\n4. mode: solo si mi CV o yo decimos qué modalidad prefiero, 1 o 2 de estos valores: {modes}. REMOTE es en remoto, HYBRID híbrido y ONSITE presencial. Si no, o si pones country (fuera de España todas son en remoto), no lo pongas.\n5. province: solo si mi CV o yo decimos dónde vivo en España, el id de esa provincia, de esta lista y escrito tal cual: {provinceIds}. Si no, no lo pongas.\n6. salary: solo si mi CV o yo damos una cifra, en euros brutos al año, sin puntos ni espacios (por ejemplo 50000). Si no, no lo pongas.\n7. No uses ningún otro parámetro: ni q, ni since, ni source.\n\nSepara los valores con comas y sin espacios. Responde solo con el enlace, como en este ejemplo:\n{baseUrl}?tech=react,typescript&level=SENIOR&mode=HYBRID&province=madrid&salary=50000\ny después una línea que explique qué elegiste. Si eres Gemini, escribe el enlace dentro de un bloque de código, para que no se convierta en una búsqueda de Google."
 	},
 	"SourcesPage": {
 		"metaTitle": "Fuentes de las ofertas",
@@ -139,7 +139,7 @@
 		"title": "Fuentes",
 		"intro": "De dónde salen las ofertas de Beacon y cómo pedir que se retire una.",
 		"originTitle": "De dónde salen",
-		"origin": "Beacon lee dos veces al día las ofertas de tecnología abiertas a España de <himalayas>Himalayas</himalayas> y de las webs de empleo de cientos de empresas, que publican en {count} sistemas de selección: {systems}. Cada oferta enlaza a la original sin tocarla y dice de dónde viene.",
+		"origin": "Beacon lee dos veces al día las ofertas de tecnología de <himalayas>Himalayas</himalayas> abiertas a España y Latinoamérica, y las abiertas a España de las webs de empleo de cientos de empresas, que publican en {count} sistemas de selección: {systems}. Cada oferta enlaza a la original sin tocarla y dice de dónde viene.",
 		"statusTitle": "Estado de cada fuente",
 		"companiesTitle": "La lista de empresas",
 		"companies": "Las empresas salen del <list>StoreSignal ATS job boards directory</list>, con licencia <license>CC BY 4.0</license>. Beacon no la usa entera: cada semana la repasa y se queda con las empresas que tienen ofertas de tecnología abiertas a España.",

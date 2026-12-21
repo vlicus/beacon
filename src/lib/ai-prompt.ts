@@ -1,3 +1,4 @@
+import { LATIN_AMERICA } from '@lib/countries'
 import { PROVINCE_IDS } from '@lib/provinces'
 import { LEVELS, WORK_MODES } from '@lib/schemas/job'
 import { TECH_IDS } from '@lib/technologies'
@@ -10,6 +11,7 @@ export function aiPromptValues(origin: string) {
 		techIds: TECH_IDS.join(', '),
 		levels: LEVELS.join(', '),
 		modes: WORK_MODES.join(', '),
-		provinceIds: PROVINCE_IDS.join(', ')
+		provinceIds: PROVINCE_IDS.join(', '),
+		countryIds: LATIN_AMERICA.join(', ')
 	}
 }
