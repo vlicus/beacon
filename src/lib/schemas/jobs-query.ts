@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { LATIN_AMERICA } from '@lib/countries'
 import { PROVINCE_IDS } from '@lib/provinces'
 import { LEVELS, SourceIdSchema, WORK_MODES, type Job } from '@lib/schemas/job'
 import { TECH_IDS } from '@lib/technologies'
@@ -44,6 +45,13 @@ export const JobsQuerySchema = z.object({
 	/** At least this many EUR a year. */
 	salary: z.coerce.number().int().min(1).max(1_000_000).optional().catch(undefined),
 	source: SourceIdSchema.optional().catch(undefined),
+	/** A Latin American country. Spain is no country, so / and /?country=ES are the same URL and cache entry. */
+	country: z
+		.string()
+		.transform(value => value.toUpperCase())
+		.pipe(z.enum(LATIN_AMERICA))
+		.optional()
+		.catch(undefined),
 	page: z.coerce.number().int().min(1).max(MAX_PAGE).catch(1)
 })
 

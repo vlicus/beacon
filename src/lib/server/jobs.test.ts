@@ -89,6 +89,7 @@ test('queryJobs passes every filter to search_jobs and asks for one row more tha
 			since: 'WEEK',
 			salary: 50000,
 			source: 'himalayas',
+			country: 'MX',
 			page: 3
 		},
 		now
@@ -107,6 +108,7 @@ test('queryJobs passes every filter to search_jobs and asks for one row more tha
 		published_since: '2026-12-08T12:00:00.000Z',
 		min_salary_eur: 50000,
 		source_id: 'himalayas',
+		country_code: 'MX',
 		page_offset: 2 * PAGE_SIZE,
 		page_limit: PAGE_SIZE + 1
 	})
@@ -116,7 +118,7 @@ test('queryJobs passes every filter to search_jobs and asks for one row more tha
 	assert.equal(page.has_more, true)
 })
 
-test('queryJobs without filters sends empty ones, and a short page has no more', async () => {
+test('queryJobs without filters sends empty ones and Spain, and a short page has no more', async () => {
 	const { db, bodies } = fakeDb(jobs(PAGE_SIZE))
 	const page = await queryJobs(db, JobsQuerySchema.parse({}))
 
@@ -129,6 +131,7 @@ test('queryJobs without filters sends empty ones, and a short page has no more',
 		published_since: null,
 		min_salary_eur: null,
 		source_id: null,
+		country_code: 'ES',
 		page_offset: 0,
 		page_limit: PAGE_SIZE + 1
 	})
@@ -168,6 +171,7 @@ test('countJobs sends the list filters without a limit, and returns the total Po
 		published_since: '2026-12-08T12:00:00.000Z',
 		min_salary_eur: 50000,
 		source_id: 'himalayas',
+		country_code: 'ES',
 		page_offset: 0,
 		// SQL's LIMIT ALL: every match, not one page.
 		page_limit: null

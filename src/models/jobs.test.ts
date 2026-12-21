@@ -39,6 +39,17 @@ test('an unknown work mode or province works as no filter', () => {
 	assert.deepEqual(query.province, [])
 })
 
+test('JobsQuerySchema reads a Latin American country in any case, and Spain or any other as no country', () => {
+	assert.equal(JobsQuerySchema.parse({ country: 'mx' }).country, 'MX')
+	// Spain is no country, so / and /?country=ES are the same URL and the same cache entry.
+	for (const country of ['ES', 'BR', 'xx']) assert.equal(JobsQuerySchema.parse({ country }).country, undefined, country)
+})
+
+test('Jobs.toQuery writes the country right after the search, and nothing for Spain', () => {
+	assert.equal(Jobs.toQuery(JobFiltersSchema.parse({ q: 'dev', country: 'mx', tech: 'react' })), 'q=dev&country=MX&tech=react')
+	assert.equal(Jobs.toQuery(JobFiltersSchema.parse({ country: 'ES', tech: 'react' })), 'tech=react')
+})
+
 test('Jobs.toQuery writes the same filters as the same URL, with readable commas', () => {
 	const filters = JobFiltersSchema.parse({
 		tech: 'typescript,react',
