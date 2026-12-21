@@ -1,7 +1,8 @@
 import { queryOptions as createQueryOptions } from '@tanstack/react-query'
-import type { ScraperLog, SourcesResponse } from '@lib/schemas/scraper-log'
 import { SOURCE_IDS, type SourceId } from '@lib/sources'
 import $fetch from '@utils/fetch'
+
+import type { ScraperLog, SourcesResponse } from '@lib/schemas/scraper-log'
 
 // Everything the browser asks about the job sources goes through here.
 
