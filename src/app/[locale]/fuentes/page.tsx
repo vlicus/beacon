@@ -63,6 +63,7 @@ export default async function SourcesPage() {
 					<div className='mt-3'>
 						<SourcesDetail />
 					</div>
+					<p className='mt-3 text-sm text-pretty text-muted-foreground'>{t('statusNote')}</p>
 				</section>
 
 				<section aria-labelledby='sources-companies' className='mt-10 max-w-2xl'>

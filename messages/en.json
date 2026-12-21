@@ -99,8 +99,9 @@
 	},
 	"Sources": {
 		"label": "Source status",
-		"boards": "Company job boards",
+		"all": "Sources",
 		"updated": "<link>{source}</link>: {count, plural, one {# job} other {# jobs}}, updated {time}",
+		"allUpdated": "<link>{source}</link> updated {time}",
 		"failed": "<link>{source}</link>: last update failed {time}"
 	},
 	"AiPage": {
@@ -141,6 +142,7 @@
 		"originTitle": "Where they come from",
 		"origin": "Twice a day, Beacon reads the tech jobs on <himalayas>Himalayas</himalayas> open to Spain and Latin America, and those open to Spain on the job boards of hundreds of companies, which publish through {count} hiring systems: {systems}. Every job links to the original, unchanged, and says where it comes from.",
 		"statusTitle": "Status of each source",
+		"statusNote": "Each number is the jobs that source read in its last update, from every country. Not all of them show in your search: some are for another country and some repeat another source’s.",
 		"companiesTitle": "The list of companies",
 		"companies": "The companies come from the <list>StoreSignal ATS job boards directory</list>, under the <license>CC BY 4.0</license> license. Beacon does not use all of it: every week it goes through the list and keeps the companies with tech jobs open to Spain.",
 		"takedownTitle": "Taking jobs down",

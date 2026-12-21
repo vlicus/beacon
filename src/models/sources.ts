@@ -14,35 +14,28 @@ function queryOptions() {
 	})
 }
 
-/** One line of the status: a source, or the company boards of every system together. */
-export type RunSummary = { key: SourceId | 'boards'; failed: boolean; count: number; startedAt: string }
+/** One line of the status: a source, or every source together ('all', whose count the home page does not show). */
+export type RunSummary = { key: SourceId | 'all'; failed: boolean; count: number; startedAt: string }
 
 function summaryOf(run: ScraperLog): RunSummary {
 	return { key: run.source, failed: run.status === 'error', count: run.jobs_upserted, startedAt: run.started_at }
 }
 
 /**
- * The status line's runs. Himalayas stays as it is; the company boards of the eight systems fold into one line that
- * fails if any of them failed, counts all their jobs and says when the system most behind ran. A line with no runs is left out.
+ * The home page's status: every source in one line that fails if any of them failed and says when the source most
+ * behind ran. No count: the sources count the jobs they read, of every country, not the ones a reader sees. No runs, no line.
  */
 function summarize(runs: ScraperLog[]): RunSummary[] {
-	const summaries: RunSummary[] = []
-
-	const himalayas = runs.find(run => run.source === 'himalayas')
-	if (himalayas) summaries.push(summaryOf(himalayas))
-
-	const boards = runs.filter(run => run.source !== 'himalayas')
-	if (boards.length > 0) {
-		const oldest = [...boards].sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at))[0]
-		summaries.push({
-			key: 'boards',
-			failed: boards.some(run => run.status === 'error'),
-			count: boards.reduce((total, run) => total + run.jobs_upserted, 0),
+	if (runs.length === 0) return []
+	const oldest = [...runs].sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at))[0]
+	return [
+		{
+			key: 'all',
+			failed: runs.some(run => run.status === 'error'),
+			count: runs.reduce((total, run) => total + run.jobs_upserted, 0),
 			startedAt: oldest.started_at
-		})
-	}
-
-	return summaries
+		}
+	]
 }
 
 /** The sources page's runs: one line per source that has run, in the order of SOURCE_IDS. */

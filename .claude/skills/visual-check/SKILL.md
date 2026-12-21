@@ -87,7 +87,7 @@ Take the value before and after the interaction (or on each page) and report the
 - Anything wider than the viewport at 320 px (horizontal scroll).
 - Colours that do not follow the theme. The semantic classes (`text-primary`, `text-muted-foreground`, `bg-destructive`, `border-border`) switch through the CSS variables in `globals.css`. A palette class (`text-cyan-300`) or a literal hex does not, and needs a `dark:` counterpart.
 - The primary colour changes with the theme: blue `#1d4ed8` in light, cyan `#06b6d4` in dark. Anything in `text-primary`, such as the date of a job from the last 24 hours, must read well in both.
-- Layout shift when something finishes loading: the skeleton is replaced by the list, and the source status line fills its reserved line and can wrap onto more on a phone.
+- Layout shift when something finishes loading: the skeleton is replaced by the list, and the source status fills its reserved line.
 - Hover and focus states: tab to the element and check that the focus ring is visible in both themes.
 - With "reduce motion" on (`reducedMotion: "reduce"` in Playwright), the skeleton does not pulse, the Sheet does not slide, and nothing stays invisible at its animation start state.
 - The round "N" button in the bottom-left corner is the Next.js dev indicator, not part of the page.

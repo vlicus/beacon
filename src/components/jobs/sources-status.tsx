@@ -12,12 +12,12 @@ import Sources, { type RunSummary } from '@models/sources'
 import cn from '@utils/cn'
 
 type StatusProps = {
-	/** One line per source, for the sources page, instead of Himalayas and the company boards together. */
+	/** One line per source, for the sources page, instead of every source together. */
 	perSource?: boolean
 }
 
 /**
- * When each source last updated: Himalayas and the company boards together, or one line per source on the sources page. It
+ * When the sources last updated: all together on the home page, or one line per source on the sources page. It
  * keeps a stalled ingestion in view (say, the token that starts the ingest expired). While it loads it shows placeholder
  * lines; if it fails, nothing: the list matters more.
  */
@@ -70,7 +70,7 @@ const LINK = 'rounded-sm underline underline-offset-4 outline-none hover:text-fo
 
 type Props = { summary: RunSummary }
 
-/** One line of the status. A source links to its home page; the company boards together, to the sources page. */
+/** One line of the status. A source links to its home page; every source together, to the sources page. */
 export function SourceRun(context: Props) {
 	const { summary } = context
 	const t = useTranslations('Sources')
@@ -80,8 +80,11 @@ export function SourceRun(context: Props) {
 
 	let source: string
 	let link: (chunks: ReactNode) => ReactNode
-	if (summary.key === 'boards') {
-		source = t('boards')
+	// The home page's line names no count.
+	let updated: 'updated' | 'allUpdated' = 'updated'
+	if (summary.key === 'all') {
+		source = t('all')
+		updated = 'allUpdated'
 		link = chunks => (
 			<Link href='/fuentes' className={LINK}>
 				{chunks}
@@ -97,7 +100,7 @@ export function SourceRun(context: Props) {
 			</a>
 		)
 	}
-	const values = { source, key: summary.key, count: summary.count, time: format.relativeTime(new Date(summary.startedAt), now), link }
+	const values = { source, count: summary.count, time: format.relativeTime(new Date(summary.startedAt), now), link }
 
 	const failed = summary.failed
 
@@ -108,7 +111,7 @@ export function SourceRun(context: Props) {
 			<span>
 				<Render value={failed}>
 					<Render.If>{t.rich('failed', values)}</Render.If>
-					<Render.Else>{t.rich('updated', values)}</Render.Else>
+					<Render.Else>{t.rich(updated, values)}</Render.Else>
 				</Render>
 			</span>
 		</li>

@@ -15,12 +15,19 @@ function render(summary: RunSummary) {
 	)
 }
 
-test('the company boards line links to the sources page in the same tab', () => {
-	const html = render({ key: 'boards', failed: false, count: 2300, startedAt: '2026-12-21T06:00:00Z' })
+test('the home line names no count and links to the sources page in the same tab', () => {
+	const html = render({ key: 'all', failed: false, count: 2300, startedAt: '2026-12-21T06:00:00Z' })
 	const anchor = html.match(/<a\b[^>]*>/)?.[0] ?? ''
 	assert.match(anchor, /href="\/fuentes"/)
 	assert.doesNotMatch(anchor, /target=/)
 	assert.ok(!html.includes(es.Jobs.newTab))
+	assert.match(html, />Fuentes<\/a> actualizadas hace 1 hora/)
+	assert.doesNotMatch(html, /2300|2\.300|oferta/)
+})
+
+test('the home line says when an update failed', () => {
+	const html = render({ key: 'all', failed: true, count: 0, startedAt: '2026-12-21T06:00:00Z' })
+	assert.match(html, />Fuentes<\/a>: la última actualización falló hace 1 hora/)
 })
 
 test("a system's line links to its home page in a new tab and says so", () => {

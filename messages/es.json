@@ -99,8 +99,9 @@
 	},
 	"Sources": {
 		"label": "Estado de las fuentes",
-		"boards": "Webs de empresas",
-		"updated": "<link>{source}</link>: {count, plural, one {# oferta} other {# ofertas}}, {key, select, boards {actualizadas} other {actualizada}} {time}",
+		"all": "Fuentes",
+		"updated": "<link>{source}</link>: {count, plural, one {# oferta} other {# ofertas}}, actualizada {time}",
+		"allUpdated": "<link>{source}</link> actualizadas {time}",
 		"failed": "<link>{source}</link>: la última actualización falló {time}"
 	},
 	"AiPage": {
@@ -141,6 +142,7 @@
 		"originTitle": "De dónde salen",
 		"origin": "Beacon lee dos veces al día las ofertas de tecnología de <himalayas>Himalayas</himalayas> abiertas a España y Latinoamérica, y las abiertas a España de las webs de empleo de cientos de empresas, que publican en {count} sistemas de selección: {systems}. Cada oferta enlaza a la original sin tocarla y dice de dónde viene.",
 		"statusTitle": "Estado de cada fuente",
+		"statusNote": "Cada número son las ofertas que esa fuente leyó en su última actualización, de todos los países. No todas salen en tu búsqueda: unas son de otro país y otras se repiten en otra fuente.",
 		"companiesTitle": "La lista de empresas",
 		"companies": "Las empresas salen del <list>StoreSignal ATS job boards directory</list>, con licencia <license>CC BY 4.0</license>. Beacon no la usa entera: cada semana la repasa y se queda con las empresas que tienen ofertas de tecnología abiertas a España.",
 		"takedownTitle": "Retirar ofertas",
