@@ -198,7 +198,7 @@ export function SearchForm(context: Props) {
 							</Select.Content>
 						</Select>
 					</div>
-	
+
 					<ChipsFilter
 						items={PROVINCE_IDS}
 						// In Spanish in both languages: the names the reader knows them by.

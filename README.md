@@ -1,6 +1,6 @@
 # Beacon
 
-Tech jobs you can apply to from Spain, remote, hybrid and on-site, with filters that live in the URL.
+Tech jobs you can apply to from Spain and Latin America, remote everywhere and also hybrid and on-site in Spain, with filters that live in the URL.
 
 **Live:** [beacon-radar-ai.vercel.app](https://beacon-radar-ai.vercel.app), in English and Spanish.
 
