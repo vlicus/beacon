@@ -10,3 +10,33 @@ test('a prefixed URL stores the language for a year and redirects to the bare UR
 	assert.equal(response.headers.get('location'), 'http://x.test/ai?tech=react,typescript')
 	assert.match(response.headers.get('set-cookie') ?? '', /NEXT_LOCALE=es;.*Max-Age=31536000/i)
 })
+
+const MEXICO = { 'x-vercel-ip-country': 'MX' }
+const locationOf = (url: string, headers: Record<string, string> = {}) => proxy(new NextRequest(url, { headers })).headers.get('location')
+
+test('the home page sends a reader in Latin America to their country, commas kept', () => {
+	const response = proxy(new NextRequest('http://x.test/?tech=react%2Ctypescript', { headers: MEXICO }))
+	assert.equal(response.status, 307)
+	assert.equal(response.headers.get('location'), 'http://x.test/?tech=react,typescript&country=MX')
+})
+
+test('the country in the URL beats the cookie, and the cookie beats the IP', () => {
+	assert.equal(locationOf('http://x.test/?country=AR', MEXICO), null)
+	assert.equal(locationOf('http://x.test/', { ...MEXICO, cookie: 'BEACON_COUNTRY=ES' }), null)
+	assert.equal(locationOf('http://x.test/', { ...MEXICO, cookie: 'BEACON_COUNTRY=AR' }), 'http://x.test/?country=AR')
+})
+
+test('Spain, readers with no country and the other pages are never sent anywhere', () => {
+	assert.equal(locationOf('http://x.test/', { 'x-vercel-ip-country': 'ES' }), null)
+	assert.equal(locationOf('http://x.test/'), null)
+	assert.equal(locationOf('http://x.test/ai', MEXICO), null)
+	assert.equal(locationOf('http://x.test/fuentes', MEXICO), null)
+})
+
+test('a prefixed URL from Latin America takes two redirects and then stops', () => {
+	const first = locationOf('http://x.test/es?tech=react', MEXICO)
+	assert.equal(first, 'http://x.test/?tech=react')
+	const second = locationOf(first ?? '', MEXICO)
+	assert.equal(second, 'http://x.test/?tech=react&country=MX')
+	assert.equal(locationOf(second ?? '', MEXICO), null)
+})
