@@ -20,6 +20,7 @@
 		"searchLabel": "Search jobs",
 		"searchPlaceholder": "Role, company or technology",
 		"searchButton": "Search",
+		"countryLabel": "Country",
 		"techLabel": "Technologies",
 		"techPlaceholder": "Search technologies",
 		"techEmpty": "No technology matches",

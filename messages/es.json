@@ -20,6 +20,7 @@
 		"searchLabel": "Buscar ofertas",
 		"searchPlaceholder": "Puesto, empresa o tecnología",
 		"searchButton": "Buscar",
+		"countryLabel": "País",
 		"techLabel": "Tecnologías",
 		"techPlaceholder": "Busca tecnologías",
 		"techEmpty": "Ninguna tecnología coincide",

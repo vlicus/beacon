@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef, type FormEvent } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import Render from '@components/render'
 import { ChipsFilter } from '@components/jobs/chips-filter'
 import { Button } from '@components/ui/button'
@@ -10,6 +10,8 @@ import { Input } from '@components/ui/input'
 import { Label } from '@components/ui/label'
 import { Select } from '@components/ui/select'
 import { usePickOnClose } from '@hooks/use-pick-on-close'
+import { LOCALE_COOKIE_MAX_AGE } from '@i18n/routing'
+import { COUNTRY_COOKIE, countryOptions, type LatinAmericaId } from '@lib/countries'
 import { PROVINCE_IDS, PROVINCES, provinceMatches, type ProvinceId } from '@lib/provinces'
 import { LEVELS, WORK_MODES } from '@lib/schemas/job'
 import { SinceSchema } from '@lib/schemas/jobs-query'
@@ -48,6 +50,15 @@ export function SearchForm(context: Props) {
 	function search(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault()
 		apply({ q: String(new FormData(event.currentTarget).get('q') ?? '').trim() })
+	}
+
+	const countryItems = countryOptions(useLocale()).map(option => ({ value: option.id, label: option.label }))
+
+	// The cookie keeps the choice for the next visit, Spain included, so the proxy stops going by the IP. Outside Spain
+	// every job is remote and the provinces are Spain's, so those two filters go.
+	function pickCountry(country: LatinAmericaId | null) {
+		document.cookie = `${COUNTRY_COOKIE}=${country ?? 'ES'}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`
+		apply({ country: country ?? undefined, province: [], mode: [] })
 	}
 
 	const sinceItems = [{ value: null, label: t('anyDate') }, ...SinceSchema.options.map(since => ({ value: since, label: t(`since.${since}`) }))]
@@ -89,7 +100,7 @@ export function SearchForm(context: Props) {
 	// Remote jobs are open to every province, so they pass that filter: say so, or they look like a bug.
 	const showsRemote = filters.mode.length === 0 || filters.mode.includes('REMOTE')
 	let provinceNote
-	if (filters.province.length > 0 && showsRemote) provinceNote = `${id}-province-note`
+	if (!filters.country && filters.province.length > 0 && showsRemote) provinceNote = `${id}-province-note`
 
 	return (
 		<form role='search' onSubmit={search} className='grid gap-3'>
@@ -118,6 +129,24 @@ export function SearchForm(context: Props) {
 			</div>
 
 			<div className='flex flex-wrap items-start gap-x-4 gap-y-3'>
+				<div className='grid gap-1.5'>
+					<Label htmlFor={`${id}-country`}>{t('countryLabel')}</Label>
+					<Select items={countryItems} value={filters.country ?? null} onValueChange={pickCountry}>
+						<Select.Trigger id={`${id}-country`} className='cursor-pointer w-44'>
+							<Select.Value />
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Group>
+								{countryItems.map(item => (
+									<Select.Item key={item.label} value={item.value}>
+										{item.label}
+									</Select.Item>
+								))}
+							</Select.Group>
+						</Select.Content>
+					</Select>
+				</div>
+
 				<ChipsFilter
 					items={TECH_IDS}
 					itemLabel={(tech: TechId) => TECHNOLOGIES[tech].label}
@@ -151,41 +180,43 @@ export function SearchForm(context: Props) {
 					</Select>
 				</div>
 
-				<div className='grid gap-1.5'>
-					<Label htmlFor={`${id}-mode`}>{t('workModeLabel')}</Label>
-					<Select multiple {...modePick}>
-						<Select.Trigger id={`${id}-mode`} className='cursor-pointer w-44'>
-							<Select.Value>{(modes: WorkMode[]) => modeText(modes)}</Select.Value>
-						</Select.Trigger>
-						<Select.Content>
-							<Select.Group>
-								{WORK_MODES.map(mode => (
-									<Select.Item key={mode} value={mode}>
-										{t(`workMode.${mode}`)}
-									</Select.Item>
-								))}
-							</Select.Group>
-						</Select.Content>
-					</Select>
-				</div>
-
-				<ChipsFilter
-					items={PROVINCE_IDS}
-					// In Spanish in both languages: the names the reader knows them by.
-					itemLabel={(province: ProvinceId) => PROVINCES[province].label}
-					filter={provinceMatches}
-					value={filters.province}
-					onChange={province => apply({ province })}
-					texts={{
-						label: t('provinceLabel'),
-						placeholder: t('provincePlaceholder'),
-						empty: t('provinceEmpty'),
-						clear: t('clearProvinces'),
-						remove: province => t('removeProvince', { province }),
-						more: count => t('moreProvinces', { count })
-					}}
-					describedBy={provinceNote}
-				/>
+				<Render.Else value={filters.country}>
+					<div className='grid gap-1.5'>
+						<Label htmlFor={`${id}-mode`}>{t('workModeLabel')}</Label>
+						<Select multiple {...modePick}>
+							<Select.Trigger id={`${id}-mode`} className='cursor-pointer w-44'>
+								<Select.Value>{(modes: WorkMode[]) => modeText(modes)}</Select.Value>
+							</Select.Trigger>
+							<Select.Content>
+								<Select.Group>
+									{WORK_MODES.map(mode => (
+										<Select.Item key={mode} value={mode}>
+											{t(`workMode.${mode}`)}
+										</Select.Item>
+									))}
+								</Select.Group>
+							</Select.Content>
+						</Select>
+					</div>
+	
+					<ChipsFilter
+						items={PROVINCE_IDS}
+						// In Spanish in both languages: the names the reader knows them by.
+						itemLabel={(province: ProvinceId) => PROVINCES[province].label}
+						filter={provinceMatches}
+						value={filters.province}
+						onChange={province => apply({ province })}
+						texts={{
+							label: t('provinceLabel'),
+							placeholder: t('provincePlaceholder'),
+							empty: t('provinceEmpty'),
+							clear: t('clearProvinces'),
+							remove: province => t('removeProvince', { province }),
+							more: count => t('moreProvinces', { count })
+						}}
+						describedBy={provinceNote}
+					/>
+				</Render.Else>
 
 				<div className='grid gap-1.5'>
 					<Label htmlFor={`${id}-since`}>{t('sinceLabel')}</Label>
