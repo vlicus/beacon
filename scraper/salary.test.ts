@@ -52,6 +52,14 @@ test('an unknown currency keeps the amounts but has no EUR figure', () => {
 	})
 })
 
+test('Latin American currencies the ECB does not quote still get an EUR figure', () => {
+	for (const currency of ['PEN', 'COP', 'CLP', 'ARS', 'CRC', 'GTQ']) {
+		const { salary_eur } = normalizeSalary(100000, 120000, currency, 'year')
+		assert.equal(salary_eur, Math.round(120000 * EUR_PER[currency]), currency)
+		assert.ok(salary_eur && salary_eur > 0, currency)
+	}
+})
+
 test('no usable salary gives all nulls', () => {
 	assert.deepEqual(normalizeSalary(0, 0, 'USD', 'annual'), NONE)
 	assert.deepEqual(normalizeSalary(null, null, 'USD', 'annual'), NONE)

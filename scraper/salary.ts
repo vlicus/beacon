@@ -36,10 +36,25 @@ const ECB_UNITS_PER_EUR: Record<string, number> = {
 	ZAR: 18.8983
 }
 
+/**
+ * Latin American currencies the ECB does not quote (units per 1 EUR), from open.er-api.com/v6/latest/EUR on
+ * 2026-12-21. Its USD and MXN were within 1 % of the ECB's. Update by hand with the ECB table.
+ */
+const OTHER_UNITS_PER_EUR: Record<string, number> = {
+	ARS: 1733.78,
+	CLP: 1085.34,
+	COP: 3696.5,
+	CRC: 473.59,
+	GTQ: 8.1979,
+	PEN: 3.7177
+}
+
 /** Euros per unit of each currency. */
 export const EUR_PER: Record<string, number> = {
 	EUR: 1,
-	...Object.fromEntries(Object.entries(ECB_UNITS_PER_EUR).map(([code, units]) => [code, 1 / units]))
+	...Object.fromEntries(
+		Object.entries({ ...ECB_UNITS_PER_EUR, ...OTHER_UNITS_PER_EUR }).map(([code, units]) => [code, 1 / units])
+	)
 }
 
 const PER_YEAR: Record<string, number> = {
