@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { countryOptions, homeCountry, LATIN_AMERICA } from '@lib/countries'
+
+test('there are 18 Latin American countries, Brazil not among them', () => {
+	assert.equal(LATIN_AMERICA.length, 18)
+	assert.ok(!(LATIN_AMERICA as readonly string[]).includes('BR'))
+})
+
+test('homeCountry: with no cookie, a Latin American IP picks its country and any other picks Spain', () => {
+	assert.equal(homeCountry(undefined, 'MX'), 'MX')
+	assert.equal(homeCountry(undefined, 'BR'), null)
+	assert.equal(homeCountry(undefined, null), null)
+})
+
+test('homeCountry: the cookie beats the IP, and a cookie that is not a Latin American country means Spain', () => {
+	assert.equal(homeCountry('ES', 'MX'), null)
+	assert.equal(homeCountry('XX', 'MX'), null)
+	assert.equal(homeCountry('AR', 'MX'), 'AR')
+})
+
+test('countryOptions: Spain first, then the 18 countries in the order of their name', () => {
+	const options = countryOptions('es')
+	assert.deepEqual(options[0], { id: null, label: 'España' })
+	assert.equal(options.length, 19)
+	const labels = options.slice(1).map(option => option.label)
+	assert.deepEqual(labels, labels.toSorted((a, b) => a.localeCompare(b, 'es')))
+	assert.ok(labels.includes('México'))
+	assert.ok(labels.includes('República Dominicana'))
+})
