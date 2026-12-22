@@ -13,7 +13,9 @@ import { sources } from '@scraper/sources'
 //   --dry-run          reads the boards and the sources and checks the jobs, but writes nothing; prints each source's counts
 //   --dry-run=<file>   the same, and writes the valid jobs to <file> as JSON Lines, to read them by hand
 
-const UPSERT_BATCH = 500
+// Each batch is one statement, and the Data API cancels any statement after 8 s: 500 rows went over it once,
+// on 2026-12-22, while the database was slow.
+const UPSERT_BATCH = 250
 // Each run reads every job of each source, so a closed job stops being seen. Only the sources whose run went well
 // clean up.
 const KEEP_DAYS = 2
