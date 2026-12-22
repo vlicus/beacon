@@ -8,6 +8,7 @@ import Icon from '@components/ui/icon'
 import { SOURCES } from '@lib/sources'
 import cn from '@utils/cn'
 
+import type { LatinAmericaId } from '@lib/countries'
 import type { Job } from '@lib/schemas/job'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -15,11 +16,14 @@ const DAY_MS = 24 * 60 * 60 * 1000
 // Nothing to listen to: useSyncExternalStore is only here to give the server and the browser different values.
 const subscribeToNothing = () => () => {}
 
-type Props = { job: Job; now: Date; selectedTechs: string[] }
+type Props = { job: Job; now: Date; selectedTechs: string[]; country?: LatinAmericaId }
 
-/** `selectedTechs`: the technology filter, whose matches the card lists first and highlights. */
+/**
+ * `selectedTechs`: the technology filter, whose matches the card lists first and highlights. `country`: the country
+ * filter, which leads the job's country list (none is Spain).
+ */
 export function JobCard(context: Props) {
-	const { job, now, selectedTechs } = context
+	const { job, now, selectedTechs, country } = context
 	const t = useTranslations('Jobs')
 	const format = useFormatter()
 	const locale = useLocale()
@@ -40,9 +44,9 @@ export function JobCard(context: Props) {
 		<article className='grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[1fr_auto]'>
 			<div className='grid min-w-0 gap-1'>
 				<h2 className='text-base leading-snug font-medium text-pretty'>
-					<JobSheet job={job} selectedTechs={selectedTechs} />
+					<JobSheet job={job} selectedTechs={selectedTechs} country={country} />
 				</h2>
-				<JobMeta job={job} selectedTechs={selectedTechs} />
+				<JobMeta job={job} selectedTechs={selectedTechs} country={country} />
 				<p className='pt-1 text-sm text-muted-foreground'>
 					<span>
 						{t.rich('via', {

@@ -13,9 +13,10 @@ import { SOURCES } from '@lib/sources'
 import cn from '@utils/cn'
 
 import type { ComponentProps, ReactNode } from 'react'
+import type { LatinAmericaId } from '@lib/countries'
 import type { Job } from '@lib/schemas/job'
 
-type Props = { job: Job; selectedTechs: string[] }
+type Props = { job: Job; selectedTechs: string[]; country?: LatinAmericaId }
 type BadgeVariant = ComponentProps<typeof Badge>['variant']
 
 /** Countries or cities listed before the rest fold away: a job can be open to more than a hundred countries. */
@@ -28,7 +29,7 @@ const SECTION_TITLE = 'flex items-center gap-2 text-base font-semibold before:h-
  * work mode), then the description, then what the card already showed, with every country and technology.
  */
 export function JobSheet(context: Props) {
-	const { job, selectedTechs } = context
+	const { job, selectedTechs, country } = context
 	const t = useTranslations('Jobs')
 	const locale = useLocale()
 	const id = useId()
@@ -47,7 +48,7 @@ export function JobSheet(context: Props) {
 		{ key: 'mode', icon: 'lucide:laptop', label: t('workModeLabel'), value: workMode, wide: false }
 	] as const
 
-	const places = jobPlaces(job, Infinity)
+	const places = jobPlaces(job, Infinity, country)
 	let shownPlaces = t('anywhere')
 	let hiddenPlaces: string[] = []
 	if (places) {

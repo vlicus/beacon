@@ -1,8 +1,8 @@
 import type { Job } from '@lib/schemas/job'
 import { TECHNOLOGIES, type TechId } from '@lib/technologies'
 
-/** Every job comes from Himalayas' search for jobs open to Spain, so Spain leads a long country list. */
-const HOME_COUNTRY = 'Spain'
+/** Himalayas writes a country by its English name, the one Intl gives for its code ("Dominican Republic" for DO). */
+const ENGLISH_NAMES = new Intl.DisplayNames(['en'], { type: 'region' })
 
 const isTechId = (id: string): id is TechId => Object.hasOwn(TECHNOLOGIES, id)
 
@@ -19,29 +19,32 @@ export function cardTechs(jobTechs: string[], selected: string[], max = 5) {
 	return [...picked, ...rest.slice(0, Math.max(0, max - picked.length))]
 }
 
-/** The first `max` places a job is open to, and how many more. Null: open to anywhere. */
-export function shortLocation(location: string | null, max = 3) {
+/**
+ * The first `max` places a job is open to, and how many more, with the searched country first (`country`, a code;
+ * none is Spain). Null: open to anywhere.
+ */
+export function shortLocation(location: string | null, max = 3, country = 'ES') {
 	if (!location) return null
 	// The scraper joins with "; " because some names hold a comma ("Palestine, State of").
 	const places = location.split('; ')
-	const home = places.indexOf(HOME_COUNTRY)
-	if (home > 0) places.unshift(...places.splice(home, 1))
+	const searched = places.indexOf(ENGLISH_NAMES.of(country) ?? country)
+	if (searched > 0) places.unshift(...places.splice(searched, 1))
 	const names = places.slice(0, max)
 	return { names, more: places.length - names.length }
 }
 
 /**
  * Where a job is, for the card and the Sheet. A job in a Spanish province that is not remote is at its cities: the text
- * before the first comma of each place, each once. Any other job is open to its places, as shortLocation lists them.
- * Null: open to anywhere.
+ * before the first comma of each place, each once. Any other job is open to its places, as shortLocation lists them
+ * for the searched `country`. Null: open to anywhere.
  */
-export function jobPlaces({ location, provinces, work_mode }: Pick<Job, 'location' | 'provinces' | 'work_mode'>, max = 3) {
+export function jobPlaces({ location, provinces, work_mode }: Pick<Job, 'location' | 'provinces' | 'work_mode'>, max = 3, country?: string) {
 	if (location && provinces.length > 0 && work_mode !== 'REMOTE') {
 		const cities = [...new Set(location.split('; ').map(place => place.split(',')[0].trim()))]
 		const names = cities.slice(0, max)
 		return { kind: 'cities' as const, names, more: cities.length - names.length }
 	}
-	const places = shortLocation(location, max)
+	const places = shortLocation(location, max, country)
 	if (!places) return null
 	return { kind: 'openTo' as const, ...places }
 }

@@ -39,6 +39,13 @@ test('shortLocation keeps a name with a comma whole and puts Spain first', () =>
 	})
 })
 
+test('shortLocation puts the searched country first, by the name Himalayas gives it', () => {
+	assert.deepEqual(shortLocation('Spain; Portugal; Argentina; Dominican Republic', 3, 'DO'), {
+		names: ['Dominican Republic', 'Spain', 'Portugal'],
+		more: 1
+	})
+})
+
 test('formatSalary: no currency, no salary', () => {
 	assert.equal(formatSalary({ salary_min: 60_000, salary_max: 80_000, salary_currency: null }, 'en'), null)
 	assert.equal(formatSalary({ salary_min: null, salary_max: null, salary_currency: 'EUR' }, 'en'), null)

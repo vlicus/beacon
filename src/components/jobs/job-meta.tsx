@@ -9,8 +9,9 @@ import { UncategorizedBadge } from '@components/jobs/uncategorized-badge'
 import { cardTechs, formatSalary, jobPlaces } from '@lib/job-display'
 import { SOURCES } from '@lib/sources'
 import cn from '@utils/cn'
+import type { LatinAmericaId } from '@lib/countries'
 import type { Job } from '@lib/schemas/job'
-type Props = { job: Job; selectedTechs: string[] }
+type Props = { job: Job; selectedTechs: string[]; country?: LatinAmericaId }
 
 /**
  * The card's summary under the title: company and where it is or is open to, the facts the Sheet leads with (salary,
@@ -18,11 +19,11 @@ type Props = { job: Job; selectedTechs: string[] }
  * categories and technologies.
  */
 export function JobMeta(context: Props) {
-	const { job, selectedTechs } = context
+	const { job, selectedTechs, country } = context
 	const t = useTranslations('Jobs')
 	const locale = useLocale()
 
-	const places = jobPlaces(job)
+	const places = jobPlaces(job, 3, country)
 	let where = t('openToWorld')
 	if (places?.kind === 'openTo') where = t('openTo', { places: places.names.join(', '), more: places.more })
 	if (places?.kind === 'cities') where = t('cities', { places: places.names.join(', '), more: places.more })

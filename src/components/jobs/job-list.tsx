@@ -98,7 +98,7 @@ export function JobList(context: Props) {
 			<ul className='divide-y border-y'>
 				{jobs.map(job => (
 					<li key={job.id}>
-						<JobCard job={job} now={now} selectedTechs={filters.tech} />
+						<JobCard job={job} now={now} selectedTechs={filters.tech} country={filters.country} />
 					</li>
 				))}
 			</ul>
