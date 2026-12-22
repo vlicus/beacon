@@ -156,16 +156,13 @@ async function main() {
 
 	if (!(await cleanUp(outcomes.map(outcome => outcome.log)))) failed = true
 
-	// mark_duplicates keeps one row of the jobs seen in several places (supabase/migrations); then the word list
-	// behind the search's spelling corrections follows the jobs.
-	for (const name of ['mark_duplicates', 'refresh_search_words']) {
-		const { error } = await db.rpc(name)
-		if (error) {
-			console.error(`${name} failed: ${error.message}`)
-			failed = true
-		} else {
-			console.log(`${name}: done`)
-		}
+	// The word list behind the search's spelling corrections follows the jobs.
+	const { error } = await db.rpc('refresh_search_words')
+	if (error) {
+		console.error(`refresh_search_words failed: ${error.message}`)
+		failed = true
+	} else {
+		console.log('refresh_search_words: done')
 	}
 
 	// Exit code 1 turns the Actions run red.

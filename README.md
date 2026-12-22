@@ -36,7 +36,7 @@ Companies publish their jobs through hiring systems (ATS) with public job board 
 ### Every source
 
 - Closed and expired jobs go away: each run reads every job of each source, and a job not seen for two days is deleted. Only a source whose run went well cleans up, so a broken feed cannot empty the list. A hiring system fails its run when more than 20 % of its boards fail, or when none of them gives a job.
-- The same job is shown once. A job on two boards of the same company, or on a company board and on Himalayas, shares a key built from the company and the normalised title; `mark_duplicates()` keeps one visible, the company's own board first.
+- The same job is shown once. A job on two boards of the same company, on a company board and on Himalayas, or posted once per country, shares a key built from the company and the normalised title; the search shows one per key among the jobs open to the reader's country, the company's own board first.
 
 ## How it works
 
@@ -51,7 +51,7 @@ Supabase pg_cron, 06:23 and 18:23 UTC ──▶ GitHub Actions
   pnpm ingest ──▶ Himalayas API + the boards in `boards`, every source at once, each at its own pace
       │  finds technologies, work mode, provinces and level, converts salaries to EUR
       ▼
-Supabase Postgres: jobs, scraper_logs        then per-source cleanup, mark_duplicates(), refresh_search_words()
+Supabase Postgres: jobs, scraper_logs        then per-source cleanup, refresh_search_words()
       ▲
       │  read-only through RLS (publishable key)
 /api/jobs, /api/sources                      Next.js Route Handlers, cached by the CDN for 5 minutes
