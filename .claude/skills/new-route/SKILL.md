@@ -31,7 +31,7 @@ Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` answers 
 
 3. **Metadata and SEO.** The locale layout sets the site-wide title and description (`Metadata.title`, `Metadata.description`), `metadataBase` (`SITE_URL` in `src/lib/site.ts`) and the Open Graph and Twitter tags with the shared image `public/og.png`. A page that needs its own title and description exports `generateMetadata`, reading `getTranslations` with keys in its own namespace; og:title and og:description follow them. Every page also:
    - sets its canonical, `alternates: { canonical: '/<name>' }`, without a locale (see `src/app/[locale]/ai/page.tsx`);
-   - gets a line in `src/app/sitemap.ts`.
+   - gets a line in `src/app/sitemap.ts`, unless each reader sees their own content there: then `robots: { index: false }` instead (see `src/app/[locale]/seguimiento/page.tsx`).
 
    Don't set `openGraph` in a page: it replaces the layout's whole object, image included.
 
@@ -53,7 +53,8 @@ Route Handlers live outside the locale: `src/app/api/<name>/route.ts`. `src/prox
 - Export only HTTP methods (`GET`, …) and Next's route config. Next rejects other exports in a `route.ts`, so shared constants go in `src/lib/` (as `CACHE_CONTROL` in `src/lib/server/jobs.ts`).
 - Validate the input with a Zod schema in `src/lib/schemas/` (one file per shape, such as `jobs-query.ts`), and validate database rows before returning them.
 - Put the query in `src/lib/` and pass it the client as a parameter, so a test can hand it a fake one. `src/lib/server/supabase.ts` is `server-only`, and tsx cannot import it (see `src/lib/server/jobs.test.ts`).
-- Set `Cache-Control` on purpose: public data gets `CACHE_CONTROL`; anything per-user must not be cached by the CDN.
+- Set `Cache-Control` on purpose: public data gets `CACHE_CONTROL`; anything per-user gets `PRIVATE` (`src/lib/server/session.ts`) on every answer, errors included.
+- A route for the signed-in reader gets its client from `sessionDb()` (`src/lib/server/supabase.ts`) and the reader from `readUser()`. Never use the Supabase secret key in the web app, and never log an email, a token or a cookie. If the route stores something new about the reader, update `/privacidad`.
 - An upstream failure returns `502 {"error":"upstream"}` and logs the error without keys.
 
 ## Removing a route

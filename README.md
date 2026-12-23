@@ -8,6 +8,12 @@ Beacon lists tech jobs open to applicants in Spain and Latin America from two ki
 
 That last part is what the **Use Beacon with your AI** page (`/ai`) is for. It gives you a text to paste into your own AI chat (Claude, ChatGPT, Gemini…) along with your CV, and the AI answers with a Beacon link that has your filters set. Beacon itself never calls an AI and never sees your CV.
 
+## Tracking your applications
+
+The jobs you open move from the list to the tracking page (`/seguimiento`), where you say whether you applied. All of it stays in your browser: there is no account, and Beacon never receives it. The [Privacy page](https://beacon-radar-ai.vercel.app/privacidad) (`/privacidad`) says what is kept and how to delete it.
+
+Optional accounts, to have the tracking on every device, are written but turned off (`NEXT_PUBLIC_ACCOUNTS`). Their table is in [`supabase/pending/`](supabase/pending/), outside the migrations that a push applies. With them on, the browser still never talks to Supabase: sign-in goes through Beacon's own routes, which answer 404 while they are off, and the session is in `HttpOnly` cookies encrypted with AES-256-GCM.
+
 ## Sources and attribution
 
 The [Sources page](https://beacon-radar-ai.vercel.app/fuentes) (`/fuentes`) tells visitors where the jobs come from, shows when each source last updated, and explains how a company can have its jobs taken down.
@@ -109,8 +115,11 @@ You need Node.js 26 (the version CI and Vercel use), pnpm, a Supabase project an
    | -------------------------- | ---------------------------------- | ------------------------------------ |
    | `SUPABASE_URL`             | The web app and the scraper        | Vercel and GitHub Actions secrets    |
    | `SUPABASE_PUBLISHABLE_KEY` | The web app, read-only through RLS | Vercel                               |
+   | `SESSION_SECRET`           | The web app, only with accounts on | Not set while accounts are off       |
    | `SUPABASE_SECRET_KEY`      | The scraper only; it bypasses RLS  | GitHub Actions secrets, never Vercel |
    | `HIMALAYAS_SECRET_KEY`     | The scraper only                   | GitHub Actions secrets               |
+
+   Leave `NEXT_PUBLIC_ACCOUNTS` empty. Turning the accounts on also needs `supabase/pending/tracked_jobs.sql` applied and the Google provider in Supabase (Authentication) with your own OAuth client, and `http://localhost:3000/**` among the redirect URLs.
 
 4. Find the company boards. A full pass reads about 25,000 boards and stops starting new ones after 4 hours; `--ats` and `--limit` make a short one, and `--dry-run` writes nothing:
 
@@ -138,7 +147,7 @@ pnpm typecheck           # types (tsc --noEmit)
 pnpm lint
 ```
 
-The tests cover the technology dictionary, salary normalisation, the Himalayas adapter, the readers of the eight hiring systems (with saved responses), the rules for tech titles, work mode, places and level, the weekly discovery, the ingest runner, the job query, the URL filters, the job card's formatting, the language redirect, the footer, the `Render` component and the AI prompt.
+The tests cover the technology dictionary, salary normalisation, the Himalayas adapter, the readers of the eight hiring systems (with saved responses), the rules for tech titles, work mode, places and level, the weekly discovery, the ingest runner, the job query, the URL filters, the job card's formatting, the language redirect, the session's encryption and limits, the tracking routes, the footer, the `Render` component and the AI prompt.
 
 ## Deployment
 

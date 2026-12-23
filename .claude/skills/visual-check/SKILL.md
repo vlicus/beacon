@@ -42,6 +42,19 @@ The home page (`/[locale]`) shows data from Supabase, so `.env` needs `SUPABASE_
 
 The server renders the first page of jobs for the URL's filters, so a page load never calls `/api/jobs` and the HTML already holds the list. After that the browser loads the next pages and every filter change through `/api/jobs`; the skeleton and the error only show there.
 
+## States of the tracking page
+
+With the accounts off (the default), fill `localStorage` `beacon:tracked` with a list of `TrackedJob` (`src/lib/schemas/tracking.ts`). With them on (`NEXT_PUBLIC_ACCOUNTS=true`), it still needs no real account: mock `**/api/tracking` with `page.route` (GET answers `{ email, jobs }`, see `src/lib/schemas/tracking.ts`) and set the cookie `BEACON_SESSION=1`:
+
+| State | How to reach it |
+| --- | --- |
+| Signed out | no cookie; add `?error=login` for the alert |
+| Empty / with jobs | the cookie, and the mock's `jobs` |
+| A change that fails | answer 502 to anything but GET |
+| Marked job and tabs on the home page | open a job with the Sheet's button, no cookie |
+
+A job opened from the Sheet leaves the page in the background: call `page.bringToFront()` before going on, or the Sheet's closing animation never ends.
+
 ## How to reach each cell
 
 The dev server is `pnpm dev` on `http://localhost:3000` (or the port you gave with `--port`). Check whether one is already running before starting another one, and stop only the ones you started.
