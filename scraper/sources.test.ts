@@ -4,8 +4,8 @@ import { DESCRIPTION_MAX, JobInputSchema, JobSchema, type JobInput } from '@lib/
 import { LATIN_AMERICA } from '@lib/countries'
 import { findTechnologies } from '@lib/technologies'
 import body from '@scraper/fixtures/himalayas.json'
-import { PartialFetchError, prepare, sourcesToClean, toText } from '@scraper/ingest'
-import { fetchAllJobs, normalize } from '@scraper/sources/himalayas'
+import { PartialFetchError, prepare, readQuick, sourcesToClean, toText } from '@scraper/ingest'
+import { fetchAllJobs, normalize, QUICK_SEARCHES } from '@scraper/sources/himalayas'
 
 // A real search response from 2026-12-15, trimmed to four jobs: a tech job with a yearly salary, a tech job
 // with two seniorities and several countries, a job with no category, and a Sales job.
@@ -224,6 +224,19 @@ test('prepare fails a source whose jobs are all invalid, and names the first pro
 	const job = jobs[0]
 	assert.throws(() => prepare([{ ...job, url: 'not a url' }, null]), /all 2 jobs are invalid[\s\S]*url/)
 	assert.deepEqual(prepare([]), { jobs: [], invalid: 0 })
+})
+
+test('a quick Himalayas run reads Spain and no other country', async () => {
+	const { fetch, requests } = fakeFetch([page(2)], { MX: [page(1)] })
+	const found = await fetchAllJobs({ ...NO_LIMIT, fetch, sleep: async () => {}, key: 'k' }, QUICK_SEARCHES)
+	assert.equal(found.length, 2)
+	assert.equal(inSpain(requests).length, requests.length)
+})
+
+test('readQuick names one source, nothing without the flag, and refuses anything else', () => {
+	assert.equal(readQuick(['--dry-run', '--quick=lever']), 'lever')
+	assert.equal(readQuick(['--dry-run']), undefined)
+	for (const arg of ['--quick', '--quick=', '--quick=full', '--quick=remotive']) assert.throws(() => readQuick([arg]), /one of himalayas/, arg)
 })
 
 test('sourcesToClean keeps only the sources whose run went well', () => {

@@ -133,6 +133,8 @@ You need Node.js 26 (the version CI and Vercel use), pnpm, a Supabase project an
    pnpm ingest
    ```
 
+   To try a fix in minutes, `--quick=<source>` reads and saves only one source, and of Himalayas only Spain. It deletes no jobs and leaves no log. The workflow offers the same choice when it is started by hand.
+
 6. Start the app and open http://localhost:3000. URLs carry no language: the app shows your browser's language, or Spanish if it is neither, until you pick one in the header, which a cookie remembers:
 
    ```sh

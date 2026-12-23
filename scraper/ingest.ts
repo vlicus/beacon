@@ -2,17 +2,27 @@ import { convert, type HtmlToTextOptions } from 'html-to-text'
 import { z } from 'zod'
 import { DESCRIPTION_MAX, JobInputSchema, type JobInput } from '@lib/schemas/job'
 import type { ScraperLog } from '@lib/schemas/scraper-log'
-import type { SourceId } from '@lib/sources'
+import { SOURCE_IDS, type SourceId } from '@lib/sources'
 import type { ScraperRuntime } from '@scraper/runtime'
 
 /** A row of `boards` as the ingest reads it: a company with eligible jobs, not excluded. */
 export type ActiveBoard = { ats: string; slug: string; company: string | null; excerpt_only: boolean }
 
-/** What every source gets in a run: the checked environment, for its own API key, and the active company boards. */
-export type SourceContext = { runtime: ScraperRuntime; boards: ActiveBoard[] }
+/** What every source gets in a run: the checked environment, for its own API key, the active company boards, and whether it is a quick run. */
+export type SourceContext = { runtime: ScraperRuntime; boards: ActiveBoard[]; quick: boolean }
 
 /** A job source. fetchJobs returns jobs in JobInput's shape; the runner validates them. */
 export type Source = { id: SourceId; fetchJobs(context: SourceContext): Promise<unknown[]> }
+
+/** The source named by `--quick=<source>`, or undefined for a full run. Throws on a name that is not a source. */
+export function readQuick(args: string[]): SourceId | undefined {
+	const arg = args.find(arg => arg === '--quick' || arg.startsWith('--quick='))
+	if (arg === undefined) return
+	const id = SOURCE_IDS.find(id => arg === `--quick=${id}`)
+	// Never a full run by mistake: it takes over an hour and a quarter of the Himalayas key's day.
+	if (!id) throw new Error(`${arg}: use --quick=<source>, one of ${SOURCE_IDS.join(', ')}`)
+	return id
+}
 
 /**
  * The sources whose run went well. A failed one refreshed few or none of its jobs: after two days without a good

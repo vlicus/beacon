@@ -3,7 +3,7 @@ import type { JobInput } from '@lib/schemas/job'
 import type { ScraperLog } from '@lib/schemas/scraper-log'
 import { readAllBoards } from '@scraper/ats/discover'
 import { createDb } from '@scraper/db'
-import { PartialFetchError, prepare, sourcesToClean, type ActiveBoard, type Source, type SourceContext } from '@scraper/ingest'
+import { PartialFetchError, prepare, readQuick, sourcesToClean, type ActiveBoard, type Source, type SourceContext } from '@scraper/ingest'
 import { readRuntime } from '@scraper/runtime'
 import { sources } from '@scraper/sources'
 
@@ -12,6 +12,9 @@ import { sources } from '@scraper/sources'
 //
 //   --dry-run          reads the boards and the sources and checks the jobs, but writes nothing; prints each source's counts
 //   --dry-run=<file>   the same, and writes the valid jobs to <file> as JSON Lines, to read them by hand
+//   --quick=<source>   reads and saves only that source, and of Himalayas only Spain, to try a fix in minutes. It
+//                      deletes nothing, since it does not see every job, and leaves no log, since the site shows the
+//                      last one's counts. Works with --dry-run
 
 // Each batch is one call to save_jobs, which has 60 s.
 const SAVE_BATCH = 250
@@ -23,6 +26,8 @@ const dryRunArg = process.argv.find(arg => arg === '--dry-run' || arg.startsWith
 const dryRun = dryRunArg !== undefined
 let dryRunFile: string | undefined
 if (dryRunArg?.startsWith('--dry-run=')) dryRunFile = dryRunArg.slice('--dry-run='.length)
+
+const quickSource = readQuick(process.argv)
 
 // A missing or wrong variable fails here, by name, before any request.
 const runtime = readRuntime()
@@ -98,13 +103,13 @@ async function save(jobs: JobInput[], seenAt: string, log: Outcome['log']) {
 	}
 }
 
-/** Prints a source's run and, unless it is a dry run, saves its log. False when the run or its log failed. */
+/** Prints a source's run and, unless it is a dry or a quick run, saves its log. False when the run or its log failed. */
 async function report({ log, jobs }: Outcome) {
 	console.log(
 		`${log.source}: ${log.status}, ${log.jobs_found} found, ${jobs.length} valid, ${log.jobs_invalid} invalid, ${log.jobs_upserted} upserted, ${log.duration_ms} ms`
 	)
 	if (log.error) console.error(`${log.source}: ${log.error}`)
-	if (dryRun) return !log.error
+	if (dryRun || quickSource) return !log.error
 	const { error } = await db.from('scraper_logs').insert(log)
 	if (error) console.error(`${log.source}: scraper_logs insert failed: ${error.message}`)
 	return !log.error && !error
@@ -134,10 +139,13 @@ async function main() {
 	const boards = await readActiveBoards()
 	console.log(`boards: ${boards.length} active company boards`)
 
+	let selected: Source[] = Object.values(sources)
+	if (quickSource) selected = [sources[quickSource]]
+
 	let failed = false
 	const outcomes = await Promise.all(
-		Object.values(sources).map(async source => {
-			const outcome = await ingest(source, { runtime, boards }, seenAt)
+		selected.map(async source => {
+			const outcome = await ingest(source, { runtime, boards, quick: quickSource !== undefined }, seenAt)
 			if (!(await report(outcome))) failed = true
 			return outcome
 		})
@@ -153,7 +161,7 @@ async function main() {
 		return
 	}
 
-	if (!(await cleanUp(outcomes.map(outcome => outcome.log)))) failed = true
+	if (!quickSource && !(await cleanUp(outcomes.map(outcome => outcome.log)))) failed = true
 
 	// The word list behind the search's spelling corrections follows the jobs.
 	const { error } = await db.rpc('refresh_search_words')

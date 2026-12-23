@@ -8,6 +8,14 @@ on:
   # A run costs about 2,750 of the Himalayas key's 10,000 requests a day, so the two scheduled runs leave room
   # for one more by hand.
   workflow_dispatch:
+    inputs:
+      # Supabase sends no inputs, so its runs are always full. A quick Himalayas run is about 300 requests.
+      # Only one run waits at a time, and a newer one takes its place: don't queue one over a scheduled run.
+      quick:
+        description: 'Full, or only one source to try a fix (Himalayas: only Spain). A quick run saves jobs and deletes none.'
+        type: choice
+        default: full
+        options: [full, himalayas, ashby, greenhouse, smartrecruiters, teamtailor, workable, recruitee, lever, bamboohr]
 
 # One ingest at a time: runs share the Himalayas key's 60 requests a minute. A second one waits.
 concurrency:
@@ -35,8 +43,10 @@ jobs:
           runtime: node@26
           cache: true
           require-lockfile: true
-      - run: pnpm ingest
+      - run: |
+          if [ "${QUICK:-full}" = full ]; then pnpm ingest; else pnpm ingest "--quick=$QUICK"; fi
         env:
+          QUICK: ${{ inputs.quick }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           HIMALAYAS_SECRET_KEY: ${{ secrets.HIMALAYAS_SECRET_KEY }}

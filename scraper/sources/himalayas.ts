@@ -17,6 +17,8 @@ const SEARCHES = [
 	{ country: 'ES', url: `${SEARCH_URL}&country=ES` },
 	...LATIN_AMERICA.map(country => ({ country, url: `${SEARCH_URL}&country=${country}&exclude_worldwide=true` }))
 ]
+// A quick run reads only Spain: about 300 pages instead of 2,750.
+export const QUICK_SEARCHES = SEARCHES.slice(0, 1)
 // The free key allows 60 requests a minute.
 const PAGE_GAP_MS = 1100
 const MAX_ATTEMPTS = 3
@@ -115,9 +117,9 @@ type Search = (typeof SEARCHES)[number]
  * so it doesn't stop. A page that fails, the time limit or a search that never ends stops the walk with a
  * PartialFetchError holding every page already read, the earlier searches' included.
  */
-export async function fetchAllJobs(deps: Deps): Promise<unknown[]> {
+export async function fetchAllJobs(deps: Deps, searches = SEARCHES): Promise<unknown[]> {
 	const jobs: unknown[] = []
-	for (const search of SEARCHES) {
+	for (const search of searches) {
 		for (let page = 1; ; page++) {
 			if (page > MAX_PAGES) {
 				throw new PartialFetchError(jobs, new Error(`Himalayas ${search.country}: no empty page after ${MAX_PAGES} pages`))
@@ -159,12 +161,18 @@ async function getPage(search: Search, page: number, { fetch, sleep, key }: Deps
 
 export const himalayas: Source = {
 	id: 'himalayas',
-	fetchJobs: ({ runtime }) =>
-		fetchAllJobs({
-			fetch,
-			sleep: ms => new Promise(resolve => setTimeout(resolve, ms)),
-			key: runtime.himalayasKey,
-			now: Date.now,
-			deadline: Date.now() + TIME_LIMIT_MS
-		})
+	fetchJobs: ({ runtime, quick }) => {
+		let searches = SEARCHES
+		if (quick) searches = QUICK_SEARCHES
+		return fetchAllJobs(
+			{
+				fetch,
+				sleep: ms => new Promise(resolve => setTimeout(resolve, ms)),
+				key: runtime.himalayasKey,
+				now: Date.now,
+				deadline: Date.now() + TIME_LIMIT_MS
+			},
+			searches
+		)
+	}
 }
