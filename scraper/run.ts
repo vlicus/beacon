@@ -13,9 +13,8 @@ import { sources } from '@scraper/sources'
 //   --dry-run          reads the boards and the sources and checks the jobs, but writes nothing; prints each source's counts
 //   --dry-run=<file>   the same, and writes the valid jobs to <file> as JSON Lines, to read them by hand
 
-// Each batch is one statement, and the Data API cancels any statement after 8 s: 500 rows went over it once,
-// on 2026-12-22, while the database was slow.
-const UPSERT_BATCH = 250
+// Each batch is one call to save_jobs, which has 60 s.
+const SAVE_BATCH = 250
 // Each run reads every job of each source, so a closed job stops being seen. Only the sources whose run went well
 // clean up.
 const KEEP_DAYS = 2
@@ -79,7 +78,7 @@ async function ingest(source: Source, context: SourceContext, seenAt: string): P
 		const prepared = prepare(items)
 		jobs = prepared.jobs
 		log.jobs_invalid = prepared.invalid
-		if (!dryRun) await upsert(jobs, seenAt, log)
+		if (!dryRun) await save(jobs, seenAt, log)
 		if (failure) throw failure
 	} catch (error) {
 		log.status = 'error'
@@ -89,12 +88,12 @@ async function ingest(source: Source, context: SourceContext, seenAt: string): P
 	return { log, jobs }
 }
 
-async function upsert(jobs: JobInput[], seenAt: string, log: Outcome['log']) {
-	for (let i = 0; i < jobs.length; i += UPSERT_BATCH) {
-		// first_seen_at stays out of the payload, so an update keeps the first sighting.
-		const batch = jobs.slice(i, i + UPSERT_BATCH).map(job => ({ ...job, last_seen_at: seenAt }))
-		const { error } = await db.from('jobs').upsert(batch, { onConflict: 'source,external_id' })
-		if (error) throw new Error(`upsert failed: ${error.message}`)
+/** save_jobs writes only the new and changed jobs in full; the rest just get their last_seen_at. */
+async function save(jobs: JobInput[], seenAt: string, log: Outcome['log']) {
+	for (let i = 0; i < jobs.length; i += SAVE_BATCH) {
+		const batch = jobs.slice(i, i + SAVE_BATCH)
+		const { error } = await db.rpc('save_jobs', { batch, seen_at: seenAt })
+		if (error) throw new Error(`save_jobs failed: ${error.message}`)
 		log.jobs_upserted += batch.length
 	}
 }
