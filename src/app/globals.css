@@ -11,6 +11,7 @@
   --font-sans: var(--font-sans);
   --font-heading: var(--font-display);
   --font-wordmark: var(--font-wordmark);
+  --color-opened: var(--opened);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -57,6 +58,8 @@
   /* Control borders (Input, Select, chips, toggles) need 3:1 on white (WCAG 1.4.11): this is about 3.4:1. */
   --input: oklch(0.64 0 0);
   --ring: #0284c7;
+  /* A job the reader has opened: violet, like a visited link. */
+  --opened: #7c3aed;
   /* The AI link's gradient runs from --primary through these. */
   --ai-via: #7c3aed;
   --ai-to: #db2777;
@@ -85,6 +88,7 @@
   --input: oklch(1 0 0 / 40%);
   --ring: #06b6d4;
   /* Lighter than the light theme's, to stand out on near-black. */
+  --opened: #a78bfa;
   --ai-via: #a78bfa;
   --ai-to: #f472b6;
 }

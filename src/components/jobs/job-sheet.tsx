@@ -16,7 +16,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import type { LatinAmericaId } from '@lib/countries'
 import type { Job } from '@lib/schemas/job'
 
-type Props = { job: Job; selectedTechs: string[]; country?: LatinAmericaId }
+type Props = { job: Job; selectedTechs: string[]; country?: LatinAmericaId; onOpen: (job: Job) => void }
 type BadgeVariant = ComponentProps<typeof Badge>['variant']
 
 /** Countries or cities listed before the rest fold away: a job can be open to more than a hundred countries. */
@@ -29,7 +29,7 @@ const SECTION_TITLE = 'flex items-center gap-2 text-base font-semibold before:h-
  * work mode), then the description, then what the card already showed, with every country and technology.
  */
 export function JobSheet(context: Props) {
-	const { job, selectedTechs, country } = context
+	const { job, selectedTechs, country, onOpen } = context
 	const t = useTranslations('Jobs')
 	const locale = useLocale()
 	const id = useId()
@@ -183,7 +183,16 @@ export function JobSheet(context: Props) {
 
 				{/* Stays in view however long the description is. */}
 				<Sheet.Footer className='sticky bottom-0 border-t bg-popover'>
-					<a href={job.url} target='_blank' rel='noopener' className={buttonVariants({ className: 'w-full' })}>
+					<a
+						href={job.url}
+						target='_blank'
+						rel='noopener'
+						className={buttonVariants({ className: 'w-full' })}
+						onClick={() => onOpen(job)}
+						onAuxClick={event => {
+							// The middle button opens it in a tab too; the right one only opens a menu.
+							if (event.button === 1) onOpen(job)
+						}}>
 						{t('openJob', { source })}
 						<Icon icon='lucide:external-link' aria-hidden />
 						<span className='sr-only'> {t('newTab')}</span>

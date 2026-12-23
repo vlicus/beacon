@@ -6,6 +6,7 @@ import {
 	ChevronUpIcon,
 	CopyIcon,
 	ExternalLinkIcon,
+	EyeIcon,
 	InfoIcon,
 	LaptopIcon,
 	MoonIcon,
@@ -18,7 +19,7 @@ import {
 
 import type { LucideProps } from 'lucide-react'
 
-import { FaLinkedin, FaGithub } from 'react-icons/fa'
+import { FaLinkedin, FaGithub, FaGoogle } from 'react-icons/fa'
 
 /**
  * Every icon the app shows, by name. Each one listed here goes into the bundle of any page that uses
@@ -27,6 +28,7 @@ import { FaLinkedin, FaGithub } from 'react-icons/fa'
 const library = {
 	'fa:linkedin': FaLinkedin,
 	'fa:github': FaGithub,
+	'fa:google': FaGoogle,
 	'lucide:arrow-up': ArrowUpIcon,
 	'lucide:banknote': BanknoteIcon,
 	'lucide:check': CheckIcon,
@@ -34,6 +36,7 @@ const library = {
 	'lucide:chevron-up': ChevronUpIcon,
 	'lucide:copy': CopyIcon,
 	'lucide:external-link': ExternalLinkIcon,
+	'lucide:eye': EyeIcon,
 	'lucide:info': InfoIcon,
 	'lucide:laptop': LaptopIcon,
 	'lucide:moon': MoonIcon,

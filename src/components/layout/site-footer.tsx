@@ -6,17 +6,13 @@ import { Link } from '@i18n/navigation'
 import { CONTACT } from '@lib/contact'
 import cn from '@utils/cn'
 
-// At least 24 px when a phone shows only the icon, and a 44 px touch area through the after: inset, like the Sheet's close button.
+// At least 24 px when it shows only an icon. The after: inset widens the touch area as far as the gaps allow, without overlaps.
 const LINK =
-	'relative inline-flex min-h-6 min-w-6 items-center justify-center gap-1.5 rounded-sm outline-none after:absolute after:-inset-2.5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'
-
-function Dot() {
-	return <span aria-hidden>·</span>
-}
+	'relative inline-flex min-h-6 min-w-6 items-center justify-center rounded-sm outline-none after:absolute after:-inset-x-2.5 after:-inset-y-1.5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'
 
 /**
- * Who made Beacon, how to reach them and where the jobs come from, in one line. Phones get shorter words and bare icons, so every link
- * carries its full name in aria-label. Works in Server and Client Components alike.
+ * Beacon's own pages on one side, and who made it and how to reach them on the other. Phones get the two groups as two
+ * rows. Works in Server and Client Components alike.
  */
 export function FooterLinks() {
 	const t = useTranslations('Footer')
@@ -24,36 +20,45 @@ export function FooterLinks() {
 	const tJobs = useTranslations('Jobs')
 
 	return (
-		// Below 360 px the gaps narrow, so the line still fits at 320 px (12 px short with gap-x-2).
-		<p className='flex flex-wrap items-center justify-center gap-x-2 gap-y-1 max-[360px]:gap-x-1.5 text-sm text-muted-foreground dark:text-primary'>
-			<span className='hidden sm:inline'>{t('madeBy', { name: CONTACT.name })}</span>
-			<span className='sm:hidden'>{CONTACT.name}</span>
-			<Dot />
-			{/* No copy button on phones: they nearly always have a mail app, and a long press on the link copies the address. */}
-			<EmailLink aria-label={t('emailLabel', { email: CONTACT.email })} className={LINK} buttonClassName={cn(LINK, 'hidden sm:inline-flex')}>
-				<span className='hidden sm:inline'>{CONTACT.email}</span>
-				<span className='sm:hidden'>{t('email')}</span>
-			</EmailLink>
-			<Dot />
-			<a
-				href={CONTACT.linkedin}
-				target='_blank'
-				rel='noopener'
-				aria-label={`${t('linkedinLabel', { name: CONTACT.name })} ${tJobs('newTab')}`}
-				className={LINK}>
-				<Icon icon='fa:linkedin' aria-hidden className='size-4' />
-				<span className='hidden sm:inline'>LinkedIn</span>
-			</a>
-			<Dot />
-			<a href={CONTACT.github} target='_blank' rel='noopener' aria-label={`${t('githubLabel')} ${tJobs('newTab')}`} className={LINK}>
-				<Icon icon='fa:github' aria-hidden className='size-4' />
-				<span className='hidden sm:inline'>GitHub</span>
-			</a>
-			<Dot />
-			<Link href='/fuentes' className={LINK}>
-				{t('sources')}
-			</Link>
-		</p>
+		<div className='flex flex-col items-center gap-3 text-sm text-muted-foreground sm:flex-row sm:justify-between dark:text-primary'>
+			<nav aria-label={t('pagesLabel')} className='flex items-center gap-5'>
+				{/* Always here: a reader with an account sees no tabs in a new browser, and this is their way to sign in. */}
+				<Link href='/seguimiento' className={LINK}>
+					{t('tracking')}
+				</Link>
+				<Link href='/fuentes' className={LINK}>
+					{t('sources')}
+				</Link>
+				<Link href='/privacidad' className={LINK}>
+					{t('privacy')}
+				</Link>
+			</nav>
+			<div className='flex items-center gap-5'>
+				<span className='hidden sm:inline'>{t('madeBy', { name: CONTACT.name })}</span>
+				<span className='sm:hidden'>{CONTACT.name}</span>
+				{/* No copy button on phones: they nearly always have a mail app, and a long press on the link copies the address. */}
+				<span className='inline-flex items-center gap-2'>
+					<EmailLink
+						aria-label={t('emailLabel', { email: CONTACT.email })}
+						className={LINK}
+						buttonClassName={cn(LINK, 'hidden after:left-0 sm:inline-flex')}>
+						<span className='hidden md:inline'>{CONTACT.email}</span>
+						<span className='md:hidden'>{t('email')}</span>
+					</EmailLink>
+				</span>
+				<a
+					href={CONTACT.linkedin}
+					target='_blank'
+					rel='noopener'
+					aria-label={`${t('linkedinLabel', { name: CONTACT.name })} ${tJobs('newTab')}`}
+					className={LINK}>
+					<Icon icon='fa:linkedin' aria-hidden className='size-4' />
+				</a>
+				<a href={CONTACT.github} target='_blank' rel='noopener' aria-label={`${t('githubLabel')} ${tJobs('newTab')}`} className={LINK}>
+					<Icon icon='fa:github' aria-hidden className='size-4' />
+				</a>
+			</div>
+		</div>
 	)
 }
 

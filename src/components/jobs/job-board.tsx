@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { HydrationBoundary, QueryClientProvider, type DehydratedState } from '@tanstack/react-query'
 import { useSearchParams } from 'next/navigation'
 import { BackToTop } from '@components/jobs/back-to-top'
@@ -8,6 +8,7 @@ import { JobList } from '@components/jobs/job-list'
 import { SearchForm } from '@components/jobs/search-form'
 import { SourcesStatus } from '@components/jobs/sources-status'
 import { FloatingFooter } from '@components/layout/floating-footer'
+import { lastSearch } from '@components/tracking/board-tabs'
 import getQueryClient from '@lib/query-client'
 import Jobs from '@models/jobs'
 
@@ -31,6 +32,9 @@ export function JobBoard(context: Props) {
 		if (queryClient.getQueryData(Jobs.queryOptions(filters).queryKey)) return undefined
 		return state
 	})
+
+	const search = Jobs.toQuery(filters)
+	useEffect(() => lastSearch.set(search), [search])
 
 	return (
 		<QueryClientProvider client={queryClient}>

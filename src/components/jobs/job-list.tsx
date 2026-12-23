@@ -9,6 +9,9 @@ import { Alert } from '@components/ui/alert'
 import { Button } from '@components/ui/button'
 import { Skeleton } from '@components/ui/skeleton'
 import { Link } from '@i18n/navigation'
+import { useHiddenJobs } from '@hooks/use-hidden-jobs'
+import { useTracking } from '@hooks/use-tracking'
+import { keyOf, visibleJobs } from '@lib/tracking'
 import Jobs, { type JobFilters } from '@models/jobs'
 
 type Props = { filters: JobFilters; now: Date }
@@ -20,6 +23,8 @@ export function JobList(context: Props) {
 	// A new filters object is a new key: the list starts again from page 1.
 	const query = useInfiniteQuery(Jobs.queryOptions(filters))
 	const count = useQuery(Jobs.countQueryOptions(filters))
+	const tracking = useTracking()
+	const hidden = useHiddenJobs(Jobs.toQuery(filters), tracking.tracked, tracking.isPending)
 	const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = query
 
 	// Loads the next page before the reader reaches the end. After a failed page it waits for the button.
@@ -35,9 +40,11 @@ export function JobList(context: Props) {
 		)
 		observer.observe(target)
 		return () => observer.disconnect()
-	}, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage])
+		// tracking.isPending: the sentinel is only there once the tracking has loaded.
+	}, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage, tracking.isPending])
 
-	if (query.isPending) return <JobListSkeleton />
+	// With an account, the tracked jobs are left out: showing them first would make the list jump.
+	if (query.isPending || tracking.isPending) return <JobListSkeleton />
 	if (!query.data) {
 		return (
 			<Alert variant='destructive'>
@@ -79,14 +86,26 @@ export function JobList(context: Props) {
 		)
 	}
 
+	const visible = visibleJobs(jobs, hidden, tracking.tracked)
+	const hiddenCount = jobs.length - visible.length
+	if (visible.length === 0 && !hasNextPage) {
+		return (
+			<div role='status' className='grid gap-1 border-t py-10'>
+				<p className='font-medium'>{t('allTrackedTitle')}</p>
+				<p className='text-sm text-muted-foreground'>{t('allTrackedHint')}</p>
+			</div>
+		)
+	}
+
 	let moreLabel = t('loadMore')
 	if (isFetchingNextPage) moreLabel = t('loadingMore')
 	else if (isFetchNextPageError) moreLabel = t('retryMore')
 
-	let summary = t('summary', { count: jobs.length })
+	let summary = t('summary', { count: visible.length })
 	if (count.data) {
 		// The count and the pages are cached apart, so a scraper run between them can leave the count behind.
-		summary = t('summaryOfTotal', { count: jobs.length, total: Math.max(count.data.total, jobs.length) })
+		// Only the tracked jobs loaded so far are taken off the total: the server does not know the others.
+		summary = t('summaryOfTotal', { count: visible.length, total: Math.max(count.data.total, jobs.length) - hiddenCount })
 	}
 
 	return (
@@ -96,9 +115,9 @@ export function JobList(context: Props) {
 				<Render.If value={hasNextPage}> · {t('scrollForMore')}</Render.If>
 			</p>
 			<ul className='divide-y border-y'>
-				{jobs.map(job => (
+				{visible.map(job => (
 					<li key={job.id}>
-						<JobCard job={job} now={now} selectedTechs={filters.tech} country={filters.country} />
+						<JobCard job={job} now={now} selectedTechs={filters.tech} country={filters.country} opened={tracking.marked.has(keyOf(job))} onOpen={tracking.open} />
 					</li>
 				))}
 			</ul>

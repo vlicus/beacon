@@ -96,7 +96,10 @@
 		"emptyHint": "Prueba con otras palabras o quita algún filtro.",
 		"errorTitle": "No se pudieron cargar las ofertas",
 		"errorHint": "Comprueba tu conexión y vuelve a intentarlo.",
-		"retry": "Reintentar"
+		"retry": "Reintentar",
+		"opened": "Abierta",
+		"allTrackedTitle": "Ya tienes estas ofertas en Seguimiento",
+		"allTrackedHint": "Prueba con otros filtros para ver más."
 	},
 	"Sources": {
 		"label": "Estado de las fuentes",
@@ -158,6 +161,131 @@
 		"emailCopied": "Email copiado",
 		"copyEmailFailed": "No se pudo copiar el email",
 		"linkedinLabel": "{name} en LinkedIn",
-		"githubLabel": "El código de Beacon en GitHub"
+		"githubLabel": "El código de Beacon en GitHub",
+		"tracking": "Seguimiento",
+		"privacy": "Privacidad",
+		"pagesLabel": "Páginas de Beacon"
+	},
+	"Tracking": {
+		"metaTitle": "Seguimiento de tus ofertas",
+		"metaDescription": "Las ofertas que has abierto desde Beacon y a cuáles has aplicado.",
+		"title": "Seguimiento",
+		"tabsLabel": "Ofertas y seguimiento",
+		"tabJobs": "Ofertas",
+		"tabTracking": "Seguimiento",
+		"signInIntro": "Entra con tu cuenta y Beacon guardará aquí las ofertas que abras, para que sepas a cuáles has aplicado y las tengas en cualquier dispositivo.",
+		"signIn": "Entrar con Google",
+		"accountNote": "La cuenta es opcional y solo sirve para guardar tu seguimiento. <link>Qué guarda Beacon</link>.",
+		"loginFailed": "No se pudo entrar. Inténtalo otra vez.",
+		"groups": {
+			"OPENED": "Por confirmar",
+			"APPLIED": "Aplicadas",
+			"ARCHIVED": "Archivadas"
+		},
+		"changed": {
+			"OPENED": "abierta {time}",
+			"APPLIED": "aplicada {time}",
+			"ARCHIVED": "archivada {time}"
+		},
+		"empty": "Aún no hay nada aquí. Abre una oferta con el botón de su ficha y aparecerá en esta página.",
+		"errorTitle": "No se pudo cargar tu seguimiento",
+		"retry": "Reintentar",
+		"saveFailed": "No se pudo guardar el cambio. Inténtalo otra vez.",
+		"account": "Tu cuenta",
+		"signedInAs": "Has entrado como {email}",
+		"signOut": "Cerrar sesión",
+		"signOutAll": "Cerrar sesión en todos los dispositivos",
+		"accountFailed": "No se pudo completar. Inténtalo otra vez.",
+		"deleteAccount": "Borrar mi cuenta",
+		"deleteTitle": "¿Borrar tu cuenta?",
+		"deleteDescription": "Se borran ahora mismo tu cuenta de Beacon y todo tu seguimiento. No se puede deshacer. Tu cuenta de Google no cambia.",
+		"deleteConfirm": "Borrar mi cuenta",
+		"cancel": "Cancelar",
+		"close": "Cerrar",
+		"localNote": "Tu seguimiento se guarda solo en este navegador. Si borras sus datos, se pierde.",
+		"localFailed": "Este navegador no deja guardar tu seguimiento: los cambios se perderán al cerrar la página.",
+		"actions": {
+			"OPENED": "Por confirmar",
+			"APPLIED": "He aplicado",
+			"ARCHIVED": "Archivar",
+			"REMOVE": "Quitar"
+		},
+		"tips": {
+			"OPENED": "Devolverla a Por confirmar",
+			"APPLIED": "Pasarla a Aplicadas",
+			"ARCHIVED": "Apartarla en Archivadas",
+			"REMOVE": "Dejar de seguirla. Vuelve a la lista si sigue abierta"
+		}
+	},
+	"PrivacyPage": {
+		"metaTitle": "Privacidad",
+		"metaDescription": "Qué guarda Beacon sobre ti, para qué y cómo borrarlo.",
+		"title": "Privacidad",
+		"intro": "Qué guarda Beacon sobre ti, para qué y cómo borrarlo. Puedes buscar y abrir ofertas sin crear una cuenta.",
+		"without": {
+			"title": "Sin cuenta",
+			"text": "Beacon no sabe quién eres. Tu navegador guarda tus preferencias (idioma, país y tema), tu última búsqueda y las ofertas que abres, para marcarlas en la lista. Las ofertas abiertas no salen de tu navegador mientras no entres con una cuenta."
+		},
+		"with": {
+			"title": "Con cuenta",
+			"text": "Al entrar con Google, Beacon recibe y guarda tu correo, tu nombre y tu foto de perfil. No recibe tu contraseña ni ve tu correo de Gmail. También guarda las ofertas que abres, su estado (por confirmar, aplicada o archivada) y las fechas. Las que abriste antes de entrar en ese navegador pasan a tu cuenta."
+		},
+		"purpose": {
+			"title": "Para qué",
+			"text": "Solo para mantener tu seguimiento. Beacon no vende tus datos, no los usa para publicidad y no te envía correos. Beacon trata tus datos para darte el servicio de seguimiento que pides al crear la cuenta."
+		},
+		"where": {
+			"title": "Dónde se guarda",
+			"text": "Tu cuenta y tu seguimiento están en Supabase, el servicio de base de datos de Beacon, en servidores de Irlanda (Unión Europea). Cada persona solo puede leer lo suyo. Tu sesión va cifrada en una cookie que solo entiende el servidor de Beacon. Caduca tras 14 días sin usarla, o a los 30 días de entrar. Tus datos se guardan hasta que borres tu cuenta."
+		},
+		"who": {
+			"title": "Quién puede verlo",
+			"text": "Quien mantiene Beacon administra la base de datos, así que puede ver qué cuentas existen y tiene acceso técnico a lo que guarda. No consulta las ofertas de cada persona."
+		},
+		"visits": {
+			"title": "Visitas",
+			"text": "Beacon cuenta las visitas con Vercel Analytics, que no usa cookies y descarta el identificador de cada visita a las 24 horas."
+		},
+		"delete": {
+			"title": "Cómo borrarlo",
+			"text": "En Seguimiento, el botón «Borrar mi cuenta» borra al momento tu cuenta y tu seguimiento. Sin cuenta, basta con borrar los datos de este sitio en tu navegador."
+		},
+		"contactTitle": "Responsable y contacto",
+		"contact": "El responsable de tus datos es {name}. Puedes escribir a <mail>{email}</mail>.",
+		"providers": {
+			"title": "Proveedores",
+			"text": "Intervienen Google (entrada), Supabase (base de datos) y Vercel (alojamiento). Son empresas que pueden tratar datos fuera de la Unión Europea."
+		},
+		"country": {
+			"title": "Tu país y tu IP",
+			"text": "Vercel deduce tu país de tu IP para enseñarte las ofertas que te tocan. Beacon no guarda tu IP. Si entras con Google, tu navegador pasa por Google y Supabase, que la ven y pueden registrarla."
+		},
+		"rights": {
+			"title": "Tus derechos",
+			"text": "Puedes pedir acceder a tus datos, corregirlos, borrarlos, limitar u oponerte a su uso, o llevártelos. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es)."
+		},
+		"local": {
+			"intro": "Qué guarda Beacon sobre ti, para qué y cómo borrarlo. No hace falta ninguna cuenta.",
+			"stored": {
+				"title": "Qué se guarda",
+				"text": "Beacon no sabe quién eres. Tu navegador guarda tus preferencias (idioma, país y tema), tu última búsqueda y las ofertas que abres, con su estado (por confirmar, aplicada o archivada) y las fechas. Tu seguimiento no sale de tu navegador: Beacon no lo recibe."
+			},
+			"purpose": {
+				"title": "Para qué",
+				"text": "Para recordar tus preferencias y mantener tu seguimiento. Beacon no vende tus datos, no los usa para publicidad y no te envía correos."
+			},
+			"providers": {
+				"title": "Proveedores",
+				"text": "Vercel aloja Beacon: recibe tu IP y las páginas que visitas, con lo que buscas, porque hacen falta para enseñarte la web y contar las visitas (interés legítimo). Puede tratar datos fuera de la Unión Europea. La base de datos de ofertas está en Supabase, que recibe lo que buscas, pero no tu IP ni tu seguimiento."
+			},
+			"country": {
+				"title": "Tu país y tu IP",
+				"text": "Vercel deduce tu país de tu IP para enseñarte las ofertas que te tocan. Beacon no guarda tu IP."
+			},
+			"delete": {
+				"title": "Cómo borrarlo",
+				"text": "En Seguimiento, el botón «Quitar» de cada oferta la borra de tu seguimiento. Para borrarlo todo, borra los datos de este sitio en tu navegador."
+			}
+		}
 	}
 }

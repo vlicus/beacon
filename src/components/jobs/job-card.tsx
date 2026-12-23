@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
+import Render from '@components/render'
 import { JobMeta } from '@components/jobs/job-meta'
 import { JobSheet } from '@components/jobs/job-sheet'
 import Icon from '@components/ui/icon'
@@ -16,14 +17,15 @@ const DAY_MS = 24 * 60 * 60 * 1000
 // Nothing to listen to: useSyncExternalStore is only here to give the server and the browser different values.
 const subscribeToNothing = () => () => {}
 
-type Props = { job: Job; now: Date; selectedTechs: string[]; country?: LatinAmericaId }
+type Props = { job: Job; now: Date; selectedTechs: string[]; country?: LatinAmericaId; opened: boolean; onOpen: (job: Job) => void }
 
 /**
  * `selectedTechs`: the technology filter, whose matches the card lists first and highlights. `country`: the country
- * filter, which leads the job's country list (none is Spain).
+ * filter, which leads the job's country list (none is Spain). `opened`: the reader has already opened the original
+ * posting from the details, which call `onOpen`; the "via" link does not count.
  */
 export function JobCard(context: Props) {
-	const { job, now, selectedTechs, country } = context
+	const { job, now, selectedTechs, country, opened, onOpen } = context
 	const t = useTranslations('Jobs')
 	const format = useFormatter()
 	const locale = useLocale()
@@ -41,13 +43,20 @@ export function JobCard(context: Props) {
 	const isRecent = now.getTime() - published.getTime() < DAY_MS
 
 	return (
-		<article className='grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[1fr_auto]'>
+		// The tint reaches past the text on both sides, so the text stays in line with the other cards.
+		<article className={cn('-mx-3 grid gap-x-6 gap-y-1 px-3 py-4 sm:grid-cols-[1fr_auto]', { 'bg-opened/8': opened })}>
 			<div className='grid min-w-0 gap-1'>
 				<h2 className='text-base leading-snug font-medium text-pretty'>
-					<JobSheet job={job} selectedTechs={selectedTechs} country={country} />
+					<JobSheet job={job} selectedTechs={selectedTechs} country={country} onOpen={onOpen} />
 				</h2>
 				<JobMeta job={job} selectedTechs={selectedTechs} country={country} />
-				<p className='pt-1 text-sm text-muted-foreground'>
+				<p className='flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-sm text-muted-foreground'>
+					<Render.If value={opened}>
+						<span className='inline-flex items-center gap-1.5 font-medium text-opened'>
+							<Icon icon='lucide:eye' aria-hidden className='size-4' />
+							<span>{t('opened')}</span>
+						</span>
+					</Render.If>
 					<span>
 						{t.rich('via', {
 							source: SOURCES[job.source].label,

@@ -109,6 +109,7 @@ function DialogDescription(context: DialogPrimitive.Description.Props) {
 
 export const Dialog = Object.assign(Root, {
 	Trigger: DialogTrigger,
+	Close: DialogPrimitive.Close,
 	Content: DialogContent,
 	Header: DialogHeader,
 	Footer: DialogFooter,

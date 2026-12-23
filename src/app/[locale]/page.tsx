@@ -5,6 +5,7 @@ import { dehydrate, QueryClient } from '@tanstack/react-query'
 import { getTranslations } from 'next-intl/server'
 import { JobBoard } from '@components/jobs/job-board'
 import { JobListSkeleton } from '@components/jobs/job-list'
+import { TrackingTabs } from '@components/tracking/board-tabs'
 import { queryJobs } from '@lib/server/jobs'
 import { db } from '@lib/server/supabase'
 import Jobs from '@models/jobs'
@@ -57,7 +58,8 @@ export default async function HomePage(context: PageProps<'/[locale]'>) {
 	const t = await getTranslations('Home')
 
 	return (
-		<main className='mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:py-10'>
+		<main className='mx-auto w-full max-w-5xl flex-1 px-4 pt-2 pb-8 sm:pt-4 sm:pb-10'>
+			<TrackingTabs current='JOBS' />
 			<h1 className='text-2xl font-semibold tracking-tight text-balance sm:text-[1.75rem]'>{t('title')}</h1>
 			<p className='mt-2 max-w-2xl text-pretty text-muted-foreground'>{t('subtitle')}</p>
 			<div className='mt-8'>

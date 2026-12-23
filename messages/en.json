@@ -96,7 +96,10 @@
 		"emptyHint": "Try other words or remove a filter.",
 		"errorTitle": "Couldn't load jobs",
 		"errorHint": "Check your connection and try again.",
-		"retry": "Try again"
+		"retry": "Try again",
+		"opened": "Opened",
+		"allTrackedTitle": "These jobs are already in Tracking",
+		"allTrackedHint": "Try other filters to see more."
 	},
 	"Sources": {
 		"label": "Source status",
@@ -158,6 +161,131 @@
 		"emailCopied": "Email copied",
 		"copyEmailFailed": "Couldn't copy the email",
 		"linkedinLabel": "{name} on LinkedIn",
-		"githubLabel": "Beacon's code on GitHub"
+		"githubLabel": "Beacon's code on GitHub",
+		"tracking": "Tracking",
+		"privacy": "Privacy",
+		"pagesLabel": "Beacon's pages"
+	},
+	"Tracking": {
+		"metaTitle": "Track your jobs",
+		"metaDescription": "The jobs you opened from Beacon and the ones you applied to.",
+		"title": "Tracking",
+		"tabsLabel": "Jobs and tracking",
+		"tabJobs": "Jobs",
+		"tabTracking": "Tracking",
+		"signInIntro": "Sign in and Beacon will keep the jobs you open here, so you know which ones you applied to, on any device.",
+		"signIn": "Sign in with Google",
+		"accountNote": "The account is optional and only keeps your tracking. <link>What Beacon keeps</link>.",
+		"loginFailed": "Could not sign you in. Try again.",
+		"groups": {
+			"OPENED": "To confirm",
+			"APPLIED": "Applied",
+			"ARCHIVED": "Archived"
+		},
+		"changed": {
+			"OPENED": "opened {time}",
+			"APPLIED": "applied {time}",
+			"ARCHIVED": "archived {time}"
+		},
+		"empty": "Nothing here yet. Open a job with the button in its details and it will show up on this page.",
+		"errorTitle": "Could not load your tracking",
+		"retry": "Try again",
+		"saveFailed": "Could not save the change. Try again.",
+		"account": "Your account",
+		"signedInAs": "Signed in as {email}",
+		"signOut": "Sign out",
+		"signOutAll": "Sign out on every device",
+		"accountFailed": "Could not do that. Try again.",
+		"deleteAccount": "Delete my account",
+		"deleteTitle": "Delete your account?",
+		"deleteDescription": "This deletes your Beacon account and all your tracking right now. It can't be undone. Your Google account does not change.",
+		"deleteConfirm": "Delete my account",
+		"cancel": "Cancel",
+		"close": "Close",
+		"localNote": "Your tracking is kept only in this browser. If you clear its data, it is lost.",
+		"localFailed": "This browser won't let Beacon save your tracking: the changes will be lost when you close the page.",
+		"actions": {
+			"OPENED": "To confirm",
+			"APPLIED": "I applied",
+			"ARCHIVED": "Archive",
+			"REMOVE": "Remove"
+		},
+		"tips": {
+			"OPENED": "Move it back to To confirm",
+			"APPLIED": "Move it to Applied",
+			"ARCHIVED": "Put it aside in Archived",
+			"REMOVE": "Stop tracking it. It goes back to the list if it is still open"
+		}
+	},
+	"PrivacyPage": {
+		"metaTitle": "Privacy",
+		"metaDescription": "What Beacon keeps about you, what for and how to delete it.",
+		"title": "Privacy",
+		"intro": "What Beacon keeps about you, what for and how to delete it. You can search and open jobs without an account.",
+		"without": {
+			"title": "Without an account",
+			"text": "Beacon does not know who you are. Your browser keeps your preferences (language, country and theme), your last search and the jobs you open, to mark them on the list. The jobs you open stay in your browser unless you sign in."
+		},
+		"with": {
+			"title": "With an account",
+			"text": "When you sign in with Google, Beacon receives and keeps your email address, your name and your profile picture. It does not receive your password or see your Gmail. It also keeps the jobs you open, their status (to confirm, applied or archived) and the dates. The ones you opened in that browser before signing in move to your account."
+		},
+		"purpose": {
+			"title": "What for",
+			"text": "Only to keep your tracking. Beacon does not sell your data, use it for advertising or send you emails. Beacon processes your data to give you the tracking service you ask for when you create the account."
+		},
+		"where": {
+			"title": "Where it is kept",
+			"text": "Your account and your tracking are in Supabase, Beacon's database service, on servers in Ireland (European Union). Each person can only read their own. Your session travels encrypted in a cookie that only Beacon's server understands. It ends after 14 days without use, or 30 days after you sign in. Your data is kept until you delete your account."
+		},
+		"who": {
+			"title": "Who can see it",
+			"text": "Whoever maintains Beacon runs the database, so they can see which accounts exist and have technical access to what it keeps. They do not look at each person's jobs."
+		},
+		"visits": {
+			"title": "Visits",
+			"text": "Beacon counts visits with Vercel Analytics, which uses no cookies and discards each visit's identifier after 24 hours."
+		},
+		"delete": {
+			"title": "How to delete it",
+			"text": "In Tracking, the “Delete my account” button deletes your account and your tracking right away. Without an account, clear this site's data in your browser."
+		},
+		"contactTitle": "Who is responsible",
+		"contact": "{name} is responsible for your data. You can write to <mail>{email}</mail>.",
+		"providers": {
+			"title": "Providers",
+			"text": "Google (sign-in), Supabase (database) and Vercel (hosting) take part. These companies may process data outside the European Union."
+		},
+		"country": {
+			"title": "Your country and your IP",
+			"text": "Vercel works out your country from your IP address, to show you the jobs open to you. Beacon does not keep your IP. If you sign in with Google, your browser goes through Google and Supabase, which see it and may log it."
+		},
+		"rights": {
+			"title": "Your rights",
+			"text": "You can ask to access your data, correct it, delete it, restrict or object to its use, or take it with you. You can also complain to the Spanish data protection authority (aepd.es)."
+		},
+		"local": {
+			"intro": "What Beacon keeps about you, what for and how to delete it. You need no account.",
+			"stored": {
+				"title": "What is kept",
+				"text": "Beacon does not know who you are. Your browser keeps your preferences (language, country and theme), your last search and the jobs you open, with their status (to confirm, applied or archived) and the dates. Your tracking stays in your browser: Beacon never receives it."
+			},
+			"purpose": {
+				"title": "What for",
+				"text": "To remember your preferences and keep your tracking. Beacon does not sell your data, use it for advertising or send you emails."
+			},
+			"providers": {
+				"title": "Providers",
+				"text": "Vercel hosts Beacon: it receives your IP address and the pages you visit, with what you search for, which are needed to show you the site and count visits (legitimate interest). It may process data outside the European Union. The jobs database is in Supabase, which receives what you search for, but not your IP or your tracking."
+			},
+			"country": {
+				"title": "Your country and your IP",
+				"text": "Vercel works out your country from your IP address, to show you the jobs open to you. Beacon does not keep your IP."
+			},
+			"delete": {
+				"title": "How to delete it",
+				"text": "In Tracking, each job's “Remove” button deletes it from your tracking. To delete everything, clear this site's data in your browser."
+			}
+		}
 	}
 }
