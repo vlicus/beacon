@@ -67,8 +67,5 @@ $$;
 revoke execute on function public.delete_own_account() from public, anon;
 grant execute on function public.delete_own_account() to authenticated;
 
--- Only /api/jobs calls it, as anon.
-revoke execute on function public.correct_search(text) from authenticated;
-
 -- PostgREST reads the tables and functions with its schema cache.
 notify pgrst, 'reload schema';
