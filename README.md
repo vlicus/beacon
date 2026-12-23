@@ -10,7 +10,7 @@ That last part is what the **Use Beacon with your AI** page (`/ai`) is for. It g
 
 ## Tracking your applications
 
-The jobs you open move from the list to the tracking page (`/seguimiento`), where you say whether you applied. All of it stays in your browser: there is no account, and Beacon never receives it. The [Privacy page](https://beacon-radar-ai.vercel.app/privacidad) (`/privacidad`) says what is kept and how to delete it.
+The jobs you open move from the list to the tracking page (`/seguimiento`), where you say whether you applied. The ones you put aside go to their own page (`/archivadas`). All of it stays in your browser: there is no account, and Beacon never receives it. The [Privacy page](https://beacon-radar-ai.vercel.app/privacidad) (`/privacidad`) says what is kept and how to delete it.
 
 Optional accounts, to have the tracking on every device, are written but turned off (`NEXT_PUBLIC_ACCOUNTS`). Their table is in [`supabase/pending/`](supabase/pending/), outside the migrations that a push applies. With them on, the browser still never talks to Supabase: sign-in goes through Beacon's own routes, which answer 404 while they are off, and the session is in `HttpOnly` cookies encrypted with AES-256-GCM.
 

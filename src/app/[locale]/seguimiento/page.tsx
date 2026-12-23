@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server'
 import { JobListSkeleton } from '@components/jobs/job-list'
 import { SiteFooter } from '@components/layout/site-footer'
 import { TrackingTabs } from '@components/tracking/board-tabs'
-import { TrackingBoard } from '@components/tracking/tracking-board'
+import { TrackingBoard, TrackingCount } from '@components/tracking/tracking-board'
 
 export async function generateMetadata(): Promise<Metadata> {
 	const t = await getTranslations('Tracking')
@@ -20,13 +20,14 @@ export default async function TrackingPage() {
 		<>
 			<main className='mx-auto w-full max-w-5xl flex-1 px-4 pt-2 pb-8 sm:pt-4 sm:pb-10'>
 				<TrackingTabs current='TRACKING' />
-				{/* TrackingBoard gives it the focus (TRACKING_TITLE) when the row that had it goes. */}
+				{/* TrackingBoard gives it the focus (TITLES) when the row that had it goes. */}
 				<h1 id='tracking-title' tabIndex={-1} className='text-2xl font-semibold tracking-tight text-balance outline-none sm:text-[1.75rem]'>
-					{t('title')}
+					{t('titles.TRACKING')} <TrackingCount view='TRACKING' />
 				</h1>
+				<p className='mt-2 max-w-2xl text-pretty text-muted-foreground'>{t('intro.TRACKING')}</p>
 				<div className='mt-6'>
 					<Suspense fallback={<JobListSkeleton />}>
-						<TrackingBoard />
+						<TrackingBoard view='TRACKING' />
 					</Suspense>
 				</div>
 			</main>

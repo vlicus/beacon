@@ -41,20 +41,17 @@ test('tabs: none while nothing is tracked', () => {
 	assert.equal(render(<BoardTabs current='JOBS' hasAny={false} jobsHref='/' />), '')
 })
 
-test('tabs: two links, the current one marked', () => {
-	const html = render(<BoardTabs current='TRACKING' hasAny count={3} jobsHref='/?tech=react' />)
+test('tabs: three links, the current one marked', () => {
+	const html = render(<BoardTabs current='TRACKING' hasAny jobsHref='/?tech=react' />)
 	const links = html.match(/<a\b[^>]*>/g) ?? []
-	assert.equal(links.length, 2)
+	assert.equal(links.length, 3)
 	assert.match(links[0], /href="\/\?tech=react"/)
 	assert.doesNotMatch(links[0], /aria-current/)
 	assert.match(links[1], /href="\/seguimiento"/)
 	assert.match(links[1], /aria-current="page"/)
+	assert.match(links[2], /href="\/archivadas"/)
+	assert.doesNotMatch(links[2], /aria-current/)
 	assert.match(html, /^<nav/)
-	assert.match(html, /3/)
-})
-
-test('tabs: no number without active jobs', () => {
-	for (const count of [0, undefined]) assert.doesNotMatch(render(<BoardTabs current='JOBS' hasAny count={count} jobsHref='/' />), />[^<]*\d[^<]*</)
 })
 
 test('row: each status shows every step it allows as a button, and never its own', () => {

@@ -169,8 +169,15 @@
 	"Tracking": {
 		"metaTitle": "Seguimiento de tus ofertas",
 		"metaDescription": "Las ofertas que has abierto desde Beacon y a cuáles has aplicado.",
-		"title": "Seguimiento",
-		"tabsLabel": "Ofertas y seguimiento",
+		"titles": {
+			"TRACKING": "Ofertas que has abierto",
+			"ARCHIVED": "Ofertas que has apartado"
+		},
+		"intro": {
+			"TRACKING": "Las ofertas que abres desde su ficha llegan aquí. Marca a cuáles has aplicado y archiva las que quieras apartar.",
+			"ARCHIVED": "Las ofertas que archivas en Seguimiento se guardan aquí. Puedes devolverlas cuando quieras."
+		},
+		"tabsLabel": "Ofertas, seguimiento y archivadas",
 		"tabJobs": "Ofertas",
 		"tabTracking": "Seguimiento",
 		"signInIntro": "Entra con tu cuenta y Beacon guardará aquí las ofertas que abras, para que sepas a cuáles has aplicado y las tengas en cualquier dispositivo.",
@@ -178,7 +185,6 @@
 		"accountNote": "La cuenta es opcional y solo sirve para guardar tu seguimiento. <link>Qué guarda Beacon</link>.",
 		"loginFailed": "No se pudo entrar. Inténtalo otra vez.",
 		"groups": {
-			"OPENED": "Por confirmar",
 			"APPLIED": "Aplicadas",
 			"ARCHIVED": "Archivadas"
 		},
@@ -188,6 +194,9 @@
 			"ARCHIVED": "archivada {time}"
 		},
 		"empty": "Aún no hay nada aquí. Abre una oferta con el botón de su ficha y aparecerá en esta página.",
+		"archivedMetaTitle": "Ofertas archivadas",
+		"archivedMetaDescription": "Las ofertas que has apartado de tu seguimiento.",
+		"archivedEmpty": "No tienes ofertas archivadas. Las que archives en Seguimiento aparecerán aquí.",
 		"errorTitle": "No se pudo cargar tu seguimiento",
 		"retry": "Reintentar",
 		"saveFailed": "No se pudo guardar el cambio. Inténtalo otra vez.",
@@ -211,7 +220,7 @@
 			"REMOVE": "Quitar"
 		},
 		"tips": {
-			"OPENED": "Devolverla a Por confirmar",
+			"OPENED": "Marcar que aún no has aplicado",
 			"APPLIED": "Pasarla a Aplicadas",
 			"ARCHIVED": "Apartarla en Archivadas",
 			"REMOVE": "Dejar de seguirla. Vuelve a la lista si sigue abierta"

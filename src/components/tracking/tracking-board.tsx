@@ -16,25 +16,53 @@ import { useTracking, type Tracking } from '@hooks/use-tracking'
 import { Link } from '@i18n/navigation'
 import { ACCOUNTS } from '@lib/accounts'
 import getQueryClient from '@lib/query-client'
-import { groupTracked, keyOf } from '@lib/tracking'
+import { activeCount, groupTracked, keyOf } from '@lib/tracking'
+import cn from '@utils/cn'
 
+import type { ReactNode } from 'react'
 import type { TrackedJob, TrackingStatus } from '@lib/schemas/tracking'
 
-/** The page's h1, which takes the focus when the group a row was in is gone. */
-export const TRACKING_TITLE = 'tracking-title'
+/** Each page's h1, which takes the focus when a row goes and its group has no heading left. Two ids: Next keeps the page just left in the DOM. */
+const TITLES = { TRACKING: 'tracking-title', ARCHIVED: 'archived-title' }
 
 const groupId = (status: TrackingStatus) => `tracking-${status}`
 
-/** The tracking page: the reader's jobs by status or, with the accounts on, the invitation to sign in. */
-export function TrackingBoard() {
+type Props = { view: 'TRACKING' | 'ARCHIVED' }
+
+/** The tracking page, with the active jobs by status, or the archived one. Either way, with the accounts on, the invitation to sign in. */
+export function TrackingBoard(context: Props) {
 	return (
 		<QueryClientProvider client={getQueryClient()}>
-			<Board />
+			<Board {...context} />
 		</QueryClientProvider>
 	)
 }
 
-function Board() {
+/** How many jobs the page holds, for its h1. */
+export function TrackingCount(context: Props) {
+	return (
+		<QueryClientProvider client={getQueryClient()}>
+			<Count {...context} />
+		</QueryClientProvider>
+	)
+}
+
+function Count(context: Props) {
+	const { view } = context
+	const { jobs } = useTracking()
+	let count = activeCount(jobs)
+	if (view === 'ARCHIVED') count = jobs.length - count
+
+	// Only the browser knows the number: its room is kept, so a title that wraps does not move the page.
+	return (
+		<span className={cn('inline-block rounded-full bg-primary/10 px-2.5 align-middle text-base leading-7 font-medium text-primary tabular-nums', { invisible: count === 0 })}>
+			{count}
+		</span>
+	)
+}
+
+function Board(context: Props) {
+	const { view } = context
 	const t = useTranslations('Tracking')
 	const tracking = useTracking()
 
@@ -64,7 +92,7 @@ function Board() {
 			</Render.If>
 			<Render.If value={isReady}>
 				<div className='grid gap-10'>
-					<TrackedJobs tracking={tracking} />
+					<TrackedJobs view={view} tracking={tracking} />
 					<Render value={ACCOUNTS}>
 						<Render.If>
 							<AccountActions email={tracking.email} signOut={tracking.signOut} deleteAccount={tracking.deleteAccount} />
@@ -113,12 +141,14 @@ function SignIn() {
 	)
 }
 
-function TrackedJobs(context: { tracking: Tracking }) {
+function TrackedJobs(context: Props & { tracking: Tracking }) {
+	const { view } = context
 	const { jobs, failed, setStatus, remove } = context.tracking
 	const t = useTranslations('Tracking')
 	// Only the browser renders this, once the jobs are in.
 	const now = useNow({ updateInterval: 60_000 })
 	const groups = groupTracked(jobs)
+	const isArchive = view === 'ARCHIVED'
 	let failure = t('localFailed')
 	if (ACCOUNTS) failure = t('saveFailed')
 	const leaving = useRef<TrackingStatus>(undefined)
@@ -126,18 +156,19 @@ function TrackedJobs(context: { tracking: Tracking }) {
 	// A row that moves or goes takes the focus with it: give it to its group, or to the page's title if that went too.
 	useEffect(() => {
 		if (!leaving.current) return
-		const heading = document.getElementById(groupId(leaving.current)) ?? document.getElementById(TRACKING_TITLE)
+		const heading = document.getElementById(groupId(leaving.current)) ?? document.getElementById(TITLES[view])
 		leaving.current = undefined
 		heading?.focus({ preventScroll: true })
-	}, [jobs])
+	}, [jobs, view])
 
-	const rows = (status: TrackingStatus) => (
+	const rows = (status: TrackingStatus, heading?: 'h2') => (
 		<ul className='divide-y border-y'>
 			{groups[status].map((job: TrackedJob) => (
 				<li key={keyOf(job)}>
 					<TrackedRow
 						job={job}
 						now={now}
+						heading={heading}
 						onStatus={next => {
 							leaving.current = status
 							setStatus(job, next)
@@ -159,31 +190,35 @@ function TrackedJobs(context: { tracking: Tracking }) {
 					<Alert.Title>{failure}</Alert.Title>
 				</Alert>
 			</Render.If>
-			<Render.If value={jobs.length === 0}>
-				<p className='border-y py-10 text-pretty text-muted-foreground'>{t('empty')}</p>
-			</Render.If>
-			{(['OPENED', 'APPLIED'] as const).map(status => (
-				<Render.If key={status} value={groups[status].length}>
-					<section aria-labelledby={groupId(status)} className='grid gap-3'>
-						<h2 id={groupId(status)} tabIndex={-1} className='text-lg font-semibold tracking-tight outline-none'>
-							{t(`groups.${status}`)}
-						</h2>
-						{rows(status)}
-					</section>
+			<Render value={isArchive}>
+				<Render.If>
+					<Render value={groups.ARCHIVED.length}>
+						<Render.If>{rows('ARCHIVED', 'h2')}</Render.If>
+						<Render.Else>
+							<Empty>{t('archivedEmpty')}</Empty>
+						</Render.Else>
+					</Render>
 				</Render.If>
-			))}
-			{/* Folded, grey and without a number: this list must not read as a pile of rejections. */}
-			<Render.If value={groups.ARCHIVED.length}>
-				<details className='group/archived text-muted-foreground'>
-					<summary
-						id={groupId('ARCHIVED')}
-						className='flex w-fit cursor-pointer list-none items-center gap-1 rounded-sm font-medium outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden'>
-						{t('groups.ARCHIVED')}
-						<Icon icon='lucide:chevron-down' aria-hidden className='size-4 transition-transform group-open/archived:rotate-180 motion-reduce:transition-none' />
-					</summary>
-					<div className='pt-3'>{rows('ARCHIVED')}</div>
-				</details>
-			</Render.If>
+				<Render.Else>
+					<Render.If value={activeCount(jobs) === 0}>
+						<Empty>{t('empty')}</Empty>
+					</Render.If>
+					{/* Without a heading: these come first, right under the page's intro. */}
+					<Render.If value={groups.OPENED.length}>{rows('OPENED', 'h2')}</Render.If>
+					<Render.If value={groups.APPLIED.length}>
+						<section aria-labelledby={groupId('APPLIED')} className='grid gap-3'>
+							<h2 id={groupId('APPLIED')} tabIndex={-1} className='text-lg font-semibold tracking-tight outline-none'>
+								{t('groups.APPLIED')}
+							</h2>
+							{rows('APPLIED')}
+						</section>
+					</Render.If>
+				</Render.Else>
+			</Render>
 		</div>
 	)
+}
+
+function Empty(context: { children: ReactNode }) {
+	return <p className='border-y py-10 text-pretty text-muted-foreground'>{context.children}</p>
 }

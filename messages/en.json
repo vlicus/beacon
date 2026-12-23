@@ -169,8 +169,15 @@
 	"Tracking": {
 		"metaTitle": "Track your jobs",
 		"metaDescription": "The jobs you opened from Beacon and the ones you applied to.",
-		"title": "Tracking",
-		"tabsLabel": "Jobs and tracking",
+		"titles": {
+			"TRACKING": "Jobs you opened",
+			"ARCHIVED": "Jobs you put aside"
+		},
+		"intro": {
+			"TRACKING": "The jobs you open from their details land here. Mark the ones you applied to and archive the ones you want to put aside.",
+			"ARCHIVED": "The jobs you archive in Tracking are kept here. You can move them back whenever you want."
+		},
+		"tabsLabel": "Jobs, tracking and archived",
 		"tabJobs": "Jobs",
 		"tabTracking": "Tracking",
 		"signInIntro": "Sign in and Beacon will keep the jobs you open here, so you know which ones you applied to, on any device.",
@@ -178,7 +185,6 @@
 		"accountNote": "The account is optional and only keeps your tracking. <link>What Beacon keeps</link>.",
 		"loginFailed": "Could not sign you in. Try again.",
 		"groups": {
-			"OPENED": "To confirm",
 			"APPLIED": "Applied",
 			"ARCHIVED": "Archived"
 		},
@@ -188,6 +194,9 @@
 			"ARCHIVED": "archived {time}"
 		},
 		"empty": "Nothing here yet. Open a job with the button in its details and it will show up on this page.",
+		"archivedMetaTitle": "Archived jobs",
+		"archivedMetaDescription": "The jobs you put aside from your tracking.",
+		"archivedEmpty": "You have no archived jobs. The ones you archive in Tracking will show up here.",
 		"errorTitle": "Could not load your tracking",
 		"retry": "Try again",
 		"saveFailed": "Could not save the change. Try again.",
@@ -211,7 +220,7 @@
 			"REMOVE": "Remove"
 		},
 		"tips": {
-			"OPENED": "Move it back to To confirm",
+			"OPENED": "Mark that you haven't applied yet",
 			"APPLIED": "Move it to Applied",
 			"ARCHIVED": "Put it aside in Archived",
 			"REMOVE": "Stop tracking it. It goes back to the list if it is still open"
