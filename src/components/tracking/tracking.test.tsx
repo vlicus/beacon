@@ -37,12 +37,8 @@ const row = (status: TrackingStatus, updated_at = '2026-01-09T00:00:00Z') =>
 		/>
 	)
 
-test('tabs: none while nothing is tracked', () => {
-	assert.equal(render(<BoardTabs current='JOBS' hasAny={false} jobsHref='/' />), '')
-})
-
 test('tabs: three links, the current one marked', () => {
-	const html = render(<BoardTabs current='TRACKING' hasAny jobsHref='/?tech=react' />)
+	const html = render(<BoardTabs current='TRACKING' jobsHref='/?tech=react' />)
 	const links = html.match(/<a\b[^>]*>/g) ?? []
 	assert.equal(links.length, 3)
 	assert.match(links[0], /href="\/\?tech=react"/)

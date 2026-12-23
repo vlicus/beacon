@@ -43,7 +43,6 @@ export function useLocalTracking(): Tracking {
 		jobs,
 		marked: tracked,
 		tracked,
-		hasAny: jobs.length > 0,
 		isPending: false,
 		isError: false,
 		retry: nothing,

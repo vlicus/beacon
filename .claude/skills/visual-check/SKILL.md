@@ -51,7 +51,7 @@ With the accounts off (the default), fill `localStorage` `beacon:tracked` with a
 | Signed out | no cookie; add `?error=login` for the alert |
 | Empty / with jobs | the cookie, and the mock's `jobs` |
 | A change that fails | answer 502 to anything but GET |
-| Marked job and tabs on the home page | open a job with the Sheet's button, no cookie |
+| Marked job on the home page | open a job with the Sheet's button, no cookie |
 
 A job opened from the Sheet leaves the page in the background: call `page.bringToFront()` before going on, or the Sheet's closing animation never ends.
 

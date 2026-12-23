@@ -1,13 +1,9 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { QueryClientProvider } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
-import Render from '@components/render'
-import { useTracking } from '@hooks/use-tracking'
 import { Link } from '@i18n/navigation'
 import { createStore } from '@lib/browser-store'
-import getQueryClient from '@lib/query-client'
 import cn from '@utils/cn'
 
 import type { AriaAttributes, ReactNode } from 'react'
@@ -23,27 +19,25 @@ function parseSearch(raw: string | null) {
 /** The last search's query string, so the way back from the tracking keeps its filters. It lasts as long as the tab. */
 export const lastSearch = createStore('beacon:search', parseSearch, () => sessionStorage)
 
-type Props = { current: 'JOBS' | 'TRACKING' | 'ARCHIVED'; hasAny: boolean; jobsHref: string }
+type Props = { current: 'JOBS' | 'TRACKING' | 'ARCHIVED'; jobsHref: string }
 
-/** The jobs, the tracking and the archived ones: three pages, so links and not a tablist. Nothing while no job is tracked. */
+/** The jobs, the tracking and the archived ones: three pages, so links and not a tablist. */
 export function BoardTabs(context: Props) {
-	const { current, hasAny, jobsHref } = context
+	const { current, jobsHref } = context
 	const t = useTranslations('Tracking')
 
 	return (
-		<Render.If value={hasAny}>
-			<nav aria-label={t('tabsLabel')} className='flex gap-4 border-b sm:gap-6'>
-				<Tab href={jobsHref} current={current === 'JOBS'}>
-					{t('tabJobs')}
-				</Tab>
-				<Tab href='/seguimiento' current={current === 'TRACKING'}>
-					{t('tabTracking')}
-				</Tab>
-				<Tab href='/archivadas' current={current === 'ARCHIVED'}>
-					{t('groups.ARCHIVED')}
-				</Tab>
-			</nav>
-		</Render.If>
+		<nav aria-label={t('tabsLabel')} className='flex gap-4 border-b sm:gap-6'>
+			<Tab href={jobsHref} current={current === 'JOBS'}>
+				{t('tabJobs')}
+			</Tab>
+			<Tab href='/seguimiento' current={current === 'TRACKING'}>
+				{t('tabTracking')}
+			</Tab>
+			<Tab href='/archivadas' current={current === 'ARCHIVED'}>
+				{t('groups.ARCHIVED')}
+			</Tab>
+		</nav>
 	)
 }
 
@@ -64,25 +58,15 @@ function Tab(context: { href: string; current: boolean; children: ReactNode }) {
 	)
 }
 
-/**
- * The tabs with the reader's own tracking. First thing in the three pages, so they stay under the pointer when it switches.
- * Their room is always taken: appearing after a first opened job, they push nothing down.
- */
+/** The tabs, first thing in the three pages, so they stay under the pointer when it switches. */
 export function TrackingTabs(context: Pick<Props, 'current'>) {
-	return (
-		<QueryClientProvider client={getQueryClient()}>
-			<div className='mb-6 h-10'>
-				<ReaderTabs {...context} />
-			</div>
-		</QueryClientProvider>
-	)
-}
-
-function ReaderTabs(context: Pick<Props, 'current'>) {
 	const { current } = context
-	const { hasAny } = useTracking()
 	const search = useSyncExternalStore(lastSearch.subscribe, lastSearch.get, () => lastSearch.server)
 	let jobsHref = '/'
 	if (search) jobsHref = `/?${search}`
-	return <BoardTabs current={current} hasAny={hasAny} jobsHref={jobsHref} />
+	return (
+		<div className='mb-6'>
+			<BoardTabs current={current} jobsHref={jobsHref} />
+		</div>
+	)
 }

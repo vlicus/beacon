@@ -163,7 +163,6 @@ export function useAccountTracking() {
 		marked,
 		/** Left out of the job list: only an account moves jobs to the tracking page. */
 		tracked,
-		hasAny: marked.size > 0,
 		isPending: signedIn && query.isPending,
 		isError: signedIn && query.isError,
 		retry: async () => {
