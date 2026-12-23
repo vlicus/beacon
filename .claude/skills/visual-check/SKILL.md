@@ -39,6 +39,8 @@ The home page (`/[locale]`) shows data from Supabase, so `.env` needs `SUPABASE_
 | Empty | `/es?q=zzqqxx` |
 | Error | `page.route("**/api/jobs**", (r) => r.fulfill({ status: 502 }))`, then change a filter |
 | Job details | click a job title; wait about 300 ms for the Sheet's slide-in before a screenshot |
+| Tour offer | clear `localStorage` `beacon:tour` and `beacon:tracked`, then `/` with no filter but the country |
+| Tour | `/?tour=1`, then Next for each of the five steps |
 
 The server renders the first page of jobs for the URL's filters, so a page load never calls `/api/jobs` and the HTML already holds the list. After that the browser loads the next pages and every filter change through `/api/jobs`; the skeleton and the error only show there.
 

@@ -76,7 +76,8 @@ export function JobSheet(context: Props) {
 		<Sheet
 			onOpenChange={(_, details) => {
 				// A popover opened by hover holds no focus, so the sheet gets its Escape first: stay open and pass the key on to it.
-				if (details.reason !== 'escape-key' || !document.querySelector('[data-slot=popover-content]')) return
+				// Not the tour's: that one is behind the sheet and waits for it to close.
+				if (details.reason !== 'escape-key' || !document.querySelector('[data-slot=popover-content]:not([data-tour-popover])')) return
 				details.cancel()
 				details.allowPropagation()
 			}}>

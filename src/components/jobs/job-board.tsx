@@ -8,6 +8,7 @@ import { JobList } from '@components/jobs/job-list'
 import { SearchForm } from '@components/jobs/search-form'
 import { SourcesStatus } from '@components/jobs/sources-status'
 import { FloatingFooter } from '@components/layout/floating-footer'
+import { ProductTour } from '@components/tour/product-tour'
 import { lastSearch } from '@components/tracking/board-tabs'
 import getQueryClient from '@lib/query-client'
 import Jobs from '@models/jobs'
@@ -47,6 +48,7 @@ export function JobBoard(context: Props) {
 					</div>
 					{/* Before the list in the DOM: after it, the keyboard would never reach it, since the list loads without end. */}
 					<FloatingFooter target={filtersBox} />
+					<ProductTour filters={filters} returnFocus={filtersBox} />
 					<JobList filters={filters} now={now} />
 				</div>
 				<BackToTop target={filtersBox} />

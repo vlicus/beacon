@@ -141,7 +141,7 @@ export function SearchForm(context: Props) {
 
 			{/* Where: the country, and in Spain its provinces and work modes (everything is remote elsewhere). */}
 			<div className='flex flex-wrap items-start gap-x-4 gap-y-3'>
-				<div className='grid gap-1.5'>
+				<div data-tour='FILTERS' className='grid gap-1.5'>
 					<Label htmlFor={`${id}-country`}>{t('countryLabel')}</Label>
 					<Select items={countryItems} value={filters.country ?? null} onValueChange={pickCountry}>
 						<Select.Trigger id={`${id}-country`} className='cursor-pointer w-44'>

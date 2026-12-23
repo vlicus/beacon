@@ -164,7 +164,46 @@
 		"githubLabel": "Beacon's code on GitHub",
 		"tracking": "Tracking",
 		"privacy": "Privacy",
+		"tour": "Tour",
 		"pagesLabel": "Beacon's pages"
+	},
+	"Tour": {
+		"offerTitle": "First time here?",
+		"offerText": "See how Beacon works in 30 seconds.",
+		"start": "Start",
+		"decline": "No, thanks",
+		"progress": "Step {step} of {total}",
+		"skip": "Skip",
+		"back": "Back",
+		"next": "Next",
+		"finish": "Finish",
+		"steps": {
+			"FILTERS": {
+				"title": "Say where you live and what you want",
+				"text": "Pick your country and your technologies, and the list changes right away. You can also filter by level, date and salary."
+			},
+			"JOB": {
+				"title": "Open a job and it is saved",
+				"text": "Press the title to see its details and, in there, “View the job on…”. Beacon marks it as “Opened” and, the next time the list loads, you will find it in Tracking."
+			},
+			"TABS": {
+				"title": "Three tabs to keep track",
+				"text": "Every job is always in one of the three."
+			},
+			"STATUS": {
+				"title": "You decide where each one stands",
+				"text": "In Tracking, every job has these buttons. All of it stays in this browser."
+			},
+			"AI": {
+				"title": "Got your CV at hand?",
+				"text": "With “Use Beacon with your AI”, your assistant reads your CV and gives you a link with the search already done."
+			}
+		},
+		"tabs": {
+			"JOBS": "The ones you have not opened yet",
+			"TRACKING": "The ones you opened, applied or not",
+			"ARCHIVED": "The ones you put aside"
+		}
 	},
 	"Tracking": {
 		"metaTitle": "Track your jobs",
@@ -233,7 +272,7 @@
 		"intro": "What Beacon keeps about you, what for and how to delete it. You can search and open jobs without an account.",
 		"without": {
 			"title": "Without an account",
-			"text": "Beacon does not know who you are. Your browser keeps your preferences (language, country and theme), your last search and the jobs you open, to mark them on the list. The jobs you open stay in your browser unless you sign in."
+			"text": "Beacon does not know who you are. Your browser keeps your preferences (language, country and theme), whether you saw the tour, your last search and the jobs you open, to mark them on the list. The jobs you open stay in your browser unless you sign in."
 		},
 		"with": {
 			"title": "With an account",
@@ -277,7 +316,7 @@
 			"intro": "What Beacon keeps about you, what for and how to delete it. You need no account.",
 			"stored": {
 				"title": "What is kept",
-				"text": "Beacon does not know who you are. Your browser keeps your preferences (language, country and theme), your last search and the jobs you open, with their status (to confirm, applied or archived) and the dates. Your tracking stays in your browser: Beacon never receives it."
+				"text": "Beacon does not know who you are. Your browser keeps your preferences (language, country and theme), whether you saw the tour, your last search and the jobs you open, with their status (to confirm, applied or archived) and the dates. Your tracking stays in your browser: Beacon never receives it."
 			},
 			"purpose": {
 				"title": "What for",

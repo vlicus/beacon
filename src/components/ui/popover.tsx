@@ -11,11 +11,11 @@ function PopoverTrigger(context: PopoverPrimitive.Trigger.Props) {
 	return <PopoverPrimitive.Trigger data-slot='popover-trigger' {...context} />
 }
 
-function PopoverContent(context: PopoverPrimitive.Popup.Props & Pick<PopoverPrimitive.Positioner.Props, 'align' | 'side' | 'sideOffset'>) {
-	const { className, side = 'bottom', sideOffset = 6, align = 'center', ...props } = context
+function PopoverContent(context: PopoverPrimitive.Popup.Props & Pick<PopoverPrimitive.Positioner.Props, 'align' | 'anchor' | 'collisionPadding' | 'side' | 'sideOffset'>) {
+	const { className, side = 'bottom', sideOffset = 6, align = 'center', anchor, collisionPadding, ...props } = context
 	return (
 		<PopoverPrimitive.Portal>
-			<PopoverPrimitive.Positioner side={side} sideOffset={sideOffset} align={align} className='isolate z-50'>
+			<PopoverPrimitive.Positioner side={side} sideOffset={sideOffset} align={align} anchor={anchor} collisionPadding={collisionPadding} className='isolate z-50'>
 				<PopoverPrimitive.Popup
 					data-slot='popover-content'
 					className={cn(

@@ -17,6 +17,7 @@ export function SiteNav() {
 			{/* .gradient-edge and .ai-pill (globals.css) draw the gradient border and the hover and current-page tint. */}
 			<Link
 				href='/ai'
+				data-tour='AI'
 				aria-current={current}
 				className='gradient-edge ai-pill flex items-center gap-1 rounded-full whitespace-nowrap h-6.5 px-2 font-medium sm:px-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50'>
 				<Icon icon='lucide:sparkles' aria-hidden className='size-3.5 text-primary' />

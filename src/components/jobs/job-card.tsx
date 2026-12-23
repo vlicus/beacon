@@ -46,7 +46,7 @@ export function JobCard(context: Props) {
 		// The tint reaches past the text on both sides, so the text stays in line with the other cards.
 		<article className={cn('-mx-3 grid gap-x-6 gap-y-1 px-3 py-4 sm:grid-cols-[1fr_auto]', { 'bg-opened/8': opened })}>
 			<div className='grid min-w-0 gap-1'>
-				<h2 className='text-base leading-snug font-medium text-pretty'>
+				<h2 data-tour='JOB' className='text-base leading-snug font-medium text-pretty'>
 					<JobSheet job={job} selectedTechs={selectedTechs} country={country} onOpen={onOpen} />
 				</h2>
 				<JobMeta job={job} selectedTechs={selectedTechs} country={country} />

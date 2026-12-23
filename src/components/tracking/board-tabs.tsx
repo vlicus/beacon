@@ -7,6 +7,7 @@ import { createStore } from '@lib/browser-store'
 import cn from '@utils/cn'
 
 import type { AriaAttributes, ReactNode } from 'react'
+import type { TourStep } from '@lib/tour'
 
 function parseSearch(raw: string | null) {
 	try {
@@ -27,11 +28,11 @@ export function BoardTabs(context: Props) {
 	const t = useTranslations('Tracking')
 
 	return (
-		<nav aria-label={t('tabsLabel')} className='flex gap-4 border-b sm:gap-6'>
+		<nav data-tour='TABS' aria-label={t('tabsLabel')} className='flex gap-4 border-b sm:gap-6'>
 			<Tab href={jobsHref} current={current === 'JOBS'}>
 				{t('tabJobs')}
 			</Tab>
-			<Tab href='/seguimiento' current={current === 'TRACKING'}>
+			<Tab href='/seguimiento' tour='STATUS' current={current === 'TRACKING'}>
 				{t('tabTracking')}
 			</Tab>
 			<Tab href='/archivadas' current={current === 'ARCHIVED'}>
@@ -41,13 +42,14 @@ export function BoardTabs(context: Props) {
 	)
 }
 
-function Tab(context: { href: string; current: boolean; children: ReactNode }) {
-	const { href, current, children } = context
+function Tab(context: { href: string; current: boolean; tour?: TourStep; children: ReactNode }) {
+	const { href, current, tour, children } = context
 	let ariaCurrent: AriaAttributes['aria-current']
 	if (current) ariaCurrent = 'page'
 	return (
 		<Link
 			href={href}
+			data-tour={tour}
 			aria-current={ariaCurrent}
 			className={cn(
 				'-mb-px inline-flex h-10 items-center rounded-t-sm border-b-2 border-transparent text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50',

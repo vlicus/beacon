@@ -164,7 +164,46 @@
 		"githubLabel": "El código de Beacon en GitHub",
 		"tracking": "Seguimiento",
 		"privacy": "Privacidad",
+		"tour": "Tour",
 		"pagesLabel": "Páginas de Beacon"
+	},
+	"Tour": {
+		"offerTitle": "¿Primera vez aquí?",
+		"offerText": "Te enseño cómo funciona Beacon en 30 segundos.",
+		"start": "Empezar",
+		"decline": "No, gracias",
+		"progress": "Paso {step} de {total}",
+		"skip": "Saltar",
+		"back": "Atrás",
+		"next": "Siguiente",
+		"finish": "Terminar",
+		"steps": {
+			"FILTERS": {
+				"title": "Di dónde vives y qué buscas",
+				"text": "Elige tu país y tus tecnologías, y la lista cambia al momento. También puedes filtrar por nivel, fecha y salario."
+			},
+			"JOB": {
+				"title": "Abre una oferta y queda guardada",
+				"text": "Pulsa el título para ver su ficha y, dentro, «Ver la oferta en…». Beacon la marca como «Abierta» y, la próxima vez que cargue la lista, la encontrarás en Seguimiento."
+			},
+			"TABS": {
+				"title": "Tres pestañas para no perderte",
+				"text": "Cada oferta está siempre en una de las tres."
+			},
+			"STATUS": {
+				"title": "Tú decides en qué punto está",
+				"text": "En Seguimiento, cada oferta tiene estos botones. Todo se guarda solo en este navegador."
+			},
+			"AI": {
+				"title": "¿Tienes el CV a mano?",
+				"text": "Con «Usa Beacon con tu IA», tu asistente lee tu CV y te da un enlace con la búsqueda ya hecha."
+			}
+		},
+		"tabs": {
+			"JOBS": "Las que aún no has abierto",
+			"TRACKING": "Las que has abierto, hayas aplicado o no",
+			"ARCHIVED": "Las que has apartado"
+		}
 	},
 	"Tracking": {
 		"metaTitle": "Seguimiento de tus ofertas",
@@ -233,7 +272,7 @@
 		"intro": "Qué guarda Beacon sobre ti, para qué y cómo borrarlo. Puedes buscar y abrir ofertas sin crear una cuenta.",
 		"without": {
 			"title": "Sin cuenta",
-			"text": "Beacon no sabe quién eres. Tu navegador guarda tus preferencias (idioma, país y tema), tu última búsqueda y las ofertas que abres, para marcarlas en la lista. Las ofertas abiertas no salen de tu navegador mientras no entres con una cuenta."
+			"text": "Beacon no sabe quién eres. Tu navegador guarda tus preferencias (idioma, país y tema), si ya has visto el tour, tu última búsqueda y las ofertas que abres, para marcarlas en la lista. Las ofertas abiertas no salen de tu navegador mientras no entres con una cuenta."
 		},
 		"with": {
 			"title": "Con cuenta",
@@ -277,7 +316,7 @@
 			"intro": "Qué guarda Beacon sobre ti, para qué y cómo borrarlo. No hace falta ninguna cuenta.",
 			"stored": {
 				"title": "Qué se guarda",
-				"text": "Beacon no sabe quién eres. Tu navegador guarda tus preferencias (idioma, país y tema), tu última búsqueda y las ofertas que abres, con su estado (por confirmar, aplicada o archivada) y las fechas. Tu seguimiento no sale de tu navegador: Beacon no lo recibe."
+				"text": "Beacon no sabe quién eres. Tu navegador guarda tus preferencias (idioma, país y tema), si ya has visto el tour, tu última búsqueda y las ofertas que abres, con su estado (por confirmar, aplicada o archivada) y las fechas. Tu seguimiento no sale de tu navegador: Beacon no lo recibe."
 			},
 			"purpose": {
 				"title": "Para qué",

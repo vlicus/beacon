@@ -329,3 +329,10 @@
     scrollbar-color: var(--input) transparent;
   }
 }
+
+/* What the product tour points at right now (src/components/tour/product-tour.tsx). An outline moves nothing. */
+[data-tour-active] {
+  outline: 2px solid var(--primary);
+  outline-offset: 6px;
+  border-radius: 6px;
+}

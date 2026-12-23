@@ -12,6 +12,8 @@ That last part is what the **Use Beacon with your AI** page (`/ai`) is for. It g
 
 The jobs you open move from the list to the tracking page (`/seguimiento`), where you say whether you applied. The ones you put aside go to their own page (`/archivadas`). All of it stays in your browser: there is no account, and Beacon never receives it. The [Privacy page](https://beacon-radar-ai.vercel.app/privacidad) (`/privacidad`) says what is kept and how to delete it.
 
+A short tour explains all this on the home page. New readers are offered it once, and the footer's Tour link (`/?tour=1`) starts it again.
+
 Optional accounts, to have the tracking on every device, are written but turned off (`NEXT_PUBLIC_ACCOUNTS`). Their table is in [`supabase/pending/`](supabase/pending/), outside the migrations that a push applies. With them on, the browser still never talks to Supabase: sign-in goes through Beacon's own routes, which answer 404 while they are off, and the session is in `HttpOnly` cookies encrypted with AES-256-GCM.
 
 ## Sources and attribution
@@ -149,7 +151,7 @@ pnpm typecheck           # types (tsc --noEmit)
 pnpm lint
 ```
 
-The tests cover the technology dictionary, salary normalisation, the Himalayas adapter, the readers of the eight hiring systems (with saved responses), the rules for tech titles, work mode, places and level, the weekly discovery, the ingest runner, the job query, the URL filters, the job card's formatting, the language redirect, the session's encryption and limits, the tracking routes, the footer, the `Render` component and the AI prompt.
+The tests cover the technology dictionary, salary normalisation, the Himalayas adapter, the readers of the eight hiring systems (with saved responses), the rules for tech titles, work mode, places and level, the weekly discovery, the ingest runner, the job query, the URL filters, the job card's formatting, the language redirect, the session's encryption and limits, the tracking routes, the footer, the tour's steps and offer, the `Render` component and the AI prompt.
 
 ## Deployment
 

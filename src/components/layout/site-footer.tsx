@@ -8,7 +8,7 @@ import cn from '@utils/cn'
 
 // At least 24 px when it shows only an icon. The after: inset widens the touch area as far as the gaps allow, without overlaps.
 const LINK =
-	'relative inline-flex min-h-6 min-w-6 items-center justify-center rounded-sm outline-none after:absolute after:-inset-x-2.5 after:-inset-y-1.5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'
+	'relative inline-flex min-h-6 min-w-6 items-center justify-center rounded-sm outline-none after:absolute after:-inset-x-2 after:-inset-y-1.5 sm:after:-inset-x-2.5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'
 
 /**
  * Beacon's own pages on one side, and who made it and how to reach them on the other. Phones get the two groups as two
@@ -21,7 +21,7 @@ export function FooterLinks() {
 
 	return (
 		<div className='flex flex-col items-center gap-3 text-sm text-muted-foreground sm:flex-row sm:justify-between dark:text-primary'>
-			<nav aria-label={t('pagesLabel')} className='flex items-center gap-5'>
+			<nav aria-label={t('pagesLabel')} className='flex items-center gap-4 sm:gap-5'>
 				{/* Always here: a reader with an account sees no tabs in a new browser, and this is their way to sign in. */}
 				<Link href='/seguimiento' className={LINK}>
 					{t('tracking')}
@@ -32,10 +32,14 @@ export function FooterLinks() {
 				<Link href='/privacidad' className={LINK}>
 					{t('privacy')}
 				</Link>
+				{/* The home page starts the tour when it finds the parameter, and drops it at the end. */}
+				<Link href='/?tour=1' className={LINK}>
+					{t('tour')}
+				</Link>
 			</nav>
 			<div className='flex items-center gap-5'>
-				<span className='hidden sm:inline'>{t('madeBy', { name: CONTACT.name })}</span>
-				<span className='sm:hidden'>{CONTACT.name}</span>
+				<span className='hidden lg:inline'>{t('madeBy', { name: CONTACT.name })}</span>
+				<span className='lg:hidden'>{CONTACT.name}</span>
 				{/* No copy button on phones: they nearly always have a mail app, and a long press on the link copies the address. */}
 				<span className='inline-flex items-center gap-2'>
 					<EmailLink

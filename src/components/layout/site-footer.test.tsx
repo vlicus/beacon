@@ -17,11 +17,11 @@ const anchors = html.match(/<a\b[^>]*>/g) ?? []
 const anchorTo = (href: string) => anchors.find(anchor => anchor.includes(`href="${href}"`)) ?? ''
 
 test('footer: links to the Beacon email, LinkedIn, the repo and Beacon\'s own pages', () => {
-	assert.equal(anchors.length, 6)
+	assert.equal(anchors.length, 7)
 	assert.ok(anchorTo(`mailto:${BEACON_EMAIL}`))
 	assert.ok(anchorTo(CONTACT.linkedin))
 	assert.ok(anchorTo(CONTACT.github))
-	for (const page of ['/seguimiento', '/fuentes', '/privacidad']) assert.ok(anchorTo(page), page)
+	for (const page of ['/seguimiento', '/fuentes', '/privacidad', '/?tour=1']) assert.ok(anchorTo(page), page)
 })
 
 test('footer: the sources page opens in the same tab', () => {
