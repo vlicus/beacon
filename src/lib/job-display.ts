@@ -1,4 +1,5 @@
 import type { Job } from '@lib/schemas/job'
+import { normalize, PROVINCES, type ProvinceId } from '@lib/provinces'
 import { TECHNOLOGIES, type TechId } from '@lib/technologies'
 
 /** Himalayas writes a country by its English name, the one Intl gives for its code ("Dominican Republic" for DO). */
@@ -33,14 +34,37 @@ export function shortLocation(location: string | null, max = 3, country = 'ES') 
 	return { names, more: places.length - names.length }
 }
 
+// What companies write around a city: "ES - Barcelona", "EMEA - Spain - Barcelona", "Madrid Office", "28108 Alcobendas".
+const BEFORE_CITY = /^(?:(?:ES|Spain|España|EMEA|Flex) - )+/i
+const AROUND_CITY = /\b(?:\d{5}|Greater|Metropolitan Area|Office)\b|\((?:Spain|Remote)\)/gi
+const NOT_A_CITY = /^(?:Avenida|Avda|Calle|Carrer|Paseo|Passeig|Plaza)\b|^(?:ES|Spain|España)?$/i
+
+/** The city in one place as a company writes it: the first part between commas that is not a street or Spain. */
+function cityOf(place: string) {
+	const parts = place.replace(BEFORE_CITY, '').split(',')
+	return parts.map(part => part.replace(AROUND_CITY, '').trim()).find(part => !NOT_A_CITY.test(part))
+}
+
+/** The cities of a job in Spain, each once. A province's own name is written as in PROVINCES ("GRANADA", "Malaga"). */
+function citiesOf(location: string, provinces: ProvinceId[]) {
+	const labels: string[] = provinces.map(id => PROVINCES[id].label)
+	const cities = new Set<string>()
+	for (const place of location.split(';')) {
+		const city = cityOf(place.trim())
+		if (city) cities.add(labels.find(label => normalize(label) === normalize(city)) ?? city)
+	}
+	// Fewer cities than provinces: the company listed them with commas ("Barcelona, Madrid"), which reads as one place.
+	if (cities.size < labels.length) return labels
+	return [...cities]
+}
+
 /**
- * Where a job is, for the card and the Sheet. A job in a Spanish province that is not remote is at its cities: the text
- * before the first comma of each place, each once. Any other job is open to its places, as shortLocation lists them
- * for the searched `country`. Null: open to anywhere.
+ * Where a job is, for the card and the Sheet. A job in a Spanish province that is not remote is at its cities. Any
+ * other job is open to its places, as shortLocation lists them for the searched `country`. Null: open to anywhere.
  */
 export function jobPlaces({ location, provinces, work_mode }: Pick<Job, 'location' | 'provinces' | 'work_mode'>, max = 3, country?: string) {
 	if (location && provinces.length > 0 && work_mode !== 'REMOTE') {
-		const cities = [...new Set(location.split('; ').map(place => place.split(',')[0].trim()))]
+		const cities = citiesOf(location, provinces)
 		const names = cities.slice(0, max)
 		return { kind: 'cities' as const, names, more: cities.length - names.length }
 	}

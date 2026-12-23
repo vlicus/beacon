@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { cardTechs, descriptionBlocks, formatSalary, jobPlaces, shortLocation } from '@lib/job-display'
+import type { ProvinceId } from '@lib/provinces'
 
 test("cardTechs puts the searched technologies first, in the job's order, then fills up to five", () => {
 	const techs = cardTechs(['go', 'react', 'typescript', 'docker', 'aws', 'kafka'], ['typescript', 'react'])
@@ -136,6 +137,41 @@ test('jobPlaces counts the cities past max', () => {
 	assert.deepEqual(jobPlaces({ location, provinces: ['madrid', 'barcelona', 'valencia', 'sevilla'], work_mode: 'HYBRID' }), {
 		kind: 'cities',
 		names: ['Madrid', 'Barcelona', 'Valencia'],
+		more: 1
+	})
+})
+
+test('jobPlaces finds the city in the ways companies write a place', () => {
+	const cases: [string, ProvinceId[], string[]][] = [
+		['ES - Barcelona, Spain; ES - Seville, Spain', ['barcelona', 'sevilla'], ['Barcelona', 'Seville']],
+		['EMEA - Spain - Barcelona', ['barcelona'], ['Barcelona']],
+		['Spain - Boadilla del Monte, Madrid', ['madrid'], ['Boadilla del Monte']],
+		['Flex - Madrid, Spain', ['madrid'], ['Madrid']],
+		['Madrid Office', ['madrid'], ['Madrid']],
+		['Greater Madrid Metropolitan Area', ['madrid'], ['Madrid']],
+		['Avenida de Bruselas 7, 28108 Alcobendas', ['madrid'], ['Alcobendas']],
+		['Paris;Geneva;Barcelona;', ['barcelona'], ['Paris', 'Geneva', 'Barcelona']],
+		['Barcelona (Spain); Dublin 2, D02 PR63, Ireland', ['barcelona'], ['Barcelona', 'Dublin 2']],
+		['Spain (Remote), Madrid', ['madrid'], ['Madrid']],
+		['Vacarisses, CT', ['barcelona'], ['Vacarisses']],
+		// A province's own name is written our way, so two spellings are one city.
+		['GRANADA, 18014, Spain', ['granada'], ['Granada']],
+		['Malaga; Málaga, Spain', ['malaga'], ['Málaga']]
+	]
+	for (const [location, provinces, names] of cases) {
+		assert.deepEqual(jobPlaces({ location, provinces, work_mode: 'ONSITE' }), { kind: 'cities', names, more: 0 }, location)
+	}
+})
+
+test('jobPlaces: cities listed with commas read as one place, so the provinces are shown instead', () => {
+	assert.deepEqual(jobPlaces({ location: 'Barcelona, Madrid', provinces: ['barcelona', 'madrid'], work_mode: 'HYBRID' }), {
+		kind: 'cities',
+		names: ['Barcelona', 'Madrid'],
+		more: 0
+	})
+	assert.deepEqual(jobPlaces({ location: 'A Coruña, Bilbao, Gijón & Valencia', provinces: ['a-coruna', 'asturias', 'bizkaia', 'valencia'], work_mode: 'HYBRID' }), {
+		kind: 'cities',
+		names: ['A Coruña', 'Asturias', 'Bizkaia'],
 		more: 1
 	})
 })
