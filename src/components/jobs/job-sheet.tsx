@@ -48,7 +48,7 @@ export function JobSheet(context: Props) {
 		{ key: 'mode', icon: 'lucide:laptop', label: t('workModeLabel'), value: workMode, wide: false }
 	] as const
 
-	const places = jobPlaces(job, Infinity, country)
+	const places = jobPlaces(job, Infinity, country, locale)
 	let shownPlaces = t('anywhere')
 	let hiddenPlaces: string[] = []
 	if (places) {

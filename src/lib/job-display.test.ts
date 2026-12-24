@@ -47,6 +47,29 @@ test('shortLocation puts the searched country first, by the name Himalayas gives
 	})
 })
 
+test("shortLocation names the countries in the reader's language, the searched one first", () => {
+	const location = "Albania; Spain; Turkey; Bosnia and Herzegovina; Saint Lucia; Côte d'Ivoire; Virgin Islands, British; Germany; Europe"
+	assert.deepEqual(shortLocation(location, Infinity, 'ES', 'es')?.names, [
+		'España',
+		'Albania',
+		'Turquía',
+		'Bosnia y Herzegovina',
+		'Santa Lucía',
+		'Côte d’Ivoire',
+		'Islas Vírgenes Británicas',
+		'Alemania',
+		'Europe'
+	])
+})
+
+test('shortLocation translates the country of a city and leaves other places as written', () => {
+	assert.deepEqual(shortLocation('Lisbon, Portugal; London, United Kingdom; Remote - EMEA', 3, 'ES', 'es')?.names, [
+		'Lisbon, Portugal',
+		'London, Reino Unido',
+		'Remote - EMEA'
+	])
+})
+
 test('formatSalary: no currency, no salary', () => {
 	assert.equal(formatSalary({ salary_min: 60_000, salary_max: 80_000, salary_currency: null }, 'en'), null)
 	assert.equal(formatSalary({ salary_min: null, salary_max: null, salary_currency: 'EUR' }, 'en'), null)

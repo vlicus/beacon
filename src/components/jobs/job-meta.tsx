@@ -23,7 +23,7 @@ export function JobMeta(context: Props) {
 	const t = useTranslations('Jobs')
 	const locale = useLocale()
 
-	const places = jobPlaces(job, 3, country)
+	const places = jobPlaces(job, 3, country, locale)
 	let where = t('openToWorld')
 	if (places?.kind === 'openTo') where = t('openTo', { places: places.names.join(', '), more: places.more })
 	if (places?.kind === 'cities') where = t('cities', { places: places.names.join(', '), more: places.more })
@@ -43,7 +43,10 @@ export function JobMeta(context: Props) {
 
 	return (
 		<Fragment>
-			<p className='text-sm text-muted-foreground'>{line}</p>
+			{/* Browsers name a few countries differently from the server ("Hong Kong", "RAE de Hong Kong (China)"): the server's name stays. */}
+			<p suppressHydrationWarning className='text-sm text-muted-foreground'>
+				{line}
+			</p>
 			<Render value={facts.length}>
 				<Render.If>
 					<ul className='flex flex-wrap gap-x-4 gap-y-1 pt-0.5 text-sm'>

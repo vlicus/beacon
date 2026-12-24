@@ -5,6 +5,67 @@ import { TECHNOLOGIES, type TechId } from '@lib/technologies'
 /** Himalayas writes a country by its English name, the one Intl gives for its code ("Dominican Republic" for DO). */
 const ENGLISH_NAMES = new Intl.DisplayNames(['en'], { type: 'region' })
 
+/** Countries the sources write in a way Intl does not: old or ISO names. */
+const OTHER_NAMES: Record<string, string> = {
+	'Bonaire, Sint Eustatius and Saba': 'BQ',
+	'Brunei Darussalam': 'BN',
+	'Cabo Verde': 'CV',
+	Congo: 'CG',
+	'Congo, The Democratic Republic of the': 'CD',
+	'Czech Republic': 'CZ',
+	'Falkland Islands (Malvinas)': 'FK',
+	'Holy See (Vatican City State)': 'VA',
+	'Hong Kong': 'HK',
+	"Lao People's Democratic Republic": 'LA',
+	Macao: 'MO',
+	'Micronesia, Federated States of': 'FM',
+	Myanmar: 'MM',
+	'Palestine, State of': 'PS',
+	Pitcairn: 'PN',
+	'Russian Federation': 'RU',
+	'Saint Helena, Ascension and Tristan da Cunha': 'SH',
+	'Saint Martin (French part)': 'MF',
+	'Sint Maarten (Dutch part)': 'SX',
+	'Syrian Arab Republic': 'SY',
+	Turkey: 'TR',
+	'United States Minor Outlying Islands': 'UM',
+	'Virgin Islands, British': 'VG',
+	'Virgin Islands, U.S.': 'VI'
+}
+
+/** One spelling for both sides: Himalayas writes "Saint Lucia" and "Bosnia and Herzegovina"; Intl, "St. Lucia" and "Bosnia & Herzegovina". */
+const nameKey = (name: string) => normalize(name).replace(/ and /g, ' ').replace(/\bsaint\b/g, 'st')
+
+let codesByName: Map<string, string> | undefined
+
+/** Every country's code by its English name. Built once, on the first place to translate. */
+function countryCodes() {
+	if (codesByName) return codesByName
+	codesByName = new Map(Object.entries(OTHER_NAMES).map(([name, code]) => [nameKey(name), code]))
+	const letters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
+	for (const code of letters.flatMap(first => letters.map(second => first + second))) {
+		// A retired code has a current country's name: DD, East Germany, is "Germany" too.
+		const inUse = Intl.getCanonicalLocales(`und-${code}`)[0] === `und-${code}`
+		const name = ENGLISH_NAMES.of(code)
+		if (inUse && name && name !== code) codesByName.set(nameKey(name), code)
+	}
+	return codesByName
+}
+
+/** A place with its countries in the reader's language ("Lisbon, Portugal"). What is not a country stays as the source wrote it. */
+function translatePlace(place: string, locale: string) {
+	// The sources already write in English.
+	if (locale === 'en') return place
+	const names = new Intl.DisplayNames([locale], { type: 'region' })
+	const translate = (text: string) => {
+		const code = countryCodes().get(nameKey(text))
+		if (!code) return null
+		return names.of(code) ?? null
+	}
+	// Whole first: some names hold a comma ("Palestine, State of").
+	return translate(place) ?? place.split(', ').map(part => translate(part) ?? part).join(', ')
+}
+
 const isTechId = (id: string): id is TechId => Object.hasOwn(TECHNOLOGIES, id)
 
 /** The technologies a card shows: the searched ones first, in the job's order, then the rest up to `max`. */
@@ -22,15 +83,15 @@ export function cardTechs(jobTechs: string[], selected: string[], max = 5) {
 
 /**
  * The first `max` places a job is open to, and how many more, with the searched country first (`country`, a code;
- * none is Spain). Null: open to anywhere.
+ * none is Spain), named in the reader's language. Null: open to anywhere.
  */
-export function shortLocation(location: string | null, max = 3, country = 'ES') {
+export function shortLocation(location: string | null, max = 3, country = 'ES', locale = 'en') {
 	if (!location) return null
 	// The scraper joins with "; " because some names hold a comma ("Palestine, State of").
 	const places = location.split('; ')
 	const searched = places.indexOf(ENGLISH_NAMES.of(country) ?? country)
 	if (searched > 0) places.unshift(...places.splice(searched, 1))
-	const names = places.slice(0, max)
+	const names = places.slice(0, max).map(place => translatePlace(place, locale))
 	return { names, more: places.length - names.length }
 }
 
@@ -62,13 +123,13 @@ function citiesOf(location: string, provinces: ProvinceId[]) {
  * Where a job is, for the card and the Sheet. A job in a Spanish province that is not remote is at its cities. Any
  * other job is open to its places, as shortLocation lists them for the searched `country`. Null: open to anywhere.
  */
-export function jobPlaces({ location, provinces, work_mode }: Pick<Job, 'location' | 'provinces' | 'work_mode'>, max = 3, country?: string) {
+export function jobPlaces({ location, provinces, work_mode }: Pick<Job, 'location' | 'provinces' | 'work_mode'>, max = 3, country?: string, locale?: string) {
 	if (location && provinces.length > 0 && work_mode !== 'REMOTE') {
 		const cities = citiesOf(location, provinces)
 		const names = cities.slice(0, max)
 		return { kind: 'cities' as const, names, more: cities.length - names.length }
 	}
-	const places = shortLocation(location, max, country)
+	const places = shortLocation(location, max, country, locale)
 	if (!places) return null
 	return { kind: 'openTo' as const, ...places }
 }
