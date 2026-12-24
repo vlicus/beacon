@@ -31,7 +31,9 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: t('description'),
 		// No title or description: og:title and og:description follow each page's own. Each page sets its canonical.
 		openGraph: { type: 'website', siteName: 'Beacon', images: [{ url: '/og.png', width: 1200, height: 630, alt: t('ogImageAlt') }] },
-		twitter: { card: 'summary_large_image' }
+		twitter: { card: 'summary_large_image' },
+		// Google Search Console's proof that the site is ours. It checks again from time to time: keep it.
+		verification: { google: '3xFjDYkEP91ll0EmugBz9o-wtlgzQdIP0Z2L8lomaY0' }
 	}
 }
 
