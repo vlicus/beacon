@@ -9,6 +9,16 @@ export const routing = defineRouting({
 	defaultLocale: 'es',
 	// URLs carry no locale: the proxy reads it from the cookie (it ignores Accept-Language) and rewrites to the prerendered /en or /es page.
 	localePrefix: 'never',
+	// Each page's folder, and its URL in each language. A URL in the other language redirects to the reader's own.
+	pathnames: {
+		'/': '/',
+		'/ai': '/ai',
+		'/tracking': { en: '/tracking', es: '/seguimiento' },
+		'/applied': { en: '/applied', es: '/aplicadas' },
+		'/archived': { en: '/archived', es: '/archivadas' },
+		'/sources': { en: '/sources', es: '/fuentes' },
+		'/privacy': { en: '/privacy', es: '/privacidad' }
+	},
 	localeCookie: { maxAge: LOCALE_COOKIE_MAX_AGE }
 })
 

@@ -23,17 +23,17 @@ export function FooterLinks() {
 		<div className='flex flex-col items-center gap-3 text-sm text-muted-foreground sm:flex-row sm:justify-between dark:text-primary'>
 			<nav aria-label={t('pagesLabel')} className='flex items-center gap-4 sm:gap-5'>
 				{/* Always here: a reader with an account sees no tabs in a new browser, and this is their way to sign in. */}
-				<Link href='/seguimiento' className={LINK}>
+				<Link href='/tracking' className={LINK}>
 					{t('tracking')}
 				</Link>
-				<Link href='/fuentes' className={LINK}>
+				<Link href='/sources' className={LINK}>
 					{t('sources')}
 				</Link>
-				<Link href='/privacidad' className={LINK}>
+				<Link href='/privacy' className={LINK}>
 					{t('privacy')}
 				</Link>
 				{/* The home page starts the tour when it finds the parameter, and drops it at the end. */}
-				<Link href='/?tour=1' className={LINK}>
+				<Link href={{ pathname: '/', query: 'tour=1' }} className={LINK}>
 					{t('tour')}
 				</Link>
 			</nav>

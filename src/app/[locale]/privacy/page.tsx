@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { EmailLink } from '@components/layout/email-link'
 import { SiteFooter } from '@components/layout/site-footer'
+import { getPathname } from '@i18n/navigation'
 import { ACCOUNTS } from '@lib/accounts'
 import { CONTACT } from '@lib/contact'
 
@@ -12,7 +13,7 @@ const LINK = 'rounded-sm underline underline-offset-4 outline-none hover:text-fo
 
 export async function generateMetadata(): Promise<Metadata> {
 	const t = await getTranslations('PrivacyPage')
-	return { title: t('metaTitle'), description: t('metaDescription'), alternates: { canonical: '/privacidad' } }
+	return { title: t('metaTitle'), description: t('metaDescription'), alternates: { canonical: getPathname({ href: '/privacy', locale: await getLocale() }) } }
 }
 
 /** What Beacon keeps about a reader, in plain words. Change it before the site keeps or shows anything else. */

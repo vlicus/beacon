@@ -86,7 +86,7 @@ export function SourceRun(context: Props) {
 		source = t('all')
 		updated = 'allUpdated'
 		link = chunks => (
-			<Link href='/fuentes' className={LINK}>
+			<Link href='/sources' className={LINK}>
 				{chunks}
 			</Link>
 		)

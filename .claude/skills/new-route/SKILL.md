@@ -9,7 +9,7 @@ This is Next.js 16.5 with `cacheComponents` on. Its APIs differ from older versi
 
 ## A page
 
-Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` answers at `/<name>`, in the language of the reader's cookie (see the `i18n` skill). The locale layout already provides `<html lang>`, the header, `NextIntlClientProvider` and `generateStaticParams` for both locales. `src/app/[locale]/ai/page.tsx` is a complete example: static, with its own `generateMetadata`, sections with `h2`s, and a Client Component (`AiPromptDialog`) inside a Server Component page.
+Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` in the language of the reader's cookie, answers at the URLs that `pathnames` in `src/i18n/routing.ts` gives it: the folder is in English, and Spanish has its own (see the `i18n` skill). Without its line there, `Link` rejects the page. The locale layout already provides `<html lang>`, the header, `NextIntlClientProvider` and `generateStaticParams` for both locales. `src/app/[locale]/ai/page.tsx` is a complete example: static, with its own `generateMetadata`, sections with `h2`s, and a Client Component (`AiPromptDialog`) inside a Server Component page.
 
 1. **Page file.** A Server Component shaped like `src/app/[locale]/page.tsx`:
 
@@ -30,8 +30,8 @@ Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` answers 
 2. **Copy.** A PascalCase namespace named after the page, in `messages/en.json` and `messages/es.json`. No hardcoded text in the components, `aria-label` and `sr-only` included. See the `i18n` skill.
 
 3. **Metadata and SEO.** The locale layout sets the site-wide title and description (`Metadata.title`, `Metadata.description`), `metadataBase` (`SITE_URL` in `src/lib/site.ts`) and the Open Graph and Twitter tags with the shared image `public/og.png`. A page that needs its own title and description exports `generateMetadata`, reading `getTranslations` with keys in its own namespace; og:title and og:description follow them. Every page also:
-   - sets its canonical, `alternates: { canonical: '/<name>' }`, without a locale (see `src/app/[locale]/ai/page.tsx`);
-   - gets a line in `src/app/sitemap.ts`, unless each reader sees their own content there: then `robots: { index: false }` instead (see `src/app/[locale]/seguimiento/page.tsx`).
+   - sets its canonical, `alternates: { canonical: getPathname({ href: '/<name>', locale: await getLocale() }) }` (see `src/app/[locale]/sources/page.tsx`);
+   - gets a line in `src/app/sitemap.ts`, unless each reader sees their own content there: then `robots: { index: false }` instead (see `src/app/[locale]/tracking/page.tsx`).
 
    Don't set `openGraph` in a page: it replaces the layout's whole object, image included.
 
@@ -59,7 +59,7 @@ Route Handlers live outside the locale: `src/app/api/<name>/route.ts`. `src/prox
 
 ## Removing a route
 
-Delete its folder, its catalog namespace in both files, its nav link, its line in `src/app/sitemap.ts` and its tests.
+Delete its folder, its catalog namespace in both files, its nav link, its lines in `src/app/sitemap.ts` and `src/i18n/routing.ts`, and its tests.
 
 ## Check
 

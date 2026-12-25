@@ -1,9 +1,9 @@
 'use client'
 
 import { Suspense, type MouseEvent } from 'react'
-import { useSearchParams } from 'next/navigation'
-import { useLocale, useTranslations } from 'next-intl'
-import { getPathname, usePathname, useRouter } from '@i18n/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useLocale, useTranslations, type Locale } from 'next-intl'
+import { getPathname, usePathname } from '@i18n/navigation'
 import { LOCALE_COOKIE_MAX_AGE, LOCALE_NAMES, routing } from '@i18n/routing'
 import { toQueryString } from '@lib/schemas/jobs-query'
 
@@ -33,16 +33,18 @@ function LocaleLinks(context: Props) {
 	const t = useTranslations('Header')
 	const current = useLocale()
 	const router = useRouter()
-	let href = usePathname()
-	if (query) href += `?${query}`
+	const pathname = usePathname()
+	const href = { pathname, query }
 
-	// Same URL, new cookie: the proxy now rewrites to the other language's prerendered page, and refresh
-	// swaps it in without a page load. No redirect, so the query's commas stay as they are.
-	function switchTo(event: MouseEvent, locale: string) {
+	// The new cookie makes the proxy rewrite to the other language's prerendered page, and refresh swaps it in without a
+	// page load. The URL changes to that language's first, so there is no redirect and the query's commas stay as they
+	// are. Not with router.replace: with refresh after it, going back several pages left the wrong one on screen.
+	function switchTo(event: MouseEvent, locale: Locale) {
 		if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
 		event.preventDefault()
 		if (locale === current) return
 		storeLocale(locale)
+		window.history.replaceState(null, '', getPathname({ href, locale }))
 		router.refresh()
 	}
 

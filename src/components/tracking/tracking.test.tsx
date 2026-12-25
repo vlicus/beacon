@@ -38,10 +38,10 @@ const row = (status: TrackingStatus, updated_at = '2026-01-09T00:00:00Z') =>
 	)
 
 test('tabs: four links, the current one marked, and a count on the three of the tracking', () => {
-	const html = render(<BoardTabs current='OPENED' jobsHref='/?tech=react' counts={{ OPENED: 3, APPLIED: 120, ARCHIVED: 7 }} />)
+	const html = render(<BoardTabs current='OPENED' search='tech=react,typescript' counts={{ OPENED: 3, APPLIED: 120, ARCHIVED: 7 }} />)
 	const links = html.match(/<a\b[^>]*>/g) ?? []
 	assert.equal(links.length, 4)
-	assert.match(links[0], /href="\/\?tech=react"/)
+	assert.match(links[0], /href="\/\?tech=react,typescript"/)
 	assert.doesNotMatch(links[0], /aria-current/)
 	assert.match(links[1], /href="\/seguimiento"/)
 	assert.match(links[1], /aria-current="page"/)

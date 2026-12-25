@@ -11,7 +11,7 @@ import getQueryClient from '@lib/query-client'
 import { jobsWithStatus } from '@lib/tracking'
 import cn from '@utils/cn'
 
-import type { AriaAttributes, ReactNode } from 'react'
+import type { AriaAttributes, ComponentProps, ReactNode } from 'react'
 import type { TrackingStatus } from '@lib/schemas/tracking'
 import type { TourStep } from '@lib/tour'
 
@@ -28,35 +28,36 @@ export const lastSearch = createStore('beacon:search', parseSearch, () => sessio
 
 type Props = {
 	current: 'JOBS' | TrackingStatus
-	jobsHref: string
+	/** The query string the jobs tab goes back to. */
+	search: string
 	/** So a job that moves from one tab to another is seen to arrive. */
 	counts: Record<TrackingStatus, number>
 }
 
 /** The jobs, and the reader's own by status: four pages, so links and not a tablist. */
 export function BoardTabs(context: Props) {
-	const { current, jobsHref, counts } = context
+	const { current, search, counts } = context
 	const t = useTranslations('Tracking')
 
 	return (
 		<nav data-tour='TABS' aria-label={t('tabsLabel')} className='flex flex-wrap gap-x-2 border-b min-[375px]:gap-x-3 sm:gap-x-6'>
-			<Tab href={jobsHref} current={current === 'JOBS'}>
+			<Tab href={{ pathname: '/', query: search }} current={current === 'JOBS'}>
 				{t('tabJobs')}
 			</Tab>
-			<Tab href='/seguimiento' tour='STATUS' current={current === 'OPENED'} count={counts.OPENED}>
+			<Tab href='/tracking' tour='STATUS' current={current === 'OPENED'} count={counts.OPENED}>
 				{t('tabTracking')}
 			</Tab>
-			<Tab href='/aplicadas' current={current === 'APPLIED'} count={counts.APPLIED}>
+			<Tab href='/applied' current={current === 'APPLIED'} count={counts.APPLIED}>
 				{t('groups.APPLIED')}
 			</Tab>
-			<Tab href='/archivadas' current={current === 'ARCHIVED'} count={counts.ARCHIVED}>
+			<Tab href='/archived' current={current === 'ARCHIVED'} count={counts.ARCHIVED}>
 				{t('groups.ARCHIVED')}
 			</Tab>
 		</nav>
 	)
 }
 
-function Tab(context: { href: string; current: boolean; count?: number; tour?: TourStep; children: ReactNode }) {
+function Tab(context: { href: ComponentProps<typeof Link>['href']; current: boolean; count?: number; tour?: TourStep; children: ReactNode }) {
 	const { href, current, count, tour, children } = context
 	let ariaCurrent: AriaAttributes['aria-current']
 	if (current) ariaCurrent = 'page'
@@ -108,11 +109,9 @@ function TabsWithCounts(context: Pick<Props, 'current'>) {
 		ARCHIVED: jobsWithStatus(jobs, 'ARCHIVED').length
 	}
 	const search = useSyncExternalStore(lastSearch.subscribe, lastSearch.get, () => lastSearch.server)
-	let jobsHref = '/'
-	if (search) jobsHref = `/?${search}`
 	return (
 		<div className='mb-6'>
-			<BoardTabs current={current} jobsHref={jobsHref} counts={counts} />
+			<BoardTabs current={current} search={search} counts={counts} />
 		</div>
 	)
 }

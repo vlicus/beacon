@@ -73,7 +73,7 @@ export function JobList(context: Props) {
 							query: suggested,
 							link: chunks => (
 								<Link
-									href={`/?${Jobs.toQuery({ ...filters, q: suggested })}`}
+									href={{ pathname: '/', query: Jobs.toQuery({ ...filters, q: suggested }) }}
 									className='rounded-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50'>
 									{chunks}
 								</Link>

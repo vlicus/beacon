@@ -1,15 +1,16 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { JobListSkeleton } from '@components/jobs/job-list'
 import { SiteFooter } from '@components/layout/site-footer'
 import { TrackingTabs } from '@components/tracking/board-tabs'
 import { TrackingBoard, TrackingCount } from '@components/tracking/tracking-board'
+import { getPathname } from '@i18n/navigation'
 
 export async function generateMetadata(): Promise<Metadata> {
 	const t = await getTranslations('Tracking')
 	// Out of the search engines, and of the sitemap: each reader sees their own.
-	return { title: t('archivedMetaTitle'), description: t('archivedMetaDescription'), alternates: { canonical: '/archivadas' }, robots: { index: false } }
+	return { title: t('archivedMetaTitle'), description: t('archivedMetaDescription'), alternates: { canonical: getPathname({ href: '/archived', locale: await getLocale() }) }, robots: { index: false } }
 }
 
 /** The jobs the reader put aside. Static: the browser fills it with the reader's own. */

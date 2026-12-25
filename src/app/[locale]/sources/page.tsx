@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
-import { getFormatter, getTranslations } from 'next-intl/server'
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server'
 import { SourcesDetail } from '@components/jobs/sources-status'
 import { EmailLink } from '@components/layout/email-link'
 import { SiteFooter } from '@components/layout/site-footer'
+import { getPathname } from '@i18n/navigation'
 import { CONTACT } from '@lib/contact'
 import { SOURCE_IDS, SOURCES } from '@lib/sources'
 
@@ -17,7 +18,7 @@ const SYSTEMS = SOURCE_IDS.filter(id => id !== 'himalayas').map(id => SOURCES[id
 
 export async function generateMetadata(): Promise<Metadata> {
 	const t = await getTranslations('SourcesPage')
-	return { title: t('metaTitle'), description: t('metaDescription'), alternates: { canonical: '/fuentes' } }
+	return { title: t('metaTitle'), description: t('metaDescription'), alternates: { canonical: getPathname({ href: '/sources', locale: await getLocale() }) } }
 }
 
 /** Where the jobs come from, the credit the company list's licence asks for, and how a company gets its jobs taken down. */

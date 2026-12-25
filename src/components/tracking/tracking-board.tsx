@@ -127,7 +127,7 @@ function SignIn() {
 				{t.rich('accountNote', {
 					link: chunks => (
 						<Link
-							href='/privacidad'
+							href='/privacy'
 							className='rounded-sm underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'>
 							{chunks}
 						</Link>
