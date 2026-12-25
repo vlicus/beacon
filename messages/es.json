@@ -260,7 +260,14 @@
 		"deleteConfirm": "Borrar mi cuenta",
 		"cancel": "Cancelar",
 		"close": "Cerrar",
-		"localNote": "Tu seguimiento se guarda solo en este navegador. Si borras sus datos, se pierde.",
+		"localNote": "Tu seguimiento se guarda solo en este navegador. Si borras sus datos, se pierde. Descarga una copia para no perderlo o para llevarlo a otro dispositivo.",
+		"backupDownload": "Descargar copia",
+		"backupRestore": "Recuperar copia",
+		"backupFile": "beacon-seguimiento",
+		"backupRestored": "Copia recuperada: {added, plural, one {# oferta nueva} other {# ofertas nuevas}} y {updated, plural, one {# actualizada} other {# actualizadas}}.",
+		"backupNothingNew": "Copia leída: ya tenías todas sus ofertas al día.",
+		"backupUnreadable": "{count, plural, one {No se pudo leer # oferta del archivo.} other {No se pudieron leer # ofertas del archivo.}}",
+		"backupInvalid": "Ese archivo no es una copia de Beacon, o está dañado. No se ha cambiado nada.",
 		"localFailed": "Este navegador no deja guardar tu seguimiento: los cambios se perderán al cerrar la página.",
 		"actions": {
 			"OPENED": "Por confirmar",
@@ -326,7 +333,7 @@
 			"intro": "Qué guarda Beacon sobre ti, para qué y cómo borrarlo. No hace falta ninguna cuenta.",
 			"stored": {
 				"title": "Qué se guarda",
-				"text": "Beacon no sabe quién eres. Tu navegador guarda tus preferencias (idioma, país y tema), si ya has visto el tour, tu última búsqueda y las ofertas que abres, con su estado (por confirmar, aplicada o archivada) y las fechas. Tu seguimiento no sale de tu navegador: Beacon no lo recibe."
+				"text": "Beacon no sabe quién eres. Tu navegador guarda tus preferencias (idioma, país y tema), si ya has visto el tour, tu última búsqueda y las ofertas que abres, con su estado (por confirmar, aplicada o archivada) y las fechas. Tu seguimiento no sale de tu navegador: Beacon no lo recibe. Si descargas una copia, el archivo se queda en tu dispositivo, sin cifrar."
 			},
 			"purpose": {
 				"title": "Para qué",

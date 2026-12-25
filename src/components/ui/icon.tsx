@@ -5,6 +5,7 @@ import {
 	ChevronDownIcon,
 	ChevronUpIcon,
 	CopyIcon,
+	DownloadIcon,
 	ExternalLinkIcon,
 	EyeIcon,
 	InfoIcon,
@@ -14,6 +15,7 @@ import {
 	SignalIcon,
 	SparklesIcon,
 	SunIcon,
+	UploadIcon,
 	XIcon
 } from 'lucide-react'
 
@@ -35,6 +37,7 @@ const library = {
 	'lucide:chevron-down': ChevronDownIcon,
 	'lucide:chevron-up': ChevronUpIcon,
 	'lucide:copy': CopyIcon,
+	'lucide:download': DownloadIcon,
 	'lucide:external-link': ExternalLinkIcon,
 	'lucide:eye': EyeIcon,
 	'lucide:info': InfoIcon,
@@ -44,6 +47,7 @@ const library = {
 	'lucide:signal': SignalIcon,
 	'lucide:sparkles': SparklesIcon,
 	'lucide:sun': SunIcon,
+	'lucide:upload': UploadIcon,
 	'lucide:x': XIcon
 }
 

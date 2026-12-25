@@ -260,7 +260,14 @@
 		"deleteConfirm": "Delete my account",
 		"cancel": "Cancel",
 		"close": "Close",
-		"localNote": "Your tracking is kept only in this browser. If you clear its data, it is lost.",
+		"localNote": "Your tracking is kept only in this browser. If you clear its data, it is lost. Download a copy to keep it safe or to take it to another device.",
+		"backupDownload": "Download a copy",
+		"backupRestore": "Restore a copy",
+		"backupFile": "beacon-tracking",
+		"backupRestored": "Copy restored: {added, plural, one {# new job} other {# new jobs}} and {updated, plural, one {# updated} other {# updated}}.",
+		"backupNothingNew": "Copy read: you already had all its jobs up to date.",
+		"backupUnreadable": "{count, plural, one {# job in the file could not be read.} other {# jobs in the file could not be read.}}",
+		"backupInvalid": "That file is not a Beacon copy, or it is damaged. Nothing was changed.",
 		"localFailed": "This browser won't let Beacon save your tracking: the changes will be lost when you close the page.",
 		"actions": {
 			"OPENED": "To confirm",
@@ -326,7 +333,7 @@
 			"intro": "What Beacon keeps about you, what for and how to delete it. You need no account.",
 			"stored": {
 				"title": "What is kept",
-				"text": "Beacon does not know who you are. Your browser keeps your preferences (language, country and theme), whether you saw the tour, your last search and the jobs you open, with their status (to confirm, applied or archived) and the dates. Your tracking stays in your browser: Beacon never receives it."
+				"text": "Beacon does not know who you are. Your browser keeps your preferences (language, country and theme), whether you saw the tour, your last search and the jobs you open, with their status (to confirm, applied or archived) and the dates. Your tracking stays in your browser: Beacon never receives it. If you download a copy, the file stays on your device, unencrypted."
 			},
 			"purpose": {
 				"title": "What for",

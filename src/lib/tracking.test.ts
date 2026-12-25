@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Job } from '@lib/schemas/job'
 import { OpenedJobSchema, type OpenedJob, type TrackedJob, type TrackingStatus } from '@lib/schemas/tracking'
-import { addMark, jobsWithStatus, keyOf, MARKS_MAX, parseMarks, parseTracked, toOpenedJob, trackJob, visibleJobs } from '@lib/tracking'
+import { addMark, jobsWithStatus, keyOf, MARKS_MAX, mergeTracked, parseMarks, parseTracked, readBackup, toOpenedJob, trackJob, visibleJobs } from '@lib/tracking'
 
 const mark = (id: string, day = 1): OpenedJob => ({
 	source: 'himalayas',
@@ -33,6 +33,26 @@ test('parseTracked: keeps the good jobs, and none with an unknown status or a li
 	const stored = [good, { ...good, status: 'HIRED' }, { ...good, url: 'javascript:alert(1)' }, null]
 	assert.deepEqual(parseTracked(JSON.stringify(stored)), [good])
 	assert.deepEqual(parseTracked('{'), [])
+})
+
+test('readBackup: reads what was saved, and counts what it cannot read', () => {
+	const jobs = [tracked('a', 'APPLIED'), tracked('b', 'OPENED')]
+	assert.deepEqual(readBackup(JSON.stringify(jobs, null, 2)), { jobs, unreadable: 0 })
+	assert.deepEqual(readBackup(JSON.stringify([...jobs, { ...jobs[0], url: 'javascript:alert(1)' }])), { jobs, unreadable: 1 })
+})
+
+test('readBackup: any other file is not a backup', () => {
+	for (const text of ['', 'hello', '{}', 'null', '[]', '[1, 2]', '[{"title":"x"}]']) assert.equal(readBackup(text), undefined, text)
+})
+
+test('mergeTracked: adds the missing jobs, keeps the latest change of the others, and removes none', () => {
+	const jobs = [tracked('mine', 'OPENED', 1), tracked('newer-here', 'APPLIED', 5), tracked('newer-there', 'OPENED', 1), tracked('same', 'OPENED', 2)]
+	const backup = [tracked('newer-here', 'OPENED', 2), tracked('newer-there', 'ARCHIVED', 4), tracked('same', 'OPENED', 2), tracked('added', 'APPLIED', 3)]
+	assert.deepEqual(mergeTracked(jobs, backup), { jobs: [jobs[0], jobs[1], backup[1], jobs[3], backup[3]], added: 1, updated: 1 })
+})
+
+test('mergeTracked: a job twice in the file is added once, with its latest change', () => {
+	assert.deepEqual(mergeTracked([], [tracked('a', 'OPENED', 1), tracked('a', 'APPLIED', 2)]), { jobs: [tracked('a', 'APPLIED', 2)], added: 1, updated: 0 })
 })
 
 test('trackJob: a new job starts as opened, and opening one again keeps its status and date', () => {

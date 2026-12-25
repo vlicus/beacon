@@ -2,7 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from 'react'
 import { createStore } from '@lib/browser-store'
-import { keyOf, parseTracked, toOpenedJob, trackJob } from '@lib/tracking'
+import { keyOf, mergeTracked, parseTracked, toOpenedJob, trackJob } from '@lib/tracking'
 
 import type { Tracking } from '@hooks/use-tracking'
 import type { Job } from '@lib/schemas/job'
@@ -12,6 +12,13 @@ import type { TrackedJob, TrackingStatus } from '@lib/schemas/tracking'
 const store = createStore('beacon:tracked', parseTracked)
 
 const nothing = async () => {}
+
+/** Adds the jobs of a backup file to this browser's, and says how many were new or changed. */
+export function restoreTracked(backup: TrackedJob[]) {
+	const { jobs, added, updated } = mergeTracked(store.get(), backup)
+	store.set(jobs)
+	return { added, updated }
+}
 
 /** The tracking without accounts: all of it stays in this browser, and no request carries it. */
 export function useLocalTracking(): Tracking {

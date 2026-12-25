@@ -42,6 +42,38 @@ export const parseMarks = (raw: string | null) => parseStored(raw, OpenedJobSche
 
 export const parseTracked = (raw: string | null) => parseStored(raw, TrackedJobSchema)
 
+/** The jobs in a backup file and how many entries could not be read, or undefined if it is not a backup. The file is the reader's: it may be any other, or edited. */
+export function readBackup(text: string) {
+	let entries: unknown
+	try {
+		entries = JSON.parse(text)
+	} catch {
+		return undefined
+	}
+	if (!Array.isArray(entries)) return undefined
+	const jobs = parseTracked(text)
+	if (jobs.length === 0) return undefined
+	return { jobs, unreadable: entries.length - jobs.length }
+}
+
+/** Adds a backup to the jobs already tracked, and removes none. For a job in both, the latest change wins. */
+export function mergeTracked(jobs: TrackedJob[], backup: TrackedJob[]) {
+	const merged = new Map(jobs.map(job => [keyOf(job), job]))
+	const added = new Set<string>()
+	const updated = new Set<string>()
+
+	for (const job of backup) {
+		const key = keyOf(job)
+		const current = merged.get(key)
+		if (current && Date.parse(current.updated_at) >= Date.parse(job.updated_at)) continue
+		if (!current) added.add(key)
+		else if (!added.has(key)) updated.add(key)
+		merged.set(key, job)
+	}
+
+	return { jobs: [...merged.values()], added: added.size, updated: updated.size }
+}
+
 /** Opening a tracked job again changes nothing: one already applied to stays so. */
 export function trackJob(jobs: TrackedJob[], { opened_at, ...copy }: OpenedJob): TrackedJob[] {
 	if (jobs.some(job => keyOf(job) === keyOf(copy))) return jobs
