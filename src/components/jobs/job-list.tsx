@@ -44,7 +44,7 @@ export function JobList(context: Props) {
 	}, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage, tracking.isPending])
 
 	// With an account, the tracked jobs are left out: showing them first would make the list jump.
-	if (query.isPending || tracking.isPending) return <JobListSkeleton />
+	if (query.isPending || tracking.isPending) return <JobListSkeleton board />
 	if (!query.data) {
 		return (
 			<Alert variant='destructive'>
@@ -138,20 +138,36 @@ export function JobList(context: Props) {
 	)
 }
 
+type SkeletonProps = {
+	/** The home page's list, which has a count line above it and a date in each card. The tracking pages have neither. */
+	board?: boolean
+}
+
 /** Stable placeholder rows: the page's prerendered shell shows them until the server's list streams in, and the list while a new filter loads. */
-export function JobListSkeleton() {
+export function JobListSkeleton(context: SkeletonProps) {
+	const { board = false } = context
 	const t = useTranslations('Jobs')
 	return (
 		<div>
 			<p role='status' className='sr-only'>
 				{t('loading')}
 			</p>
+			<Render.If value={board}>
+				<div aria-hidden className='pb-2'>
+					<Skeleton className='my-0.5 h-4 w-72 max-w-full motion-reduce:animate-none' />
+				</div>
+			</Render.If>
 			<ul aria-hidden className='divide-y border-y'>
 				{[0, 1, 2, 3, 4, 5].map(row => (
-					<li key={row} className='grid gap-2 py-4'>
-						<Skeleton className='h-5 w-2/3 motion-reduce:animate-none' />
-						<Skeleton className='h-4 w-1/3 motion-reduce:animate-none' />
-						<Skeleton className='h-4 w-1/4 motion-reduce:animate-none' />
+					<li key={row} className='grid gap-x-6 gap-y-2 py-4 sm:grid-cols-[1fr_auto]'>
+						<div className='grid gap-2'>
+							<Skeleton className='h-5 w-2/3 motion-reduce:animate-none' />
+							<Skeleton className='h-4 w-1/3 motion-reduce:animate-none' />
+							<Skeleton className='h-4 w-1/4 motion-reduce:animate-none' />
+						</div>
+						<Render.If value={board}>
+							<Skeleton className='h-4 w-20 motion-reduce:animate-none' />
+						</Render.If>
 					</li>
 				))}
 			</ul>

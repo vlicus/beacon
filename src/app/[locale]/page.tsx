@@ -4,7 +4,7 @@ import { Suspense } from 'react'
 import { dehydrate, QueryClient } from '@tanstack/react-query'
 import { getTranslations } from 'next-intl/server'
 import { JobBoard } from '@components/jobs/job-board'
-import { JobListSkeleton } from '@components/jobs/job-list'
+import { JobBoardSkeleton } from '@components/jobs/job-board-skeleton'
 import { TrackingTabs } from '@components/tracking/board-tabs'
 import { queryJobs } from '@lib/server/jobs'
 import { db } from '@lib/server/supabase'
@@ -63,7 +63,7 @@ export default async function HomePage(context: PageProps<'/[locale]'>) {
 			<h1 className='text-2xl font-semibold tracking-tight text-balance sm:text-[1.75rem]'>{t('title')}</h1>
 			<p className='mt-2 max-w-2xl text-pretty text-muted-foreground'>{t('subtitle')}</p>
 			<div className='mt-8'>
-				<Suspense fallback={<JobListSkeleton />}>
+				<Suspense fallback={<JobBoardSkeleton />}>
 					<ServerJobBoard searchParams={searchParams} />
 				</Suspense>
 			</div>
