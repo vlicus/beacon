@@ -78,7 +78,7 @@ function Tab(context: { href: ComponentProps<typeof Link>['href']; current: bool
 	)
 }
 
-/** Only the browser knows the number: its room is kept, so the tabs do not move. Under 360 px there is none, and only each page's title has it. */
+/** Only the browser knows the number: its room is kept, so the tabs do not move. Under 360 px there is no room for it. */
 function TabCount(context: { count: number }) {
 	const { count } = context
 	let text = String(count)

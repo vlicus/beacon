@@ -17,7 +17,6 @@ import { Link } from '@i18n/navigation'
 import { ACCOUNTS } from '@lib/accounts'
 import getQueryClient from '@lib/query-client'
 import { jobsWithStatus, keyOf } from '@lib/tracking'
-import cn from '@utils/cn'
 
 import type { TrackingStatus } from '@lib/schemas/tracking'
 
@@ -33,28 +32,6 @@ export function TrackingBoard(context: Props) {
 		<QueryClientProvider client={getQueryClient()}>
 			<Board {...context} />
 		</QueryClientProvider>
-	)
-}
-
-/** How many jobs the page holds, for its h1. */
-export function TrackingCount(context: Props) {
-	return (
-		<QueryClientProvider client={getQueryClient()}>
-			<Count {...context} />
-		</QueryClientProvider>
-	)
-}
-
-function Count(context: Props) {
-	const { view } = context
-	const { jobs } = useTracking()
-	const count = jobsWithStatus(jobs, view).length
-
-	// Only the browser knows the number: its room is kept, so a title that wraps does not move the page.
-	return (
-		<span className={cn('inline-block rounded-full bg-primary/10 px-2.5 align-middle text-base leading-7 font-medium text-primary tabular-nums', { invisible: count === 0 })}>
-			{count}
-		</span>
 	)
 }
 
@@ -149,7 +126,7 @@ function TrackedJobs(context: Props & { tracking: Tracking }) {
 	if (ACCOUNTS) failure = t('saveFailed')
 	const isLeaving = useRef(false)
 
-	// A row that goes to another page, or for good, takes the focus with it: give it to the title, which has the new count.
+	// A row that goes to another page, or for good, takes the focus with it: give it to the title.
 	useEffect(() => {
 		if (!isLeaving.current) return
 		isLeaving.current = false
