@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useId, useRef, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import Render from '@components/render'
 import { ChipsFilter } from '@components/jobs/chips-filter'
+import Badge from '@components/ui/badge'
 import { Button } from '@components/ui/button'
 import Icon from '@components/ui/icon'
 import { Input } from '@components/ui/input'
@@ -17,6 +18,7 @@ import { LEVELS, WORK_MODES } from '@lib/schemas/job'
 import { SinceSchema } from '@lib/schemas/jobs-query'
 import { TECH_IDS, TECHNOLOGIES, type TechId } from '@lib/technologies'
 import Jobs, { type JobFilters } from '@models/jobs'
+import cn from '@utils/cn'
 
 /** Minimum yearly salary options, in EUR. */
 const SALARY_STEPS = [30_000, 40_000, 50_000, 60_000, 80_000, 100_000]
@@ -33,6 +35,7 @@ export function SearchForm(context: Props) {
 	const format = useFormatter()
 	const id = useId()
 	const queryInput = useRef<HTMLInputElement>(null)
+	const [isOpen, setIsOpen] = useState(false)
 
 	// Back and forward change the URL without remounting the form, so keep the box in step.
 	useEffect(() => {
@@ -113,6 +116,19 @@ export function SearchForm(context: Props) {
 		provincePlaceholder = t('provinceSpainOnly')
 	}
 
+	// Kinds of filter in use, for the button that unfolds them on a phone. The country does not count: it stays in sight.
+	const inUse = [
+		!outsideSpain && filters.province.length > 0,
+		!outsideSpain && filters.mode.length > 0,
+		filters.tech.length > 0,
+		filters.level.length > 0,
+		Boolean(filters.since),
+		Boolean(filters.salary)
+	].filter(Boolean).length
+
+	// On a phone the filters would push every job off the first screen, so all but the country start folded.
+	const folded = { 'max-sm:hidden': !isOpen }
+
 	return (
 		<form role='search' onSubmit={search} className='grid gap-3'>
 			<div className='grid gap-1.5'>
@@ -144,7 +160,8 @@ export function SearchForm(context: Props) {
 				<div data-tour='FILTERS' className='grid gap-1.5'>
 					<Label htmlFor={`${id}-country`}>{t('countryLabel')}</Label>
 					<Select items={countryItems} value={filters.country ?? null} onValueChange={pickCountry}>
-						<Select.Trigger id={`${id}-country`} className='cursor-pointer w-44'>
+						{/* Narrower on the smallest phones, so the Filtros button fits beside it. */}
+						<Select.Trigger id={`${id}-country`} className='cursor-pointer w-44 max-[359px]:w-40'>
 							<Select.Value />
 						</Select.Trigger>
 						<Select.Content>
@@ -159,46 +176,64 @@ export function SearchForm(context: Props) {
 					</Select>
 				</div>
 
-				<ChipsFilter
-					items={PROVINCE_IDS}
-					// In Spanish in both languages: the names the reader knows them by.
-					itemLabel={(province: ProvinceId) => PROVINCES[province].label}
-					filter={provinceMatches}
-					value={provinceValue}
-					onChange={province => apply({ province })}
-					disabled={outsideSpain}
-					texts={{
-						label: t('provinceLabel'),
-						placeholder: provincePlaceholder,
-						empty: t('provinceEmpty'),
-						clear: t('clearProvinces'),
-						remove: province => t('removeProvince', { province }),
-						more: count => t('moreProvinces', { count })
-					}}
-					describedBy={provinceNote}
-				/>
+				<Button
+					variant='outline'
+					className='self-end border-input sm:hidden'
+					aria-expanded={isOpen}
+					aria-controls={`${id}-where ${id}-what`}
+					onClick={() => setIsOpen(!isOpen)}>
+					{t('filtersButton')}
+					<Render.If value={inUse > 0}>
+						<Badge aria-hidden className='px-1.5 tabular-nums'>
+							{inUse}
+						</Badge>
+						<span className='sr-only'> {t('filtersInUse', { count: inUse })}</span>
+					</Render.If>
+					<Icon icon='lucide:chevron-down' aria-hidden className={cn('transition-transform motion-reduce:transition-none', { 'rotate-180': isOpen })} />
+				</Button>
 
-				<div className='grid gap-1.5'>
-					<Label htmlFor={`${id}-mode`}>{t('workModeLabel')}</Label>
-					<Select multiple {...modePick} value={modeValue} disabled={outsideSpain}>
-						<Select.Trigger id={`${id}-mode`} className='cursor-pointer w-44'>
-							<Select.Value>{(modes: WorkMode[]) => modeText(modes)}</Select.Value>
-						</Select.Trigger>
-						<Select.Content>
-							<Select.Group>
-								{WORK_MODES.map(mode => (
-									<Select.Item key={mode} value={mode}>
-										{t(`workMode.${mode}`)}
-									</Select.Item>
-								))}
-							</Select.Group>
-						</Select.Content>
-					</Select>
+				<div id={`${id}-where`} className={cn('contents', folded)}>
+					<ChipsFilter
+						items={PROVINCE_IDS}
+						// In Spanish in both languages: the names the reader knows them by.
+						itemLabel={(province: ProvinceId) => PROVINCES[province].label}
+						filter={provinceMatches}
+						value={provinceValue}
+						onChange={province => apply({ province })}
+						disabled={outsideSpain}
+						texts={{
+							label: t('provinceLabel'),
+							placeholder: provincePlaceholder,
+							empty: t('provinceEmpty'),
+							clear: t('clearProvinces'),
+							remove: province => t('removeProvince', { province }),
+							more: count => t('moreProvinces', { count })
+						}}
+						describedBy={provinceNote}
+					/>
+
+					<div className='grid gap-1.5'>
+						<Label htmlFor={`${id}-mode`}>{t('workModeLabel')}</Label>
+						<Select multiple {...modePick} value={modeValue} disabled={outsideSpain}>
+							<Select.Trigger id={`${id}-mode`} className='cursor-pointer w-44'>
+								<Select.Value>{(modes: WorkMode[]) => modeText(modes)}</Select.Value>
+							</Select.Trigger>
+							<Select.Content>
+								<Select.Group>
+									{WORK_MODES.map(mode => (
+										<Select.Item key={mode} value={mode}>
+											{t(`workMode.${mode}`)}
+										</Select.Item>
+									))}
+								</Select.Group>
+							</Select.Content>
+						</Select>
+					</div>
 				</div>
 			</div>
 
 			{/* What: the job itself. A row of its own, so picking a country never moves these. */}
-			<div className='flex flex-wrap items-start gap-x-4 gap-y-3'>
+			<div id={`${id}-what`} className={cn('flex flex-wrap items-start gap-x-4 gap-y-3', folded)}>
 				<ChipsFilter
 					items={TECH_IDS}
 					itemLabel={(tech: TechId) => TECHNOLOGIES[tech].label}
@@ -271,14 +306,14 @@ export function SearchForm(context: Props) {
 
 			<Render value={filters.salary}>
 				<Render.If>
-					<p id={salaryNote} className='text-sm text-muted-foreground'>
+					<p id={salaryNote} className={cn('text-sm text-muted-foreground', folded)}>
 						{t('salaryNote')}
 					</p>
 				</Render.If>
 			</Render>
 			<Render value={provinceNote}>
 				<Render.If>
-					<p id={provinceNote} className='text-sm text-muted-foreground'>
+					<p id={provinceNote} className={cn('text-sm text-muted-foreground', folded)}>
 						{t('provinceNote')}
 					</p>
 				</Render.If>

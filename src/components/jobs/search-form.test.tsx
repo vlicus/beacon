@@ -46,3 +46,29 @@ test('in Spain both filters can be used', () => {
 	assert.doesNotMatch(controlOf(html, 'Provincia'), DISABLED)
 	assert.match(html, /Madrid/)
 })
+
+/** The button that unfolds the filters on a phone: its opening tag, and its text without tags. */
+function filtersButton(html: string) {
+	const [, tag, content] = html.match(/(<button[^>]*aria-controls="[^"]*-where [^"]*-what"[^>]*>)(.*?)<\/button>/) ?? []
+	assert.ok(tag, 'the Filtros button')
+	return { tag, text: content.replace(/<[^>]*>/g, '') }
+}
+
+test('on a phone the filters start folded, a link that brings some included', () => {
+	const html = render('/?tech=react&salary=50000')
+	const { tag } = filtersButton(html)
+	assert.match(tag, /aria-expanded="false"/)
+	for (const id of tag.match(/aria-controls="([^"]+)"/)![1].split(' ')) {
+		const section = html.match(new RegExp(`<div[^>]*id="${id}"[^>]*>`))?.[0] ?? ''
+		assert.match(section, /max-sm:hidden/, id)
+	}
+})
+
+test('the Filtros button counts the kinds of filter in use, not the country nor the search', () => {
+	assert.equal(filtersButton(render('/?q=react&country=MX')).text, 'Filtros')
+	assert.equal(filtersButton(render('/?salary=50000')).text, 'Filtros1 1 filtro puesto')
+	assert.equal(filtersButton(render('/?tech=react,typescript&level=SENIOR')).text, 'Filtros2 2 filtros puestos')
+	assert.equal(filtersButton(render('/?province=madrid&mode=HYBRID&tech=react&level=SENIOR&since=WEEK&salary=50000')).text, 'Filtros6 6 filtros puestos')
+	// Outside Spain these two do nothing.
+	assert.equal(filtersButton(render('/?country=MX&province=madrid&mode=HYBRID')).text, 'Filtros')
+})

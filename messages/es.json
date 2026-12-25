@@ -20,6 +20,8 @@
 		"searchLabel": "Buscar ofertas",
 		"searchPlaceholder": "Puesto, empresa o tecnología",
 		"searchButton": "Buscar",
+		"filtersButton": "Filtros",
+		"filtersInUse": "{count, plural, one {# filtro puesto} other {# filtros puestos}}",
 		"countryLabel": "País",
 		"techLabel": "Tecnologías",
 		"techPlaceholder": "Busca tecnologías",
@@ -180,7 +182,7 @@
 		"steps": {
 			"FILTERS": {
 				"title": "Di dónde vives y qué buscas",
-				"text": "Elige tu país y tus tecnologías, y la lista cambia al momento. También puedes filtrar por nivel, fecha y salario."
+				"text": "Elige tu país y tus tecnologías, y la lista cambia al momento. También puedes filtrar por nivel, fecha y salario. En el móvil, casi todos están en «Filtros»."
 			},
 			"JOB": {
 				"title": "Abre una oferta y queda guardada",

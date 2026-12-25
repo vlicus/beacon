@@ -20,6 +20,8 @@
 		"searchLabel": "Search jobs",
 		"searchPlaceholder": "Role, company or technology",
 		"searchButton": "Search",
+		"filtersButton": "Filters",
+		"filtersInUse": "{count, plural, one {# filter in use} other {# filters in use}}",
 		"countryLabel": "Country",
 		"techLabel": "Technologies",
 		"techPlaceholder": "Search technologies",
@@ -180,7 +182,7 @@
 		"steps": {
 			"FILTERS": {
 				"title": "Say where you live and what you want",
-				"text": "Pick your country and your technologies, and the list changes right away. You can also filter by level, date and salary."
+				"text": "Pick your country and your technologies, and the list changes right away. You can also filter by level, date and salary. On a phone, most of them are under “Filters”."
 			},
 			"JOB": {
 				"title": "Open a job and it is saved",

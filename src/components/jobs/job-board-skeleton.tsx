@@ -21,11 +21,15 @@ export function JobBoardSkeleton() {
 						</div>
 					</div>
 					<div className='flex flex-wrap items-start gap-x-4 gap-y-3'>
-						<SelectSkeleton label={t('countryLabel')} />
-						<ChipsSkeleton label={t('provinceLabel')} />
-						<SelectSkeleton label={t('workModeLabel')} />
+						<SelectSkeleton label={t('countryLabel')} className='w-44 max-[359px]:w-40' />
+						{/* The button that unfolds the rest on a phone. */}
+						<Box className='w-24 self-end sm:hidden' />
+						<div className='contents max-sm:hidden'>
+							<ChipsSkeleton label={t('provinceLabel')} />
+							<SelectSkeleton label={t('workModeLabel')} />
+						</div>
 					</div>
-					<div className='flex flex-wrap items-start gap-x-4 gap-y-3'>
+					<div className='flex flex-wrap items-start gap-x-4 gap-y-3 max-sm:hidden'>
 						<ChipsSkeleton label={t('techLabel')} />
 						<SelectSkeleton label={t('levelLabel')} />
 						<SelectSkeleton label={t('sinceLabel')} />
@@ -44,11 +48,12 @@ function Box(context: { className: string }) {
 	return <Skeleton className={`h-8 rounded-lg motion-reduce:animate-none ${context.className}`} />
 }
 
-function SelectSkeleton(context: { label: string }) {
+function SelectSkeleton(context: { label: string; className?: string }) {
+	const { label, className = 'w-44' } = context
 	return (
 		<div className='grid gap-1.5'>
-			<Label>{context.label}</Label>
-			<Box className='w-44' />
+			<Label>{label}</Label>
+			<Box className={className} />
 		</div>
 	)
 }
