@@ -24,9 +24,9 @@ export function homeCountry(cookie: string | undefined, ipCountry: string | null
 	return null
 }
 
-/** The country filter's options in the reader's language: Spain (no country) first, then the rest by name. */
+/** The country filter's options in the reader's language, all by name. Spain is the one without an id: no country in the URL. */
 export function countryOptions(locale: string): { id: LatinAmericaId | null; label: string }[] {
 	const names = new Intl.DisplayNames([locale], { type: 'region' })
-	const others = LATIN_AMERICA.map(id => ({ id, label: names.of(id) ?? id })).sort((a, b) => a.label.localeCompare(b.label, locale))
-	return [{ id: null, label: names.of('ES') ?? 'ES' }, ...others]
+	const latinAmerica = LATIN_AMERICA.map(id => ({ id, label: names.of(id) ?? id }))
+	return [{ id: null, label: names.of('ES') ?? 'ES' }, ...latinAmerica].sort((a, b) => a.label.localeCompare(b.label, locale))
 }

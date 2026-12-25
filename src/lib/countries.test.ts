@@ -19,11 +19,11 @@ test('homeCountry: the cookie beats the IP, and a cookie that is not a Latin Ame
 	assert.equal(homeCountry('AR', 'MX'), 'AR')
 })
 
-test('countryOptions: Spain first, then the 18 countries in the order of their name', () => {
+test('countryOptions: Spain and the 18 countries, all in the order of their name', () => {
 	const options = countryOptions('es')
-	assert.deepEqual(options[0], { id: null, label: 'España' })
 	assert.equal(options.length, 19)
-	const labels = options.slice(1).map(option => option.label)
+	assert.deepEqual(options.find(option => option.id === null), { id: null, label: 'España' })
+	const labels = options.map(option => option.label)
 	assert.deepEqual(labels, labels.toSorted((a, b) => a.localeCompare(b, 'es')))
 	assert.ok(labels.includes('México'))
 	assert.ok(labels.includes('República Dominicana'))
