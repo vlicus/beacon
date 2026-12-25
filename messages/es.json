@@ -187,12 +187,12 @@
 				"text": "Pulsa el título para ver su ficha y, dentro, «Ver la oferta en…». Beacon la marca como «Abierta» y, la próxima vez que cargue la lista, la encontrarás en Seguimiento."
 			},
 			"TABS": {
-				"title": "Tres pestañas para no perderte",
-				"text": "Cada oferta está siempre en una de las tres."
+				"title": "Cuatro pestañas para no perderte",
+				"text": "Cada oferta está siempre en una de las cuatro."
 			},
 			"STATUS": {
 				"title": "Tú decides en qué punto está",
-				"text": "En Seguimiento, cada oferta tiene estos botones. Todo se guarda solo en este navegador."
+				"text": "Con estos botones pasas cada oferta de una pestaña a otra. Todo se guarda solo en este navegador."
 			},
 			"AI": {
 				"title": "¿Tienes el CV a mano?",
@@ -201,22 +201,25 @@
 		},
 		"tabs": {
 			"JOBS": "Las que aún no has abierto",
-			"TRACKING": "Las que has abierto, hayas aplicado o no",
+			"OPENED": "Las que has abierto y aún no has aplicado",
+			"APPLIED": "A las que ya has aplicado",
 			"ARCHIVED": "Las que has apartado"
 		}
 	},
 	"Tracking": {
 		"metaTitle": "Seguimiento de tus ofertas",
-		"metaDescription": "Las ofertas que has abierto desde Beacon y a cuáles has aplicado.",
+		"metaDescription": "Las ofertas que has abierto desde Beacon y a las que aún no has aplicado.",
 		"titles": {
-			"TRACKING": "Ofertas que has abierto",
+			"OPENED": "Ofertas por confirmar",
+			"APPLIED": "Ofertas a las que has aplicado",
 			"ARCHIVED": "Ofertas que has apartado"
 		},
 		"intro": {
-			"TRACKING": "Las ofertas que abres desde su ficha llegan aquí. Marca a cuáles has aplicado y archiva las que quieras apartar.",
-			"ARCHIVED": "Las ofertas que archivas en Seguimiento se guardan aquí. Puedes devolverlas cuando quieras."
+			"OPENED": "Las ofertas que abres desde su ficha llegan aquí. Pulsa «He aplicado» para pasar una a Aplicadas o «Archivar» para apartarla.",
+			"APPLIED": "Las ofertas que marcas con «He aplicado» se guardan aquí. Si te has equivocado, pulsa «Por confirmar» para que vuelva a Seguimiento.",
+			"ARCHIVED": "Las ofertas que archivas se guardan aquí. Pulsa «He aplicado» para pasar una a Aplicadas o «Por confirmar» para que vuelva a Seguimiento."
 		},
-		"tabsLabel": "Ofertas, seguimiento y archivadas",
+		"tabsLabel": "Ofertas, seguimiento, aplicadas y archivadas",
 		"tabJobs": "Ofertas",
 		"tabTracking": "Seguimiento",
 		"signInIntro": "Entra con tu cuenta y Beacon guardará aquí las ofertas que abras, para que sepas a cuáles has aplicado y las tengas en cualquier dispositivo.",
@@ -232,10 +235,15 @@
 			"APPLIED": "aplicada {time}",
 			"ARCHIVED": "archivada {time}"
 		},
-		"empty": "Aún no hay nada aquí. Abre una oferta con el botón de su ficha y aparecerá en esta página.",
+		"empty": {
+			"OPENED": "No tienes ofertas por confirmar. Abre una con el botón de su ficha y aparecerá aquí.",
+			"APPLIED": "No tienes ofertas aplicadas. Pulsa «He aplicado» en una de Seguimiento y aparecerá aquí.",
+			"ARCHIVED": "No tienes ofertas archivadas. Las que archives aparecerán aquí."
+		},
+		"appliedMetaTitle": "Ofertas a las que has aplicado",
+		"appliedMetaDescription": "Las ofertas que has marcado como aplicadas en tu seguimiento.",
 		"archivedMetaTitle": "Ofertas archivadas",
 		"archivedMetaDescription": "Las ofertas que has apartado de tu seguimiento.",
-		"archivedEmpty": "No tienes ofertas archivadas. Las que archives en Seguimiento aparecerán aquí.",
 		"errorTitle": "No se pudo cargar tu seguimiento",
 		"retry": "Reintentar",
 		"saveFailed": "No se pudo guardar el cambio. Inténtalo otra vez.",
@@ -259,7 +267,7 @@
 			"REMOVE": "Quitar"
 		},
 		"tips": {
-			"OPENED": "Marcar que aún no has aplicado",
+			"OPENED": "Pasarla a Seguimiento, si aún no has aplicado",
 			"APPLIED": "Pasarla a Aplicadas",
 			"ARCHIVED": "Apartarla en Archivadas",
 			"REMOVE": "Dejar de seguirla. Vuelve a la lista si sigue abierta"

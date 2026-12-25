@@ -60,12 +60,6 @@ export function visibleJobs(jobs: Job[], hidden: ReadonlySet<string>, tracked: R
 }
 
 /** The latest change first. */
-export function groupTracked(jobs: TrackedJob[]): Record<TrackingStatus, TrackedJob[]> {
-	const sorted = [...jobs].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))
-	const withStatus = (status: TrackingStatus) => sorted.filter(job => job.status === status)
-	return { OPENED: withStatus('OPENED'), APPLIED: withStatus('APPLIED'), ARCHIVED: withStatus('ARCHIVED') }
-}
-
-export function activeCount(jobs: TrackedJob[]) {
-	return jobs.filter(job => job.status !== 'ARCHIVED').length
+export function jobsWithStatus(jobs: TrackedJob[], status: TrackingStatus): TrackedJob[] {
+	return jobs.filter(job => job.status === status).sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))
 }

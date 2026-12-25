@@ -203,7 +203,8 @@ function TabRows() {
 		<Rows
 			items={[
 				{ name: tTracking('tabJobs'), text: t('tabs.JOBS') },
-				{ name: tTracking('tabTracking'), text: t('tabs.TRACKING') },
+				{ name: tTracking('tabTracking'), text: t('tabs.OPENED') },
+				{ name: tTracking('groups.APPLIED'), text: t('tabs.APPLIED') },
 				{ name: tTracking('groups.ARCHIVED'), text: t('tabs.ARCHIVED') }
 			]}
 		/>

@@ -37,16 +37,19 @@ const row = (status: TrackingStatus, updated_at = '2026-01-09T00:00:00Z') =>
 		/>
 	)
 
-test('tabs: three links, the current one marked', () => {
-	const html = render(<BoardTabs current='TRACKING' jobsHref='/?tech=react' />)
+test('tabs: four links, the current one marked, and a count on the three of the tracking', () => {
+	const html = render(<BoardTabs current='OPENED' jobsHref='/?tech=react' counts={{ OPENED: 3, APPLIED: 120, ARCHIVED: 7 }} />)
 	const links = html.match(/<a\b[^>]*>/g) ?? []
-	assert.equal(links.length, 3)
+	assert.equal(links.length, 4)
 	assert.match(links[0], /href="\/\?tech=react"/)
 	assert.doesNotMatch(links[0], /aria-current/)
 	assert.match(links[1], /href="\/seguimiento"/)
 	assert.match(links[1], /aria-current="page"/)
-	assert.match(links[2], /href="\/archivadas"/)
+	assert.match(links[2], /href="\/aplicadas"/)
 	assert.doesNotMatch(links[2], /aria-current/)
+	assert.match(links[3], /href="\/archivadas"/)
+	const names = [...html.matchAll(/<a\b[^>]*>(.*?)<\/a>/g)].map(match => match[1].replace(/<[^>]*>/g, ''))
+	assert.deepEqual(names, ['Ofertas', 'Seguimiento 3', 'Aplicadas 99+', 'Archivadas 7'])
 	assert.match(html, /^<nav/)
 })
 

@@ -16,20 +16,18 @@ import { useTracking, type Tracking } from '@hooks/use-tracking'
 import { Link } from '@i18n/navigation'
 import { ACCOUNTS } from '@lib/accounts'
 import getQueryClient from '@lib/query-client'
-import { activeCount, groupTracked, keyOf } from '@lib/tracking'
+import { jobsWithStatus, keyOf } from '@lib/tracking'
 import cn from '@utils/cn'
 
-import type { ReactNode } from 'react'
-import type { TrackedJob, TrackingStatus } from '@lib/schemas/tracking'
+import type { TrackingStatus } from '@lib/schemas/tracking'
 
-/** Each page's h1, which takes the focus when a row goes and its group has no heading left. Two ids: Next keeps the page just left in the DOM. */
-const TITLES = { TRACKING: 'tracking-title', ARCHIVED: 'archived-title' }
+/** Each page's h1, which takes the focus when a row goes. Three ids: Next keeps the page just left in the DOM. */
+const TITLES: Record<TrackingStatus, string> = { OPENED: 'opened-title', APPLIED: 'applied-title', ARCHIVED: 'archived-title' }
 
-const groupId = (status: TrackingStatus) => `tracking-${status}`
+/** Each page shows one status. */
+type Props = { view: TrackingStatus }
 
-type Props = { view: 'TRACKING' | 'ARCHIVED' }
-
-/** The tracking page, with the active jobs by status, or the archived one. Either way, with the accounts on, the invitation to sign in. */
+/** The jobs with the page's status or, with the accounts on, the invitation to sign in. */
 export function TrackingBoard(context: Props) {
 	return (
 		<QueryClientProvider client={getQueryClient()}>
@@ -50,8 +48,7 @@ export function TrackingCount(context: Props) {
 function Count(context: Props) {
 	const { view } = context
 	const { jobs } = useTracking()
-	let count = activeCount(jobs)
-	if (view === 'ARCHIVED') count = jobs.length - count
+	const count = jobsWithStatus(jobs, view).length
 
 	// Only the browser knows the number: its room is kept, so a title that wraps does not move the page.
 	return (
@@ -147,41 +144,17 @@ function TrackedJobs(context: Props & { tracking: Tracking }) {
 	const t = useTranslations('Tracking')
 	// Only the browser renders this, once the jobs are in.
 	const now = useNow({ updateInterval: 60_000 })
-	const groups = groupTracked(jobs)
-	const isArchive = view === 'ARCHIVED'
+	const shown = jobsWithStatus(jobs, view)
 	let failure = t('localFailed')
 	if (ACCOUNTS) failure = t('saveFailed')
-	const leaving = useRef<TrackingStatus>(undefined)
+	const isLeaving = useRef(false)
 
-	// A row that moves or goes takes the focus with it: give it to its group, or to the page's title if that went too.
+	// A row that goes to another page, or for good, takes the focus with it: give it to the title, which has the new count.
 	useEffect(() => {
-		if (!leaving.current) return
-		const heading = document.getElementById(groupId(leaving.current)) ?? document.getElementById(TITLES[view])
-		leaving.current = undefined
-		heading?.focus({ preventScroll: true })
+		if (!isLeaving.current) return
+		isLeaving.current = false
+		document.getElementById(TITLES[view])?.focus({ preventScroll: true })
 	}, [jobs, view])
-
-	const rows = (status: TrackingStatus, heading?: 'h2') => (
-		<ul className='divide-y border-y'>
-			{groups[status].map((job: TrackedJob) => (
-				<li key={keyOf(job)}>
-					<TrackedRow
-						job={job}
-						now={now}
-						heading={heading}
-						onStatus={next => {
-							leaving.current = status
-							setStatus(job, next)
-						}}
-						onRemove={() => {
-							leaving.current = status
-							remove(job)
-						}}
-					/>
-				</li>
-			))}
-		</ul>
-	)
 
 	return (
 		<div className='grid gap-8'>
@@ -190,35 +163,31 @@ function TrackedJobs(context: Props & { tracking: Tracking }) {
 					<Alert.Title>{failure}</Alert.Title>
 				</Alert>
 			</Render.If>
-			<Render value={isArchive}>
+			<Render value={shown.length}>
 				<Render.If>
-					<Render value={groups.ARCHIVED.length}>
-						<Render.If>{rows('ARCHIVED', 'h2')}</Render.If>
-						<Render.Else>
-							<Empty>{t('archivedEmpty')}</Empty>
-						</Render.Else>
-					</Render>
+					<ul className='divide-y border-y'>
+						{shown.map(job => (
+							<li key={keyOf(job)}>
+								<TrackedRow
+									job={job}
+									now={now}
+									onStatus={next => {
+										isLeaving.current = true
+										setStatus(job, next)
+									}}
+									onRemove={() => {
+										isLeaving.current = true
+										remove(job)
+									}}
+								/>
+							</li>
+						))}
+					</ul>
 				</Render.If>
 				<Render.Else>
-					<Render.If value={activeCount(jobs) === 0}>
-						<Empty>{t('empty')}</Empty>
-					</Render.If>
-					{/* Without a heading: these come first, right under the page's intro. */}
-					<Render.If value={groups.OPENED.length}>{rows('OPENED', 'h2')}</Render.If>
-					<Render.If value={groups.APPLIED.length}>
-						<section aria-labelledby={groupId('APPLIED')} className='grid gap-3'>
-							<h2 id={groupId('APPLIED')} tabIndex={-1} className='text-lg font-semibold tracking-tight outline-none'>
-								{t('groups.APPLIED')}
-							</h2>
-							{rows('APPLIED')}
-						</section>
-					</Render.If>
+					<p className='border-y py-10 text-pretty text-muted-foreground'>{t(`empty.${view}`)}</p>
 				</Render.Else>
 			</Render>
 		</div>
 	)
-}
-
-function Empty(context: { children: ReactNode }) {
-	return <p className='border-y py-10 text-pretty text-muted-foreground'>{context.children}</p>
 }

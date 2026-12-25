@@ -15,11 +15,11 @@ const ACTIONS: Record<TrackingStatus, Action[]> = {
 	ARCHIVED: ['APPLIED', 'OPENED', 'REMOVE']
 }
 
-type Props = { job: TrackedJob; now: Date; heading?: 'h2' | 'h3'; onStatus: (status: TrackingStatus) => void; onRemove: () => void }
+type Props = { job: TrackedJob; now: Date; onStatus: (status: TrackingStatus) => void; onRemove: () => void }
 
 /** One tracked job, with a button for each thing to do with it. */
 export function TrackedRow(context: Props) {
-	const { job, now, heading: Heading = 'h3', onStatus, onRemove } = context
+	const { job, now, onStatus, onRemove } = context
 	const t = useTranslations('Tracking')
 	const tJobs = useTranslations('Jobs')
 	const format = useFormatter()
@@ -36,7 +36,7 @@ export function TrackedRow(context: Props) {
 		<article className='flex flex-wrap items-center gap-x-6 gap-y-3 py-4'>
 			<div className='grid min-w-0 flex-1 basis-64 gap-1'>
 				{/* The saved link: the job may be gone from Beacon. */}
-				<Heading className='text-base leading-snug font-medium text-pretty'>
+				<h2 className='text-base leading-snug font-medium text-pretty'>
 					<a
 						href={job.url}
 						target='_blank'
@@ -45,7 +45,7 @@ export function TrackedRow(context: Props) {
 						{job.title}
 						<span className='sr-only'> {tJobs('newTab')}</span>
 					</a>
-				</Heading>
+				</h2>
 				<p className='text-sm text-muted-foreground'>
 					{job.company} · {t(`changed.${job.status}`, { time })}
 				</p>

@@ -10,7 +10,7 @@ That last part is what the **Use Beacon with your AI** page (`/ai`) is for. It g
 
 ## Tracking your applications
 
-The jobs you open move from the list to the tracking page (`/seguimiento`), where you say whether you applied. The ones you put aside go to their own page (`/archivadas`). All of it stays in your browser: there is no account, and Beacon never receives it. The [Privacy page](https://beacon-radar-ai.vercel.app/privacidad) (`/privacidad`) says what is kept and how to delete it.
+The jobs you open move from the list to the tracking page (`/seguimiento`), where you say whether you applied. The ones you applied to go to `/aplicadas`, and the ones you put aside to `/archivadas`. All of it stays in your browser: there is no account, and Beacon never receives it. The [Privacy page](https://beacon-radar-ai.vercel.app/privacidad) (`/privacidad`) says what is kept and how to delete it.
 
 A short tour explains all this on the home page. New readers are offered it once, and the footer's Tour link (`/?tour=1`) starts it again.
 

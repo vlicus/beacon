@@ -187,12 +187,12 @@
 				"text": "Press the title to see its details and, in there, “View the job on…”. Beacon marks it as “Opened” and, the next time the list loads, you will find it in Tracking."
 			},
 			"TABS": {
-				"title": "Three tabs to keep track",
-				"text": "Every job is always in one of the three."
+				"title": "Four tabs to keep track",
+				"text": "Every job is always in one of the four."
 			},
 			"STATUS": {
 				"title": "You decide where each one stands",
-				"text": "In Tracking, every job has these buttons. All of it stays in this browser."
+				"text": "These buttons move a job from one tab to another. All of it stays in this browser."
 			},
 			"AI": {
 				"title": "Got your CV at hand?",
@@ -201,22 +201,25 @@
 		},
 		"tabs": {
 			"JOBS": "The ones you have not opened yet",
-			"TRACKING": "The ones you opened, applied or not",
+			"OPENED": "The ones you opened and have not applied to yet",
+			"APPLIED": "The ones you applied to",
 			"ARCHIVED": "The ones you put aside"
 		}
 	},
 	"Tracking": {
 		"metaTitle": "Track your jobs",
-		"metaDescription": "The jobs you opened from Beacon and the ones you applied to.",
+		"metaDescription": "The jobs you opened from Beacon and have not applied to yet.",
 		"titles": {
-			"TRACKING": "Jobs you opened",
+			"OPENED": "Jobs to confirm",
+			"APPLIED": "Jobs you applied to",
 			"ARCHIVED": "Jobs you put aside"
 		},
 		"intro": {
-			"TRACKING": "The jobs you open from their details land here. Mark the ones you applied to and archive the ones you want to put aside.",
-			"ARCHIVED": "The jobs you archive in Tracking are kept here. You can move them back whenever you want."
+			"OPENED": "The jobs you open from their details land here. Press “I applied” to move one to Applied, or “Archive” to put it aside.",
+			"APPLIED": "The jobs you mark with “I applied” are kept here. If you made a mistake, press “To confirm” to move one back to Tracking.",
+			"ARCHIVED": "The jobs you archive are kept here. Press “I applied” to move one to Applied, or “To confirm” to move it back to Tracking."
 		},
-		"tabsLabel": "Jobs, tracking and archived",
+		"tabsLabel": "Jobs, tracking, applied and archived",
 		"tabJobs": "Jobs",
 		"tabTracking": "Tracking",
 		"signInIntro": "Sign in and Beacon will keep the jobs you open here, so you know which ones you applied to, on any device.",
@@ -232,10 +235,15 @@
 			"APPLIED": "applied {time}",
 			"ARCHIVED": "archived {time}"
 		},
-		"empty": "Nothing here yet. Open a job with the button in its details and it will show up on this page.",
+		"empty": {
+			"OPENED": "You have no jobs to confirm. Open one with the button in its details and it will show up here.",
+			"APPLIED": "You have no applied jobs. Press “I applied” on one in Tracking and it will show up here.",
+			"ARCHIVED": "You have no archived jobs. The ones you archive will show up here."
+		},
+		"appliedMetaTitle": "Jobs you applied to",
+		"appliedMetaDescription": "The jobs you marked as applied to in your tracking.",
 		"archivedMetaTitle": "Archived jobs",
 		"archivedMetaDescription": "The jobs you put aside from your tracking.",
-		"archivedEmpty": "You have no archived jobs. The ones you archive in Tracking will show up here.",
 		"errorTitle": "Could not load your tracking",
 		"retry": "Try again",
 		"saveFailed": "Could not save the change. Try again.",
@@ -259,7 +267,7 @@
 			"REMOVE": "Remove"
 		},
 		"tips": {
-			"OPENED": "Mark that you haven't applied yet",
+			"OPENED": "Move it to Tracking, if you haven't applied yet",
 			"APPLIED": "Move it to Applied",
 			"ARCHIVED": "Put it aside in Archived",
 			"REMOVE": "Stop tracking it. It goes back to the list if it is still open"

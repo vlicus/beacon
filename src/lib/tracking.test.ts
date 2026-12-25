@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Job } from '@lib/schemas/job'
 import { OpenedJobSchema, type OpenedJob, type TrackedJob, type TrackingStatus } from '@lib/schemas/tracking'
-import { activeCount, addMark, groupTracked, keyOf, MARKS_MAX, parseMarks, parseTracked, toOpenedJob, trackJob, visibleJobs } from '@lib/tracking'
+import { addMark, jobsWithStatus, keyOf, MARKS_MAX, parseMarks, parseTracked, toOpenedJob, trackJob, visibleJobs } from '@lib/tracking'
 
 const mark = (id: string, day = 1): OpenedJob => ({
 	source: 'himalayas',
@@ -63,18 +63,12 @@ test('visibleJobs: hides the jobs tracked when the list loaded, not those tracke
 	assert.deepEqual(visibleJobs(jobs, new Set([a]), new Set()), jobs)
 })
 
-test('groupTracked: one group per status, the latest change first', () => {
-	const groups = groupTracked([tracked('a', 'OPENED', 1), tracked('b', 'APPLIED', 2), tracked('c', 'OPENED', 3)])
-	assert.deepEqual(
-		groups.OPENED.map(item => item.external_id),
-		['c', 'a']
-	)
-	assert.equal(groups.APPLIED.length, 1)
-	assert.deepEqual(groups.ARCHIVED, [])
-})
-
-test('activeCount: the archived jobs do not count', () => {
-	assert.equal(activeCount([tracked('a', 'OPENED'), tracked('b', 'APPLIED'), tracked('c', 'ARCHIVED')]), 2)
+test('jobsWithStatus: only the jobs with that status, the latest change first', () => {
+	const jobs = [tracked('a', 'OPENED', 1), tracked('b', 'APPLIED', 2), tracked('c', 'OPENED', 3)]
+	const ids = (status: TrackingStatus) => jobsWithStatus(jobs, status).map(item => item.external_id)
+	assert.deepEqual(ids('OPENED'), ['c', 'a'])
+	assert.deepEqual(ids('APPLIED'), ['b'])
+	assert.deepEqual(ids('ARCHIVED'), [])
 })
 
 test('toOpenedJob: cuts a long title to what the table takes, without splitting an emoji', () => {
