@@ -56,7 +56,7 @@
 		"salaryNote": "Many jobs don't state a salary; this filter hides them.",
 		"provinceNote": "Remote jobs show too.",
 		"summary": "{count, plural, one {Showing # job} other {Showing # jobs}}",
-		"summaryOfTotal": "Showing {count, number} of {total, plural, one {# job} other {# jobs}}",
+		"summaryOfTotal": "Showing {count, number} of <strong>{total, plural, one {# job} other {# jobs}}</strong>",
 		"scrollForMore": "scroll for more",
 		"openTo": "Open to {places}{more, plural, =0 {} other { +#}}",
 		"openToWorld": "Open to anywhere",

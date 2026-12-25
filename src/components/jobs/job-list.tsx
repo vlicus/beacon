@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import Render from '@components/render'
@@ -101,11 +101,15 @@ export function JobList(context: Props) {
 	if (isFetchingNextPage) moreLabel = t('loadingMore')
 	else if (isFetchNextPageError) moreLabel = t('retryMore')
 
-	let summary = t('summary', { count: visible.length })
+	let summary: ReactNode = t('summary', { count: visible.length })
 	if (count.data) {
 		// The count and the pages are cached apart, so a scraper run between them can leave the count behind.
 		// Only the tracked jobs loaded so far are taken off the total: the server does not know the others.
-		summary = t('summaryOfTotal', { count: visible.length, total: Math.max(count.data.total, jobs.length) - hiddenCount })
+		summary = t.rich('summaryOfTotal', {
+			count: visible.length,
+			total: Math.max(count.data.total, jobs.length) - hiddenCount,
+			strong: chunks => <strong className='font-semibold text-foreground'>{chunks}</strong>
+		})
 	}
 
 	return (
