@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl'
 import { renderToStaticMarkup } from 'react-dom/server'
 import es from '../../../messages/es.json'
 import { BoardTabs } from '@components/tracking/board-tabs'
+import { LocalBackup } from '@components/tracking/local-backup'
 import { TrackedRow } from '@components/tracking/tracked-row'
 import type { TrackingStatus } from '@lib/schemas/tracking'
 
@@ -51,6 +52,11 @@ test('tabs: four links, the current one marked, and a count on the three of the 
 	const names = [...html.matchAll(/<a\b[^>]*>(.*?)<\/a>/g)].map(match => match[1].replace(/<[^>]*>/g, ''))
 	assert.deepEqual(names, ['Ofertas', 'Seguimiento 3', 'Aplicadas 99+', 'Archivadas 7'])
 	assert.match(html, /^<nav/)
+})
+
+test('backup: its button is there before the browser knows the jobs, with its whole name', () => {
+	const html = render(<LocalBackup />)
+	assert.equal(html.match(/<button\b.*?<\/button>/)?.[0].replace(/<[^>]*>/g, ''), 'Copia de todo')
 })
 
 test('row: each status shows every step it allows as a button, and never its own', () => {

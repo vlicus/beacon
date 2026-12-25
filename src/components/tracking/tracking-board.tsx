@@ -7,7 +7,6 @@ import { useSearchParams } from 'next/navigation'
 import Render from '@components/render'
 import { JobListSkeleton } from '@components/jobs/job-list'
 import { AccountActions } from '@components/tracking/account-actions'
-import { LocalBackup } from '@components/tracking/local-backup'
 import { TrackedRow } from '@components/tracking/tracked-row'
 import { Alert } from '@components/ui/alert'
 import { Button } from '@components/ui/button'
@@ -68,14 +67,9 @@ function Board(context: Props) {
 			<Render.If value={isReady}>
 				<div className='grid gap-10'>
 					<TrackedJobs view={view} tracking={tracking} />
-					<Render value={ACCOUNTS}>
-						<Render.If>
-							<AccountActions email={tracking.email} signOut={tracking.signOut} deleteAccount={tracking.deleteAccount} />
-						</Render.If>
-						<Render.Else>
-							<LocalBackup jobs={tracking.jobs} failed={tracking.failed} />
-						</Render.Else>
-					</Render>
+					<Render.If value={ACCOUNTS}>
+						<AccountActions email={tracking.email} signOut={tracking.signOut} deleteAccount={tracking.deleteAccount} />
+					</Render.If>
 				</div>
 			</Render.If>
 		</>
