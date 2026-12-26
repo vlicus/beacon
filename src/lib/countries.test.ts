@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { countryOptions, homeCountry, LATIN_AMERICA } from '@lib/countries'
 
@@ -27,4 +28,12 @@ test('countryOptions: Spain and the 18 countries, all in the order of their name
 	assert.deepEqual(labels, labels.toSorted((a, b) => a.localeCompare(b, 'es')))
 	assert.ok(labels.includes('México'))
 	assert.ok(labels.includes('República Dominicana'))
+})
+
+test('refresh_job_index covers Spain and every Latin American country', () => {
+	// Its newest version. A country missing there would show an empty list.
+	const folder = 'supabase/migrations'
+	const versions = readdirSync(folder).sort().map(name => readFileSync(`${folder}/${name}`, 'utf8')).filter(sql => sql.includes('function public.refresh_job_index()'))
+	const list = versions.at(-1)?.match(/unnest\(array\[([^\]]+)\]\) as c\(code\)/)?.[1] ?? ''
+	assert.deepEqual([...list.matchAll(/'([A-Z]{2})'/g)].map(match => match[1]), ['ES', ...LATIN_AMERICA])
 })
