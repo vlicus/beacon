@@ -20,7 +20,7 @@ export const CACHE_CONTROL = 'public, s-maxage=300, stale-while-revalidate=86400
 // Explicit columns: `search` (a tsvector) is large and not in JobSchema.
 const JOB_COLUMNS = Object.keys(JobSchema.shape).join(',')
 
-/** search_jobs's filter arguments. The list and its count both build them here, so the two always agree. */
+/** The filter arguments of search_jobs and count_jobs, built in one place so the list and its count always agree. */
 function filterArgs({ q, tech, level, mode, province, since, salary, source, country }: JobFilters, now: Date) {
 	let publishedSince: string | null = null
 	if (since) publishedSince = new Date(now.getTime() - SINCE_DAYS[since] * DAY_MS).toISOString()
@@ -82,18 +82,11 @@ export async function queryJobs(db: SupabaseClient, filters: JobsQuery, now = ne
 	}
 }
 
-/**
- * How many jobs the filters match, counted by the database without sending them. A null page_limit is
- * SQL's LIMIT ALL, and PostgREST counts every row the function returns before its own limit of one.
- */
+/** How many jobs the filters match, counted by the database without reading them. */
 export async function countJobs(db: SupabaseClient, filters: JobFilters, now = new Date()): Promise<JobsCount> {
-	// A POST, not `head: true`: that sends the arguments in the URL, where a null arrives as the text "null".
-	const { count, error } = await db
-		.rpc('search_jobs', { ...filterArgs(filters, now), page_offset: 0, page_limit: null }, { count: 'exact' })
-		.select('id')
-		.limit(1)
+	const { data, error } = await db.rpc('count_jobs', filterArgs(filters, now))
 	if (error) throw new Error(`jobs count failed: ${error.message}`)
-	return { total: z.number().int().min(0).parse(count) }
+	return { total: z.number().int().min(0).parse(data) }
 }
 
 /** The newest run of each source. 50 rows cover almost 3 days of two runs a day of the 9 sources. */

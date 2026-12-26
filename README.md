@@ -59,7 +59,7 @@ Supabase pg_cron, 06:23 and 18:23 UTC ──▶ GitHub Actions
   pnpm ingest ──▶ Himalayas API + the boards in `boards`, every source at once, each at its own pace
       │  finds technologies, work mode, provinces and level, converts salaries to EUR
       ▼
-Supabase Postgres: jobs, scraper_logs        then per-source cleanup, refresh_search_words()
+Supabase Postgres: jobs, scraper_logs        then per-source cleanup, refresh_job_index(), refresh_search_words()
       ▲
       │  read-only through RLS (publishable key)
 /api/jobs, /api/sources                      Next.js Route Handlers, cached by the CDN for 5 minutes

@@ -163,6 +163,15 @@ async function main() {
 
 	if (!quickSource && !(await cleanUp(outcomes.map(outcome => outcome.log)))) failed = true
 
+	// The searches read job_index: until it follows the jobs, the new ones are not listed.
+	const { error: indexError } = await db.rpc('refresh_job_index')
+	if (indexError) {
+		console.error(`refresh_job_index failed: ${indexError.message}`)
+		failed = true
+	} else {
+		console.log('refresh_job_index: done')
+	}
+
 	// The word list behind the search's spelling corrections follows the jobs.
 	const { error } = await db.rpc('refresh_search_words')
 	if (error) {

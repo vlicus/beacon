@@ -152,8 +152,8 @@ test('queryJobs rejects a row that breaks JobSchema instead of passing it on', a
 	await assert.rejects(queryJobs(db, JobsQuerySchema.parse({})))
 })
 
-test('countJobs sends the list filters without a limit, and returns the total PostgREST counted', async () => {
-	const { db, calls } = routedDb(() => Response.json([{ id: job(1).id }], { headers: { 'Content-Range': '0-0/273' } }))
+test("countJobs sends the list's filters to count_jobs, and returns its total", async () => {
+	const { db, calls } = routedDb(() => 273)
 	const now = new Date('2026-12-15T12:00:00Z')
 	const result = await countJobs(
 		db,
@@ -161,7 +161,7 @@ test('countJobs sends the list filters without a limit, and returns the total Po
 		now
 	)
 
-	assert.equal(calls[0].path, SEARCH)
+	assert.equal(calls[0].path, '/rest/v1/rpc/count_jobs')
 	assert.deepEqual(calls[0].body, {
 		query: 'react dev',
 		tech_ids: ['react'],
@@ -171,10 +171,7 @@ test('countJobs sends the list filters without a limit, and returns the total Po
 		published_since: '2026-12-08T12:00:00.000Z',
 		min_salary_eur: 50000,
 		source_id: 'himalayas',
-		country_code: 'ES',
-		page_offset: 0,
-		// SQL's LIMIT ALL: every match, not one page.
-		page_limit: null
+		country_code: 'ES'
 	})
 	assert.deepEqual(result, { total: 273 })
 })
