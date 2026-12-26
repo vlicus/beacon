@@ -17,11 +17,11 @@ export const EXCERPT_LENGTH = 500
 // The boards run alongside Himalayas, which takes just over an hour of ingest.yml's 120 min: 20 min per system ends them well before it.
 const TIME_LIMIT_MS = 20 * 60 * 1000
 
-type JobContext = { ats: AtsId; board: ActiveBoard; job: BoardJob; assessment: Assessment; seenAt: string }
+type JobContext = { ats: AtsId; board: ActiveBoard; job: BoardJob; assessment: Assessment }
 
 /** An eligible board job in JobInput's shape. */
 export function toJobInput(context: JobContext): JobInput {
-	const { ats, board, job, assessment, seenAt } = context
+	const { ats, board, job, assessment } = context
 	const company = companyOf(board, job)
 	let description = assessment.description
 	if (board.excerpt_only) description = excerpt(description)
@@ -45,7 +45,7 @@ export function toJobInput(context: JobContext): JobInput {
 		levels: levelsOf(job.title),
 		work_mode: assessment.workMode,
 		...normalizeSalary(salary?.min ?? null, salary?.max ?? null, salary?.currency ?? null, salary?.period ?? null),
-		published_at: job.publishedAt ?? seenAt
+		published_at: job.publishedAt
 	}
 }
 
@@ -82,7 +82,6 @@ type ReadDeps = {
 	ats: AtsId
 	reader: BoardReader
 	client: BoardClient
-	seenAt: string
 	/** No board is started after it; the ones left count as failed. */
 	deadline: number
 }
@@ -92,7 +91,7 @@ type ReadDeps = {
  * only the jobs eligible by the list ask for their detail, one request each.
  */
 async function readBoard(board: ActiveBoard, deps: ReadDeps) {
-	const { ats, reader, client, seenAt } = deps
+	const { ats, reader, client } = deps
 	const jobs: JobInput[] = []
 	for (const listed of await reader.listJobs(board.slug, client, { descriptions: true })) {
 		let job = listed
@@ -110,7 +109,7 @@ async function readBoard(board: ActiveBoard, deps: ReadDeps) {
 			assessment = assessJob(job)
 			if (!assessment) continue
 		}
-		jobs.push(toJobInput({ ats, board, job, assessment, seenAt }))
+		jobs.push(toJobInput({ ats, board, job, assessment }))
 	}
 	return jobs
 }
@@ -156,7 +155,6 @@ export function atsSource(ats: AtsId): Source {
 					ats,
 					reader: READERS[ats],
 					client: createBoardClient({ fetch, sleep }),
-					seenAt: new Date().toISOString(),
 					deadline: Date.now() + TIME_LIMIT_MS
 				}
 			)

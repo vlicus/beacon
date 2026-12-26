@@ -56,7 +56,8 @@ export const JobInputSchema = z.object({
 		.nullable(),
 	/** The top of the range in EUR per year, only for the salary filter. */
 	salary_eur: yearlyAmount,
-	published_at: z.iso.datetime({ offset: true })
+	/** Null when the source gives no date: save_jobs then uses the day Beacon first saw the job. */
+	published_at: z.iso.datetime({ offset: true }).nullable()
 })
 
 /** A row as /api/jobs reads it. */
@@ -66,6 +67,7 @@ export const JobSchema = JobInputSchema.omit({ match_key: true }).extend({
 	// next ingest rewrites the rows.
 	technologies: z.array(z.string()),
 	id: z.uuid(),
+	published_at: z.iso.datetime({ offset: true }),
 	first_seen_at: z.iso.datetime({ offset: true }),
 	last_seen_at: z.iso.datetime({ offset: true })
 })

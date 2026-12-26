@@ -11,8 +11,6 @@ import { READERS } from '@scraper/ats/index'
 import { PartialFetchError, prepare, type ActiveBoard } from '@scraper/ingest'
 import { EXCERPT_LENGTH, readBoards, toJobInput } from '@scraper/sources/ats'
 
-const SEEN_AT = '2026-12-19T06:00:00.000Z'
-
 function job(overrides: Partial<BoardJob> = {}): BoardJob {
 	return {
 		id: '1',
@@ -33,10 +31,10 @@ function activeBoard(overrides: Partial<ActiveBoard> = {}): ActiveBoard {
 }
 
 /** A job as the ingest stores it: assessed, converted and checked against the schema. */
-function convert(boardJob: BoardJob, board = activeBoard(), seenAt = SEEN_AT) {
+function convert(boardJob: BoardJob, board = activeBoard()) {
 	const assessment = assessJob(boardJob)
 	assert.ok(assessment, 'the job should be eligible')
-	return JobInputSchema.parse(toJobInput({ ats: 'ashby', board, job: boardJob, assessment, seenAt }))
+	return JobInputSchema.parse(toJobInput({ ats: 'ashby', board, job: boardJob, assessment }))
 }
 
 test('ats: a hybrid job in Madrid keeps its place, mode, province and country', () => {
@@ -77,8 +75,8 @@ test('ats: a salary range becomes yearly amounts in its currency', () => {
 	assert.equal(convert(job({ salary: null })).salary_min, null)
 })
 
-test('ats: a job without a date takes the run time', () => {
-	assert.equal(convert(job({ publishedAt: null }), activeBoard(), SEEN_AT).published_at, SEEN_AT)
+test('ats: a job without a date says so, and save_jobs dates it', () => {
+	assert.equal(convert(job({ publishedAt: null })).published_at, null)
 })
 
 test('ats: assessJob turns down a title that is not tech, or a place not open to Spain', () => {
@@ -92,7 +90,7 @@ const ASHBY_LINEAR = ashbyUrl('linear')
 const SR_POSTINGS = 'https://api.smartrecruiters.com/v1/companies/Inetum2/postings'
 const SR_PAGE = `${SR_POSTINGS}?limit=100&offset=0`
 
-const deps = (ats: AtsId, bodies: Record<string, string>) => ({ ats, reader: READERS[ats], client: fakeClient(bodies), seenAt: SEEN_AT, deadline: Infinity })
+const deps = (ats: AtsId, bodies: Record<string, string>) => ({ ats, reader: READERS[ats], client: fakeClient(bodies), deadline: Infinity })
 
 test('ats: reads each board and keeps only its eligible jobs', async () => {
 	// Linear's fixture: two eligible jobs (remote in Europe), two that are not, and one unlisted copy.
