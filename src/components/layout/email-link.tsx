@@ -21,13 +21,6 @@ export function EmailLink(context: Props) {
 	const t = useTranslations('Footer')
 	const [copy, setCopy] = useState<CopyState>('IDLE')
 
-	// Back to the copy icon after a moment, so the next click shows its own result.
-	// useEffect(() => {
-	// 	if (copy === 'IDLE') return
-	// 	const timer = setTimeout(() => setCopy('IDLE'), 2000)
-	// 	return () => clearTimeout(timer)
-	// }, [copy])
-
 	async function copyEmail() {
 		try {
 			await navigator.clipboard.writeText(CONTACT.email)
