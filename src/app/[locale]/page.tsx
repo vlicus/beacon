@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
-import { io } from 'next/cache'
+import { cacheLife, io } from 'next/cache'
 import { Suspense } from 'react'
 import { dehydrate, QueryClient } from '@tanstack/react-query'
 import { getTranslations } from 'next-intl/server'
 import { JobBoard } from '@components/jobs/job-board'
 import { JobBoardSkeleton } from '@components/jobs/job-board-skeleton'
 import { TrackingTabs } from '@components/tracking/board-tabs'
+import { JobsQuerySchema, type JobFilters, type JobsQuery } from '@lib/schemas/jobs-query'
 import { queryJobs } from '@lib/server/jobs'
 import { db } from '@lib/server/supabase'
 import Jobs from '@models/jobs'
@@ -28,6 +29,24 @@ function toURLSearchParams(searchParams: SearchParams) {
 	return params
 }
 
+/**
+ * A country's first page without filters, the one most visits open. The jobs change twice a day, and the database
+ * can take seconds after a quiet while: a copy up to a day old shows at once while a new one loads behind it.
+ * Remote, because an instance's own memory rarely lasts from one visit to the next on Vercel.
+ */
+async function cachedFirstPage(country: JobFilters['country']) {
+	'use cache: remote'
+	cacheLife('hours')
+	return queryJobs(db, JobsQuerySchema.parse({ country }))
+}
+
+/** Filtered searches go to the database: they have too many combinations for a copy to be used twice. */
+function firstPage(query: JobsQuery) {
+	const filtered = Jobs.toQuery({ ...query, country: undefined, page: undefined }) !== ''
+	if (filtered) return queryJobs(db, query)
+	return cachedFirstPage(query.country)
+}
+
 type Props = { searchParams: Promise<SearchParams> }
 
 /** The board with its first page of jobs fetched here, so the jobs are in the HTML that people and search engines get. */
@@ -43,7 +62,7 @@ async function ServerJobBoard(context: Props) {
 		// The browser's options, but reading the database directly instead of calling /api/jobs.
 		await queryClient.infiniteQuery({
 			...Jobs.queryOptions(filters),
-			queryFn: ({ pageParam }) => queryJobs(db, { ...filters, page: pageParam })
+			queryFn: ({ pageParam }) => firstPage({ ...filters, page: pageParam })
 		})
 	} catch (error) {
 		// Nothing is cached, so the browser fetches the page itself and shows its own error if that fails too.

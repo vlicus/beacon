@@ -11,8 +11,11 @@ export const PAGE_SIZE = 20
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-/** For both routes. The CDN keys on the full URL, so each filter and page combination is cached on its own. */
-export const CACHE_CONTROL = 'public, s-maxage=300, stale-while-revalidate=3600'
+/**
+ * For both routes. The CDN keys on the full URL, so each filter and page combination is cached on its own. For a day
+ * it answers with an old copy while it asks for a new one, like the home page's cacheLife('hours').
+ */
+export const CACHE_CONTROL = 'public, s-maxage=300, stale-while-revalidate=86400'
 
 // Explicit columns: `search` (a tsvector) is large and not in JobSchema.
 const JOB_COLUMNS = Object.keys(JobSchema.shape).join(',')
