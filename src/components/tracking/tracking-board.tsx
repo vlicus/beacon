@@ -16,9 +16,10 @@ import { useTracking, type Tracking } from '@hooks/use-tracking'
 import { Link } from '@i18n/navigation'
 import { ACCOUNTS } from '@lib/accounts'
 import getQueryClient from '@lib/query-client'
+import { closeToast, showToast } from '@lib/toasts'
 import { jobsWithStatus, keyOf } from '@lib/tracking'
 
-import type { TrackingStatus } from '@lib/schemas/tracking'
+import type { TrackedJob, TrackingStatus } from '@lib/schemas/tracking'
 
 /** Each page's h1, which takes the focus when a row goes. Three ids: Next keeps the page just left in the DOM. */
 const TITLES: Record<TrackingStatus, string> = { OPENED: 'opened-title', APPLIED: 'applied-title', ARCHIVED: 'archived-title' }
@@ -112,7 +113,7 @@ function SignIn() {
 
 function TrackedJobs(context: Props & { tracking: Tracking }) {
 	const { view } = context
-	const { jobs, failed, setStatus, remove } = context.tracking
+	const { jobs, failed, setStatus, remove, restore } = context.tracking
 	const t = useTranslations('Tracking')
 	// Only the browser renders this, once the jobs are in.
 	const now = useNow({ updateInterval: 60_000 })
@@ -127,6 +128,23 @@ function TrackedJobs(context: Props & { tracking: Tracking }) {
 		isLeaving.current = false
 		document.getElementById(TITLES[view])?.focus({ preventScroll: true })
 	}, [jobs, view])
+
+	/** Says where the job went, and offers to bring it back as it was. */
+	function announce(title: string, job: TrackedJob) {
+		showToast({
+			title,
+			description: job.title,
+			actionProps: {
+				children: t('undo'),
+				onClick: () => {
+					restore(job)
+					closeToast()
+					// The button goes with the toast. If the reader is on another page by now, this title is hidden and nothing happens.
+					document.getElementById(TITLES[view])?.focus({ preventScroll: true })
+				}
+			}
+		})
+	}
 
 	return (
 		<div className='grid gap-8'>
@@ -146,10 +164,12 @@ function TrackedJobs(context: Props & { tracking: Tracking }) {
 									onStatus={next => {
 										isLeaving.current = true
 										setStatus(job, next)
+										announce(t(`moved.${next}`), job)
 									}}
 									onRemove={() => {
 										isLeaving.current = true
 										remove(job)
+										announce(t('removed'), job)
 									}}
 								/>
 							</li>

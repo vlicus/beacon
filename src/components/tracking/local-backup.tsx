@@ -8,19 +8,18 @@ import Icon from '@components/ui/icon'
 import { Popover } from '@components/ui/popover'
 import { restoreTracked, useLocalTracking } from '@hooks/use-local-tracking'
 import { ACCOUNTS } from '@lib/accounts'
+import { showToast } from '@lib/toasts'
 import { jobsWithStatus, readBackup } from '@lib/tracking'
 
 /** localStorage holds about 5 MB, so a larger file is not a backup: do not load a video into memory to find out. */
 const MAX_BYTES = 10_000_000
 
-type Restored = { added: number; updated: number; unreadable: number }
-
 /** Without accounts the tracking lives in this browser only: a file to keep it safe, or to take it to another device. */
 export function LocalBackup() {
-	const { jobs, failed } = useLocalTracking()
+	const { jobs } = useLocalTracking()
 	const t = useTranslations('Tracking')
 	const fileInput = useRef<HTMLInputElement>(null)
-	const [restored, setRestored] = useState<Restored>()
+	const [open, setOpen] = useState(false)
 	const [invalid, setInvalid] = useState(false)
 
 	function download() {
@@ -39,7 +38,7 @@ export function LocalBackup() {
 		const file = input.files?.[0]
 		if (!file) return
 
-		reset()
+		setInvalid(false)
 		let backup
 		// A file can vanish or be denied between the pick and the read.
 		if (file.size <= MAX_BYTES) backup = readBackup(await file.text().catch(() => ''))
@@ -50,7 +49,15 @@ export function LocalBackup() {
 			setInvalid(true)
 			return
 		}
-		setRestored({ ...restoreTracked(backup.jobs), unreadable: backup.unreadable })
+		const { added, updated } = restoreTracked(backup.jobs)
+		let title = t('backupRestored', { added, updated })
+		if (added === 0 && updated === 0) title = t('backupNothingNew')
+
+		// Some jobs are missing: that stays until the reader closes it.
+		if (backup.unreadable > 0) showToast({ title, description: t('backupUnreadable', { count: backup.unreadable }), timeout: 0 })
+		else showToast({ title })
+		// It covers the jobs just restored.
+		setOpen(false)
 	}
 
 	const counts = {
@@ -59,21 +66,14 @@ export function LocalBackup() {
 		archived: jobsWithStatus(jobs, 'ARCHIVED').length
 	}
 
-	let summary
-	if (restored) summary = t('backupRestored', { added: restored.added, updated: restored.updated })
-	if (restored?.added === 0 && restored.updated === 0) summary = t('backupNothingNew')
-
-	function reset() {
-		setRestored(undefined)
-		setInvalid(false)
-	}
-
 	if (ACCOUNTS) return null
 	return (
 		<Popover
-			onOpenChange={open => {
-				// The result of the last time is old news.
-				if (open) reset()
+			open={open}
+			onOpenChange={next => {
+				setOpen(next)
+				// The error of the last time is old news.
+				if (next) setInvalid(false)
 			}}>
 			<Popover.Trigger render={<Button variant='outline' className='border-input' />}>
 				<Icon icon='lucide:download' aria-hidden />
@@ -103,22 +103,12 @@ export function LocalBackup() {
 							<Icon icon='lucide:upload' aria-hidden />
 							{t('backupRestore')}
 						</Button>
-						{/* Inside the panel: a click on it from outside would close the panel, and the result with it. */}
+						{/* Inside the panel: a click on it from outside would close the panel, and the error with it. */}
 						<input ref={fileInput} type='file' accept='.json,application/json' hidden onChange={restore} />
 					</div>
 					<div role='status' className='text-pretty not-empty:mt-3'>
 						<Render.If value={invalid}>
 							<p className='text-destructive'>{t('backupInvalid')}</p>
-						</Render.If>
-						{/* The board says it too, but this panel can cover it. */}
-						<Render.If value={failed && restored}>
-							<p className='text-destructive'>{t('localFailed')}</p>
-						</Render.If>
-						<Render.If value={!failed && summary}>
-							<p>{summary}</p>
-						</Render.If>
-						<Render.If value={restored?.unreadable}>
-							<p>{t('backupUnreadable', { count: restored?.unreadable ?? 0 })}</p>
 						</Render.If>
 					</div>
 				</div>

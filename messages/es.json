@@ -208,7 +208,19 @@
 			"ARCHIVED": "Las que has apartado"
 		}
 	},
+	"Toasts": {
+		"label": "Avisos",
+		"close": "Cerrar aviso"
+	},
 	"Tracking": {
+		"saved": "Guardada en Seguimiento",
+		"moved": {
+			"OPENED": "Oferta movida a Seguimiento",
+			"APPLIED": "Oferta movida a Aplicadas",
+			"ARCHIVED": "Oferta movida a Archivadas"
+		},
+		"removed": "Oferta quitada del seguimiento",
+		"undo": "Deshacer",
 		"metaTitle": "Seguimiento de tus ofertas",
 		"metaDescription": "Las ofertas que has abierto desde Beacon y a las que aún no has aplicado.",
 		"titles": {

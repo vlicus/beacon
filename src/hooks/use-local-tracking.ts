@@ -2,11 +2,11 @@
 
 import { useMemo, useSyncExternalStore } from 'react'
 import { createStore } from '@lib/browser-store'
-import { keyOf, mergeTracked, parseTracked, toOpenedJob, trackJob } from '@lib/tracking'
+import { keyOf, mergeTracked, parseTracked, putTracked, toOpenedJob, trackJob } from '@lib/tracking'
 
 import type { Tracking } from '@hooks/use-tracking'
 import type { Job } from '@lib/schemas/job'
-import type { TrackedJob, TrackingStatus } from '@lib/schemas/tracking'
+import type { TrackedJob, TrackedKey, TrackingStatus } from '@lib/schemas/tracking'
 
 // shortcut: no limit on the number of jobs, about 10,000 fit in localStorage. Move to IndexedDB if someone gets there.
 const store = createStore('beacon:tracked', parseTracked)
@@ -40,8 +40,12 @@ export function useLocalTracking(): Tracking {
 		)
 	}
 
-	async function remove(job: TrackedJob) {
+	async function remove(job: TrackedKey) {
 		store.set(store.get().filter(item => keyOf(item) !== keyOf(job)))
+	}
+
+	async function restore(job: TrackedJob) {
+		store.set(putTracked(store.get(), job))
 	}
 
 	return {
@@ -57,6 +61,7 @@ export function useLocalTracking(): Tracking {
 		open,
 		setStatus,
 		remove,
+		restore,
 		signOut: nothing,
 		deleteAccount: nothing
 	}

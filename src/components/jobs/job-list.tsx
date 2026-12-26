@@ -11,14 +11,19 @@ import { Skeleton } from '@components/ui/skeleton'
 import { Link } from '@i18n/navigation'
 import { useHiddenJobs } from '@hooks/use-hidden-jobs'
 import { useTracking } from '@hooks/use-tracking'
+import { ACCOUNTS } from '@lib/accounts'
+import { closeToast, showToast } from '@lib/toasts'
 import { keyOf, visibleJobs } from '@lib/tracking'
 import Jobs, { type JobFilters } from '@models/jobs'
+
+import type { Job } from '@lib/schemas/job'
 
 type Props = { filters: JobFilters; now: Date }
 
 export function JobList(context: Props) {
 	const { filters, now } = context
 	const t = useTranslations('Jobs')
+	const tTracking = useTranslations('Tracking')
 	const sentinel = useRef<HTMLDivElement>(null)
 	// A new filters object is a new key: the list starts again from page 1.
 	const query = useInfiniteQuery(Jobs.queryOptions(filters))
@@ -42,6 +47,24 @@ export function JobList(context: Props) {
 		return () => observer.disconnect()
 		// tracking.isPending: the sentinel is only there once the tracking has loaded.
 	}, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage, tracking.isPending])
+
+	function openJob(job: Job) {
+		tracking.open(job)
+		// Already there, or, with the accounts on, only marked until the reader signs in.
+		if (tracking.tracked.has(keyOf(job)) || (ACCOUNTS && !tracking.signedIn)) return
+		// Its time stops while the reader is in the job's tab, so it is still here when they come back.
+		showToast({
+			title: tTracking('saved'),
+			description: job.title,
+			actionProps: {
+				children: tTracking('undo'),
+				onClick: () => {
+					tracking.remove(job)
+					closeToast()
+				}
+			}
+		})
+	}
 
 	// With an account, the tracked jobs are left out: showing them first would make the list jump.
 	if (query.isPending || tracking.isPending) return <JobListSkeleton board />
@@ -121,7 +144,7 @@ export function JobList(context: Props) {
 			<ul className='divide-y border-y'>
 				{visible.map(job => (
 					<li key={job.id}>
-						<JobCard job={job} now={now} selectedTechs={filters.tech} country={filters.country} opened={tracking.marked.has(keyOf(job))} onOpen={tracking.open} />
+						<JobCard job={job} now={now} selectedTechs={filters.tech} country={filters.country} opened={tracking.marked.has(keyOf(job))} onOpen={openJob} />
 					</li>
 				))}
 			</ul>

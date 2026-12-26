@@ -6,6 +6,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import { SiteHeader } from '@components/layout/site-header'
 import { ThemeProvider } from '@components/theme-provider'
+import { Toaster } from '@components/toaster'
 import { routing } from '@i18n/routing'
 import { SITE_URL } from '@lib/site'
 import cn from '@utils/cn'
@@ -52,6 +53,7 @@ export default async function LocaleLayout(context: LayoutProps<'/[locale]'>) {
 					<NextIntlClientProvider>
 						<SiteHeader />
 						{children}
+						<Toaster />
 					</NextIntlClientProvider>
 				</ThemeProvider>
 				<Analytics />

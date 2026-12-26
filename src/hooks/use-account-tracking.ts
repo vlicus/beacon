@@ -4,11 +4,12 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { FetchError } from 'ofetch'
 import { createStore } from '@lib/browser-store'
-import { addMark, keyOf, parseMarks, SESSION_COOKIE, toOpenedJob, trackJob } from '@lib/tracking'
+import { closeToast } from '@lib/toasts'
+import { addMark, keyOf, parseMarks, putTracked, SESSION_COOKIE, toOpenedJob, trackJob } from '@lib/tracking'
 import Tracking from '@models/tracking'
 
 import type { Job } from '@lib/schemas/job'
-import type { OpenedJob, TrackedJob, TrackingResponse, TrackingStatus } from '@lib/schemas/tracking'
+import type { OpenedJob, TrackedJob, TrackedKey, TrackingResponse, TrackingStatus } from '@lib/schemas/tracking'
 
 /** The jobs opened without an account, and those an account could not save yet. */
 const marks = createStore('beacon:opened', parseMarks)
@@ -107,16 +108,22 @@ export function useAccountTracking() {
 	}
 
 	/** Shows the change at once, and takes back only that job's if the server refuses it. */
-	async function save(job: TrackedJob, update: (jobs: TrackedJob[]) => TrackedJob[], send: () => Promise<unknown>) {
+	async function save(job: TrackedKey, update: (jobs: TrackedJob[]) => TrackedJob[], send: () => Promise<unknown>) {
 		setFailed(false)
 		// An answer on its way would bring the old status back.
 		await queryClient.cancelQueries({ queryKey })
+		const before = queryClient.getQueryData(queryKey)?.jobs.find(item => keyOf(item) === keyOf(job))
 		change(update)
 		try {
 			await send()
 		} catch (error) {
 			if (isSignedOut(error)) return forget()
-			change(current => [...current.filter(item => keyOf(item) !== keyOf(job)), job])
+			change(current => {
+				if (before) return putTracked(current, before)
+				return current.filter(item => keyOf(item) !== keyOf(job))
+			})
+			// It says the change was made.
+			closeToast()
 			setFailed(true)
 		}
 	}
@@ -134,11 +141,25 @@ export function useAccountTracking() {
 		)
 	}
 
-	function remove(job: TrackedJob) {
+	function remove(job: TrackedKey) {
 		return save(
 			job,
 			current => current.filter(item => keyOf(item) !== keyOf(job)),
 			() => Tracking.remove(job)
+		)
+	}
+
+	/** Takes back a change: the job as it was, also if it was removed. */
+	function restore(job: TrackedJob) {
+		return save(
+			job,
+			current => putTracked(current, job),
+			async () => {
+				// Does nothing if the account still has the job.
+				const { source, external_id, title, company, url, created_at } = job
+				await Tracking.add([{ source, external_id, title, company, url, opened_at: created_at }])
+				await Tracking.setStatus(job, job.status)
+			}
 		)
 	}
 
@@ -172,6 +193,7 @@ export function useAccountTracking() {
 		open,
 		setStatus,
 		remove,
+		restore,
 		signOut,
 		deleteAccount
 	}

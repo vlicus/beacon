@@ -80,6 +80,11 @@ export function trackJob(jobs: TrackedJob[], { opened_at, ...copy }: OpenedJob):
 	return [...jobs, { ...copy, status: 'OPENED', created_at: opened_at, updated_at: opened_at }]
 }
 
+/** The list with the job exactly as given, whether it holds another version of it or none. */
+export function putTracked(jobs: TrackedJob[], job: TrackedJob): TrackedJob[] {
+	return [...jobs.filter(item => keyOf(item) !== keyOf(job)), job]
+}
+
 export function addMark(marks: OpenedJob[], mark: OpenedJob): OpenedJob[] {
 	if (marks.some(item => keyOf(item) === keyOf(mark))) return marks
 	const newestFirst = [...marks, mark].sort((a, b) => Date.parse(b.opened_at) - Date.parse(a.opened_at))

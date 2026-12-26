@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Job } from '@lib/schemas/job'
 import { OpenedJobSchema, type OpenedJob, type TrackedJob, type TrackingStatus } from '@lib/schemas/tracking'
-import { addMark, jobsWithStatus, keyOf, MARKS_MAX, mergeTracked, parseMarks, parseTracked, readBackup, toOpenedJob, trackJob, visibleJobs } from '@lib/tracking'
+import { addMark, jobsWithStatus, keyOf, MARKS_MAX, mergeTracked, parseMarks, parseTracked, putTracked, readBackup, toOpenedJob, trackJob, visibleJobs } from '@lib/tracking'
 
 const mark = (id: string, day = 1): OpenedJob => ({
 	source: 'himalayas',
@@ -59,6 +59,13 @@ test('trackJob: a new job starts as opened, and opening one again keeps its stat
 	assert.deepEqual(trackJob([], mark('a', 3)), [tracked('a', 'OPENED', 3)])
 	const jobs = [tracked('a', 'APPLIED', 1)]
 	assert.equal(trackJob(jobs, mark('a', 5)), jobs)
+})
+
+test('putTracked: undoing a change brings the job back as it was, moved or removed, and leaves the others', () => {
+	const other = tracked('b', 'ARCHIVED', 4)
+	const before = tracked('a', 'OPENED', 1)
+	assert.deepEqual(putTracked([tracked('a', 'APPLIED', 5), other], before), [other, before])
+	assert.deepEqual(putTracked([other], before), [other, before])
 })
 
 test('addMark: opening a job again keeps its first date', () => {

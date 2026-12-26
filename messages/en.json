@@ -208,7 +208,19 @@
 			"ARCHIVED": "The ones you put aside"
 		}
 	},
+	"Toasts": {
+		"label": "Notifications",
+		"close": "Close notification"
+	},
 	"Tracking": {
+		"saved": "Saved to Tracking",
+		"moved": {
+			"OPENED": "Job moved to Tracking",
+			"APPLIED": "Job moved to Applied",
+			"ARCHIVED": "Job moved to Archived"
+		},
+		"removed": "Job removed from your tracking",
+		"undo": "Undo",
 		"metaTitle": "Track your jobs",
 		"metaDescription": "The jobs you opened from Beacon and have not applied to yet.",
 		"titles": {
