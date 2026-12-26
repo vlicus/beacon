@@ -73,6 +73,7 @@
 		"uncategorizedHint": "{source} no le ha puesto ninguna categoría a esta oferta (como {categories}). La mostramos por si es de tecnología.",
 		"via": "vía <link>{source}</link>",
 		"newTab": "(se abre en una pestaña nueva)",
+		"published": "Publicada {time}",
 		"workModeLabel": "Modalidad",
 		"workModeUnknown": "Modalidad sin indicar",
 		"workModeUnknownHint": "La oferta no dice si es remota, híbrida o presencial: revísala antes de aplicar.",
@@ -86,6 +87,10 @@
 		"moreCities": "{count, plural, one {y # lugar más} other {y # lugares más}}",
 		"categoriesLabel": "Categorías",
 		"openJob": "Ver la oferta en {source}",
+		"share": "Compartir",
+		"shareText": "{title} en {company}\n{url}\n\nEncontrada en Beacon, buscador gratuito de ofertas tech: {site}",
+		"shareCopied": "Oferta copiada. Pégala donde quieras.",
+		"shareFailed": "No se pudo compartir ni copiar la oferta",
 		"close": "Cerrar",
 		"loading": "Cargando ofertas…",
 		"loadMore": "Cargar más ofertas",
@@ -102,6 +107,17 @@
 		"opened": "Abierta",
 		"allTrackedTitle": "Ya tienes estas ofertas en Seguimiento",
 		"allTrackedHint": "Prueba con otros filtros para ver más."
+	},
+	"NotFound": {
+		"title": "Aquí no hay nada",
+		"text": "Hemos buscado por todas partes y esta página no aparece. Las ofertas sí están en su sitio.",
+		"jobs": "Ver ofertas"
+	},
+	"ErrorPage": {
+		"title": "Algo ha fallado",
+		"text": "No hemos podido mostrar esta página. Suele arreglarse al volver a intentarlo.",
+		"retry": "Reintentar",
+		"jobs": "Ver ofertas"
 	},
 	"Sources": {
 		"label": "Estado de las fuentes",

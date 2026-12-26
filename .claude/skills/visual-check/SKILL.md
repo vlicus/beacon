@@ -22,7 +22,7 @@ Not every change needs all 16 cells. Cover what the change can affect:
 - **Copy**: both locales at 390 and 1440 px, to catch wrapping and overflow.
 - **A new component**: everything.
 
-The only breakpoint Beacon's own components use is `sm` (640 px). Below it, a job card's date drops under the title and the job Sheet takes the full width. `md` (768 px) only changes the input font size (shadcn's `md:text-sm`).
+The only breakpoint Beacon's own components use is `sm` (640 px). Below it, the job Sheet takes the full width. `md` (768 px) only changes the input font size (shadcn's `md:text-sm`).
 
 The search form keeps the search box on its own row. Below it the filters sit in two rows, each wrapping with `flex-wrap`, not at a breakpoint: where (País, Provincia, Modalidad; with a Latin American country the last two stay, disabled, at "Solo en España" and "Remoto") and what (Tecnologías, Nivel, Publicada, Salario). At 1440 px each is one line; at 820 px the salary select drops to a line of its own; below 640 px only the country stays in sight, next to a "Filtros" button that unfolds the rest, one per line.
 
@@ -39,6 +39,7 @@ The home page (`/[locale]`) shows data from Supabase, so `.env` needs `SUPABASE_
 | Empty | `/es?q=zzqqxx` |
 | Error | `page.route("**/api/jobs**", (r) => r.fulfill({ status: 502 }))`, then change a filter |
 | Job details | click a job title; wait about 300 ms for the Sheet's slide-in before a screenshot |
+| Not found | any address with no page, `/no-existe` |
 | Tour offer | clear `localStorage` `beacon:tour` and `beacon:tracked`, then `/` with no filter but the country |
 | Tour | `/?tour=1`, then Next for each of the five steps |
 

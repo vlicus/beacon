@@ -42,23 +42,7 @@ export function BeaconLogo(context: BeaconLogoProps) {
 					</defs>
 
 					<polygon points='60,41 94,26 94,58 60,43' fill={beamPaint} fillOpacity={beamOpacity} />
-					<path d='M40 31C36.5 34.5 34.5 38.2 34.5 42C34.5 45.8 36.5 49.5 40 53' stroke={paint} strokeWidth='3.5' strokeLinecap='round' />
-					<path d='M32 24C26.5 29.5 23.5 35.5 23.5 42C23.5 48.5 26.5 54.5 32 60' stroke={paint} strokeWidth='3.5' strokeLinecap='round' />
-					<path d='M88 30C91.5 33.8 93.5 37.8 93.5 42C93.5 46.2 91.5 50.2 88 54' stroke={paint} strokeWidth='3.5' strokeLinecap='round' />
-					<path d='M96 23C101.5 28.8 104.5 35.2 104.5 42C104.5 48.8 101.5 55.2 96 61' stroke={paint} strokeWidth='3.5' strokeLinecap='round' />
-					<path d='M36 102H84' stroke={paint} strokeWidth='5' strokeLinecap='round' />
-					<path
-						fillRule='evenodd'
-						clipRule='evenodd'
-						d='M49 56H71L77 102H65V92C65 89.2386 62.7614 87 60 87C57.2386 87 55 89.2386 55 92V102H43L49 56ZM52 67L68 62L70 76L50 82L52 67Z'
-						fill={paint}
-					/>
-					<path d='M58 73C58 71.8954 58.8954 71 60 71C61.1046 71 62 71.8954 62 73V76H58V73Z' fill={paint} />
-					<rect x='46' y='51' width='28' height='5' rx='2.5' fill={paint} />
-					<path d='M51 35H54V51H51V35ZM66 35H69V51H66V35Z' fill={paint} />
-					<path d='M48 35C48 28.3726 53.3726 23 60 23C66.6274 23 72 28.3726 72 35H48Z' fill={paint} />
-					<rect x='46' y='33' width='28' height='3' rx='1.5' fill={paint} />
-					<path d='M60 15V23' stroke={paint} strokeWidth='3.5' strokeLinecap='round' />
+					<Lighthouse paint={paint} />
 				</svg>
 			</span>
 
@@ -69,5 +53,31 @@ export function BeaconLogo(context: BeaconLogoProps) {
 				</span>
 			</RenderIf>
 		</div>
+	)
+}
+
+/** The logo's lighthouse and its signal, without the beam, in the logo's 120 × 120 box. The lost lighthouse is this same drawing. */
+export function Lighthouse(context: { paint: string }) {
+	const { paint } = context
+	return (
+		<>
+			<path d='M40 31C36.5 34.5 34.5 38.2 34.5 42C34.5 45.8 36.5 49.5 40 53' stroke={paint} strokeWidth='3.5' strokeLinecap='round' />
+			<path d='M32 24C26.5 29.5 23.5 35.5 23.5 42C23.5 48.5 26.5 54.5 32 60' stroke={paint} strokeWidth='3.5' strokeLinecap='round' />
+			<path d='M88 30C91.5 33.8 93.5 37.8 93.5 42C93.5 46.2 91.5 50.2 88 54' stroke={paint} strokeWidth='3.5' strokeLinecap='round' />
+			<path d='M96 23C101.5 28.8 104.5 35.2 104.5 42C104.5 48.8 101.5 55.2 96 61' stroke={paint} strokeWidth='3.5' strokeLinecap='round' />
+			<path d='M36 102H84' stroke={paint} strokeWidth='5' strokeLinecap='round' />
+			<path
+				fillRule='evenodd'
+				clipRule='evenodd'
+				d='M49 56H71L77 102H65V92C65 89.2386 62.7614 87 60 87C57.2386 87 55 89.2386 55 92V102H43L49 56ZM52 67L68 62L70 76L50 82L52 67Z'
+				fill={paint}
+			/>
+			<path d='M58 73C58 71.8954 58.8954 71 60 71C61.1046 71 62 71.8954 62 73V76H58V73Z' fill={paint} />
+			<rect x='46' y='51' width='28' height='5' rx='2.5' fill={paint} />
+			<path d='M51 35H54V51H51V35ZM66 35H69V51H66V35Z' fill={paint} />
+			<path d='M48 35C48 28.3726 53.3726 23 60 23C66.6274 23 72 28.3726 72 35H48Z' fill={paint} />
+			<rect x='46' y='33' width='28' height='3' rx='1.5' fill={paint} />
+			<path d='M60 15V23' stroke={paint} strokeWidth='3.5' strokeLinecap='round' />
+		</>
 	)
 }

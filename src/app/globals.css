@@ -163,6 +163,18 @@
     }
   }
 
+  /* The lost lighthouse (404 and error pages): the light crosses from one side to the other through the lamp, and the
+     eyes go with it. At rest it lights the right. */
+  .lost-beam {
+    transform-origin: 60px 43px;
+    animation: lost-search 6s ease-in-out infinite;
+  }
+
+  .lost-eyes {
+    transform: translateX(1px);
+    animation: lost-look 6s ease-in-out infinite;
+  }
+
   /* The header's bottom edge is the sea: a wave line in the border colour, drawn over the beam so the light meets the water.
      It starts under the lighthouse (the left edge of the header's max-w-5xl px-4 content) and runs to the right edge of the page. */
   .sea-line::after {
@@ -254,6 +266,31 @@
   }
 }
 
+/* A pause at each side, to look. */
+@keyframes lost-search {
+  0%,
+  20%,
+  100% {
+    transform: scaleX(1);
+  }
+  50%,
+  70% {
+    transform: scaleX(-1);
+  }
+}
+
+@keyframes lost-look {
+  0%,
+  20%,
+  100% {
+    transform: translateX(1px);
+  }
+  50%,
+  70% {
+    transform: translateX(-1px);
+  }
+}
+
 @keyframes beacon-flash {
   0%,
   19%,
@@ -301,9 +338,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* No sweep (the theme just switches) and a still beam in the header, pointing right, with no flash. */
+  /* No sweep (the theme just switches) and a still beam in the header and in the lost lighthouse, pointing right, with no flash. */
   .beacon-beam::before,
   .beacon-beam::after,
+  .lost-beam,
+  .lost-eyes,
   ::view-transition-new(root) {
     animation: none;
   }

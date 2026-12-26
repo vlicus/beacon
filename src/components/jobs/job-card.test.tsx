@@ -46,6 +46,10 @@ test('an opened job says so in words, not only with a colour', () => {
 	assert.doesNotMatch(render(false), OPENED)
 })
 
+test('the card says when the job was published, in words', () => {
+	assert.match(render(false), /<time dateTime="2026-01-01T00:00:00Z">Publicada hace 1 semana<\/time>/)
+})
+
 test('the source link is the same in both', () => {
 	const link = (html: string) => html.match(/<a [^>]*href="https:\/\/jobs\.test\/a".*?<\/a>/)?.[0]
 	assert.ok(link(render(true)))

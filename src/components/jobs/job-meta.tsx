@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import Render from '@components/render'
 import Badge from '@components/ui/badge'
@@ -11,15 +11,15 @@ import { SOURCES } from '@lib/sources'
 import cn from '@utils/cn'
 import type { LatinAmericaId } from '@lib/countries'
 import type { Job } from '@lib/schemas/job'
-type Props = { job: Job; selectedTechs: string[]; country?: LatinAmericaId }
+type Props = { job: Job; selectedTechs: string[]; country?: LatinAmericaId; children?: ReactNode }
 
 /**
  * The card's summary under the title: company and where it is or is open to, the facts the Sheet leads with (salary,
  * level, work mode; a missing salary or level is left out, a missing work mode is said in grey), then badges for the
- * categories and technologies.
+ * categories and technologies. `children` go right under the company.
  */
 export function JobMeta(context: Props) {
-	const { job, selectedTechs, country } = context
+	const { job, selectedTechs, country, children } = context
 	const t = useTranslations('Jobs')
 	const locale = useLocale()
 
@@ -47,6 +47,7 @@ export function JobMeta(context: Props) {
 			<p suppressHydrationWarning className='text-sm text-muted-foreground'>
 				{line}
 			</p>
+			{children}
 			<Render value={facts.length}>
 				<Render.If>
 					<ul className='flex flex-wrap gap-x-4 gap-y-1 pt-0.5 text-sm'>

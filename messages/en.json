@@ -73,6 +73,7 @@
 		"uncategorizedHint": "{source} didn't give this job a category (such as {categories}). It's listed in case it's a tech job.",
 		"via": "via <link>{source}</link>",
 		"newTab": "(opens in a new tab)",
+		"published": "Published {time}",
 		"workModeLabel": "Work mode",
 		"workModeUnknown": "Work mode not stated",
 		"workModeUnknownHint": "The job doesn't say whether it's remote, hybrid or on-site: check before you apply.",
@@ -86,6 +87,10 @@
 		"moreCities": "{count, plural, one {and # more place} other {and # more places}}",
 		"categoriesLabel": "Categories",
 		"openJob": "View the job on {source}",
+		"share": "Share",
+		"shareText": "{title} at {company}\n{url}\n\nFound on Beacon, a free search engine for tech jobs: {site}",
+		"shareCopied": "Job copied. Paste it anywhere.",
+		"shareFailed": "The job could not be shared or copied",
 		"close": "Close",
 		"loading": "Loading jobs…",
 		"loadMore": "Load more jobs",
@@ -102,6 +107,17 @@
 		"opened": "Opened",
 		"allTrackedTitle": "These jobs are already in Tracking",
 		"allTrackedHint": "Try other filters to see more."
+	},
+	"NotFound": {
+		"title": "Nothing here",
+		"text": "We searched everywhere and this page is nowhere to be found. The jobs are right where they should be.",
+		"jobs": "See the jobs"
+	},
+	"ErrorPage": {
+		"title": "Something went wrong",
+		"text": "We could not show this page. Trying again usually fixes it.",
+		"retry": "Try again",
+		"jobs": "See the jobs"
 	},
 	"Sources": {
 		"label": "Source status",

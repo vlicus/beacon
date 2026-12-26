@@ -5,18 +5,21 @@ import { useLocale, useTranslations } from 'next-intl'
 import Render from '@components/render'
 import { UncategorizedBadge } from '@components/jobs/uncategorized-badge'
 import Badge from '@components/ui/badge'
-import { buttonVariants } from '@components/ui/button'
+import { Button, buttonVariants } from '@components/ui/button'
 import Icon from '@components/ui/icon'
 import { Sheet } from '@components/ui/sheet'
 import { cardTechs, descriptionBlocks, formatSalary, jobPlaces, type DescriptionBlock } from '@lib/job-display'
+import { shareText } from '@lib/share'
+import { SITE_URL } from '@lib/site'
 import { SOURCES } from '@lib/sources'
+import { showToast } from '@lib/toasts'
 import cn from '@utils/cn'
 
 import type { ComponentProps, ReactNode } from 'react'
 import type { LatinAmericaId } from '@lib/countries'
 import type { Job } from '@lib/schemas/job'
 
-type Props = { job: Job; selectedTechs: string[]; country?: LatinAmericaId; onOpen: (job: Job) => void }
+type Props = { job: Job; publishedAgo: string; selectedTechs: string[]; country?: LatinAmericaId; onOpen: (job: Job) => void }
 type BadgeVariant = ComponentProps<typeof Badge>['variant']
 
 /** Countries or cities listed before the rest fold away: a job can be open to more than a hundred countries. */
@@ -29,7 +32,7 @@ const SECTION_TITLE = 'flex items-center gap-2 text-base font-semibold before:h-
  * work mode), then the description, then what the card already showed, with every country and technology.
  */
 export function JobSheet(context: Props) {
-	const { job, selectedTechs, country, onOpen } = context
+	const { job, publishedAgo, selectedTechs, country, onOpen } = context
 	const t = useTranslations('Jobs')
 	const locale = useLocale()
 	const id = useId()
@@ -72,6 +75,12 @@ export function JobSheet(context: Props) {
 	})
 	const blocks = descriptionBlocks(job.description)
 
+	async function share() {
+		const result = await shareText(job.title, t('shareText', { title: job.title, company: job.company, url: job.url, site: SITE_URL }))
+		if (result === 'COPIED') showToast({ title: t('shareCopied') })
+		if (result === 'FAILED') showToast({ title: t('shareFailed') })
+	}
+
 	return (
 		<Sheet
 			onOpenChange={(_, details) => {
@@ -88,6 +97,10 @@ export function JobSheet(context: Props) {
 				<Sheet.Header className='pr-12 pb-0'>
 					<Sheet.Title className='text-lg leading-snug text-pretty'>{job.title}</Sheet.Title>
 					<Sheet.Description>{job.company}</Sheet.Description>
+					<p className='flex items-center gap-1.5 text-sm text-muted-foreground'>
+						<Icon icon='lucide:calendar' aria-hidden className='size-4 shrink-0' />
+						{publishedAgo}
+					</p>
 				</Sheet.Header>
 
 				<div className='grid gap-8 px-4 pb-2'>
@@ -183,12 +196,12 @@ export function JobSheet(context: Props) {
 				</div>
 
 				{/* Stays in view however long the description is. */}
-				<Sheet.Footer className='sticky bottom-0 border-t bg-popover'>
+				<Sheet.Footer className='sticky bottom-0 flex-row flex-wrap border-t bg-popover'>
 					<a
 						href={job.url}
 						target='_blank'
 						rel='noopener'
-						className={buttonVariants({ className: 'w-full' })}
+						className={buttonVariants({ className: 'flex-auto' })}
 						onClick={() => onOpen(job)}
 						onAuxClick={event => {
 							// The middle button opens it in a tab too; the right one only opens a menu.
@@ -198,6 +211,10 @@ export function JobSheet(context: Props) {
 						<Icon icon='lucide:external-link' aria-hidden />
 						<span className='sr-only'> {t('newTab')}</span>
 					</a>
+					<Button variant='outline' className='flex-auto border-input sm:flex-none' onClick={share}>
+						<Icon icon='lucide:share' aria-hidden />
+						{t('share')}
+					</Button>
 				</Sheet.Footer>
 			</Sheet.Content>
 		</Sheet>

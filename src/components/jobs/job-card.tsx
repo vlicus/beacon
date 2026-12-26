@@ -30,6 +30,7 @@ export function JobCard(context: Props) {
 	const format = useFormatter()
 	const locale = useLocale()
 	const published = new Date(job.published_at)
+	const publishedAgo = t('published', { time: format.relativeTime(published, now) })
 
 	// The full date in the reader's time zone, which only the browser knows. The server renders no title and
 	// the browser adds it right after hydration: a server-rendered title would stay in the server's time zone.
@@ -44,12 +45,19 @@ export function JobCard(context: Props) {
 
 	return (
 		// The tint reaches past the text on both sides, so the text stays in line with the other cards.
-		<article className={cn('-mx-3 grid gap-x-6 gap-y-1 px-3 py-4 sm:grid-cols-[1fr_auto]', { 'bg-opened/8': opened })}>
+		<article className={cn('-mx-3 px-3 py-4', { 'bg-opened/8': opened })}>
 			<div className='grid min-w-0 gap-1'>
 				<h2 data-tour='JOB' className='text-base leading-snug font-medium text-pretty'>
-					<JobSheet job={job} selectedTechs={selectedTechs} country={country} onOpen={onOpen} />
+					<JobSheet job={job} publishedAgo={publishedAgo} selectedTechs={selectedTechs} country={country} onOpen={onOpen} />
 				</h2>
-				<JobMeta job={job} selectedTechs={selectedTechs} country={country} />
+				<JobMeta job={job} selectedTechs={selectedTechs} country={country}>
+					<p className={cn('flex items-center gap-1.5 text-sm', { 'font-medium text-primary': isRecent, 'text-muted-foreground': !isRecent })}>
+						<Icon icon='lucide:calendar' aria-hidden className='size-4 shrink-0' />
+						<time dateTime={job.published_at} title={localDate}>
+							{publishedAgo}
+						</time>
+					</p>
+				</JobMeta>
 				<p className='flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-sm text-muted-foreground'>
 					<Render.If value={opened}>
 						<span className='inline-flex items-center gap-1.5 font-medium text-opened'>
@@ -75,12 +83,6 @@ export function JobCard(context: Props) {
 					</span>
 				</p>
 			</div>
-			<time
-				dateTime={job.published_at}
-				title={localDate}
-				className={cn('text-sm tabular-nums sm:text-right', { 'font-medium text-primary': isRecent, 'text-muted-foreground': !isRecent })}>
-				{format.relativeTime(published, now)}
-			</time>
 		</article>
 	)
 }

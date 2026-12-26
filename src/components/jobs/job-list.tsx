@@ -186,15 +186,13 @@ export function JobListSkeleton(context: SkeletonProps) {
 			</Render.If>
 			<ul aria-hidden className='divide-y border-y'>
 				{[0, 1, 2, 3, 4, 5].map(row => (
-					<li key={row} className='grid gap-x-6 gap-y-2 py-4 sm:grid-cols-[1fr_auto]'>
-						<div className='grid gap-2'>
-							<Skeleton className='h-5 w-2/3 motion-reduce:animate-none' />
-							<Skeleton className='h-4 w-1/3 motion-reduce:animate-none' />
-							<Skeleton className='h-4 w-1/4 motion-reduce:animate-none' />
-						</div>
+					<li key={row} className='grid gap-2 py-4'>
+						<Skeleton className='h-5 w-2/3 motion-reduce:animate-none' />
+						<Skeleton className='h-4 w-1/3 motion-reduce:animate-none' />
 						<Render.If value={board}>
-							<Skeleton className='h-4 w-20 motion-reduce:animate-none' />
+							<Skeleton className='h-4 w-40 motion-reduce:animate-none' />
 						</Render.If>
+						<Skeleton className='h-4 w-1/4 motion-reduce:animate-none' />
 					</li>
 				))}
 			</ul>
