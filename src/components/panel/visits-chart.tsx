@@ -47,24 +47,31 @@ export function VisitsChart(context: Props) {
 				<summary className='w-fit cursor-pointer rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'>
 					{t('showTable')}
 				</summary>
-				<table className='mt-2 w-full max-w-sm tabular-nums'>
-					<thead className='text-left text-muted-foreground'>
-						<tr>
-							<th className='py-1 font-medium'>{t('when')}</th>
-							<th className='py-1 text-right font-medium'>{t('visitors')}</th>
-							<th className='py-1 text-right font-medium'>{t('pageviews')}</th>
-						</tr>
-					</thead>
-					<tbody>
-						{columns.map(column => (
-							<tr key={column.label} className='border-t'>
-								<th className='py-1 text-left font-normal'>{column.label}</th>
-								<td className='py-1 text-right'>{column.visitors}</td>
-								<td className='py-1 text-right'>{column.pageviews}</td>
+				{/* A box that scrolls, newest first, so 30 days don't push the lists off the screen. It takes the focus, to scroll with the keyboard. */}
+				<div
+					role='region'
+					aria-label={title}
+					tabIndex={0}
+					className='mt-2 max-h-64 max-w-sm overflow-y-auto rounded-lg border px-3 pb-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50'>
+					<table className='w-full tabular-nums'>
+						<thead className='sticky top-0 bg-background text-left text-muted-foreground'>
+							<tr>
+								<th className='py-1 font-medium'>{t('when')}</th>
+								<th className='py-1 text-right font-medium'>{t('visitors')}</th>
+								<th className='py-1 text-right font-medium'>{t('pageviews')}</th>
 							</tr>
-						))}
-					</tbody>
-				</table>
+						</thead>
+						<tbody>
+							{columns.toReversed().map(column => (
+								<tr key={column.label} className='border-t'>
+									<th className='py-1 text-left font-normal'>{column.label}</th>
+									<td className='py-1 text-right'>{column.visitors}</td>
+									<td className='py-1 text-right'>{column.pageviews}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
 			</details>
 		</figure>
 	)
