@@ -24,12 +24,19 @@ function ComboboxClear(context: ComboboxPrimitive.Clear.Props) {
 }
 
 function ComboboxContent(
-	context: ComboboxPrimitive.Popup.Props & Pick<ComboboxPrimitive.Positioner.Props, 'side' | 'align' | 'sideOffset' | 'alignOffset' | 'anchor'>
+	context: ComboboxPrimitive.Popup.Props & Pick<ComboboxPrimitive.Positioner.Props, 'side' | 'align' | 'sideOffset' | 'alignOffset' | 'anchor' | 'collisionAvoidance'>
 ) {
-	const { className, side = 'bottom', sideOffset = 6, align = 'start', alignOffset = 0, anchor, ...props } = context
+	const { className, side = 'bottom', sideOffset = 6, align = 'start', alignOffset = 0, anchor, collisionAvoidance, ...props } = context
 	return (
 		<ComboboxPrimitive.Portal>
-			<ComboboxPrimitive.Positioner side={side} sideOffset={sideOffset} align={align} alignOffset={alignOffset} anchor={anchor} className='isolate z-50'>
+			<ComboboxPrimitive.Positioner
+				side={side}
+				sideOffset={sideOffset}
+				align={align}
+				alignOffset={alignOffset}
+				anchor={anchor}
+				collisionAvoidance={collisionAvoidance}
+				className='isolate z-50'>
 				<ComboboxPrimitive.Popup
 					data-slot='combobox-content'
 					data-chips={!!anchor}

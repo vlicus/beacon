@@ -161,7 +161,7 @@ export function SearchForm(context: Props) {
 					<Label htmlFor={`${id}-country`}>{t('countryLabel')}</Label>
 					<Select items={countryItems} value={filters.country ?? null} onValueChange={pickCountry}>
 						{/* Narrower on the smallest phones, so the Filtros button fits beside it. */}
-						<Select.Trigger id={`${id}-country`} className='cursor-pointer w-44 max-[359px]:w-40'>
+						<Select.Trigger id={`${id}-country`} className='cursor-pointer w-44 max-[359px]:w-40 min-[360px]:pointer-coarse:w-52'>
 							<Select.Value />
 						</Select.Trigger>
 						<Select.Content>
@@ -215,7 +215,7 @@ export function SearchForm(context: Props) {
 					<div className='grid gap-1.5'>
 						<Label htmlFor={`${id}-mode`}>{t('workModeLabel')}</Label>
 						<Select multiple {...modePick} value={modeValue} disabled={outsideSpain}>
-							<Select.Trigger id={`${id}-mode`} className='cursor-pointer w-44'>
+							<Select.Trigger id={`${id}-mode`} className='cursor-pointer w-44 pointer-coarse:w-50'>
 								<Select.Value>{(modes: WorkMode[]) => modeText(modes)}</Select.Value>
 							</Select.Trigger>
 							<Select.Content>
@@ -252,7 +252,7 @@ export function SearchForm(context: Props) {
 				<div className='grid gap-1.5'>
 					<Label htmlFor={`${id}-level`}>{t('levelLabel')}</Label>
 					<Select multiple {...levelPick}>
-						<Select.Trigger id={`${id}-level`} className='cursor-pointer w-44'>
+						<Select.Trigger id={`${id}-level`} className='cursor-pointer w-44 pointer-coarse:w-50'>
 							<Select.Value>{(levels: Level[]) => levelText(levels)}</Select.Value>
 						</Select.Trigger>
 						<Select.Content>
@@ -270,7 +270,7 @@ export function SearchForm(context: Props) {
 				<div className='grid gap-1.5'>
 					<Label htmlFor={`${id}-since`}>{t('sinceLabel')}</Label>
 					<Select items={sinceItems} value={filters.since ?? null} onValueChange={since => apply({ since: since ?? undefined })}>
-						<Select.Trigger id={`${id}-since`} className='cursor-pointer w-44'>
+						<Select.Trigger id={`${id}-since`} className='cursor-pointer w-44 pointer-coarse:w-50'>
 							<Select.Value />
 						</Select.Trigger>
 						<Select.Content>
@@ -288,7 +288,7 @@ export function SearchForm(context: Props) {
 				<div className='grid gap-1.5'>
 					<Label htmlFor={`${id}-salary`}>{t('salaryLabel')}</Label>
 					<Select items={salaryItems} value={filters.salary ?? null} onValueChange={salary => apply({ salary: salary ?? undefined })}>
-						<Select.Trigger id={`${id}-salary`} aria-describedby={salaryNote} className='cursor-pointer w-44'>
+						<Select.Trigger id={`${id}-salary`} aria-describedby={salaryNote} className='cursor-pointer w-44 pointer-coarse:w-50'>
 							<Select.Value />
 						</Select.Trigger>
 						<Select.Content>

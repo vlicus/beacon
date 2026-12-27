@@ -24,10 +24,11 @@ function Toasts() {
 
 	return (
 		<Toast.Portal>
-			{/* It spans the screen: only the message itself may catch a tap. Over the Sheet (z-50), which stays open when a job is opened from it. */}
+			{/* It spans the screen: only the message itself may catch a tap. Over the Sheet (z-50), which stays open when a job is opened from it:
+			    there it sits above the Sheet's buttons, which can take two rows on a phone. */}
 			<Toast.Viewport
 				aria-label={t('label')}
-				className='pointer-events-none fixed inset-x-0 bottom-0 z-60 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] outline-none'>
+				className='pointer-events-none fixed inset-x-0 bottom-0 z-60 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] outline-none in-[body:has([data-slot=sheet-footer])]:bottom-24 sm:in-[body:has([data-slot=sheet-footer])]:bottom-16'>
 				{toasts.map(toast => (
 					<Toast.Root
 						key={toast.id}

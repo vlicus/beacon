@@ -36,6 +36,15 @@ export function ChipsFilter<Item extends string>(context: Props<Item>) {
 	const anchor = useComboboxAnchor()
 	const pick = usePickOnClose(value, onChange)
 
+	function onOpenChange(open: boolean) {
+		pick.onOpenChange(open)
+		if (!open) return
+		// The list always opens below the box, so make room for it. On a touch screen the keyboard takes the bottom half: go to the top.
+		let block: ScrollLogicalPosition = 'nearest'
+		if (matchMedia('(pointer: coarse)').matches) block = 'start'
+		anchor.current?.scrollIntoView({ block })
+	}
+
 	// With chips in the box the input is narrow, and a placeholder there would be cut off.
 	let placeholder: string | undefined
 	if (pick.value.length === 0) placeholder = texts.placeholder
@@ -44,9 +53,9 @@ export function ChipsFilter<Item extends string>(context: Props<Item>) {
 		// 20rem to start from: two of these with the three selects make two even rows of three from 820 px. Below 20rem it shrinks.
 		<div className='grid grow basis-80 gap-1.5'>
 			<Label htmlFor={id}>{texts.label}</Label>
-			<Combobox multiple items={items} itemToStringLabel={itemLabel} filter={filter} disabled={disabled} {...pick}>
+			<Combobox multiple items={items} itemToStringLabel={itemLabel} filter={filter} disabled={disabled} {...pick} onOpenChange={onOpenChange}>
 				{/* The clear button keeps a column of its own, so chips that wrap never push it onto a line alone. */}
-				<Combobox.Chips ref={anchor} className='flex-nowrap'>
+				<Combobox.Chips ref={anchor} className='scroll-mt-10 scroll-mb-76 flex-nowrap'>
 					<div className='flex min-w-0 flex-1 flex-wrap items-center gap-1'>
 						<Combobox.Value>
 							{(selected: Item[]) => (
@@ -68,7 +77,7 @@ export function ChipsFilter<Item extends string>(context: Props<Item>) {
 					</div>
 					<Combobox.Clear aria-label={texts.clear} />
 				</Combobox.Chips>
-				<Combobox.Content anchor={anchor}>
+				<Combobox.Content anchor={anchor} collisionAvoidance={{ side: 'none' }}>
 					<Combobox.Empty>{texts.empty}</Combobox.Empty>
 					<Combobox.List>
 						{(item: Item) => (

@@ -148,8 +148,8 @@
   /* Phones. The name nearly fills the space before the links, and behind its letters the beam only shows past them:
      it stays bright across the name (25% at 130 px, about where the name ends) and is out where the AI link ends, so
      it never reaches EN's grey text. That link ends 117 px from the screen's right and the lamp is 32 px in, hence 100vw - 150px.
-     And the lighthouse sits 16 px from the edge, so the beam turned left would be a stub stuck to it: it fades out as
-     it turns left after the flash, as if lighting off screen, and comes back on the right from behind the tower.
+     And the lighthouse sits 16 px from the edge, so the beam turned left would be a stub stuck to it: here it never
+     goes left. It shrinks into the lamp, which flashes, and grows back to the right, so the light is never out for long.
      Inside the layer, so the unlayered reduced-motion rule below still stops it. */
   @media (width < 40rem) {
     .beacon-beam::before {
@@ -159,7 +159,12 @@
         color-mix(in oklch, var(--ring) 25%, transparent) 130px,
         transparent min(100%, 100vw - 150px)
       );
-      animation-name: beacon-turn, beacon-face-phone;
+      animation-name: beacon-turn-phone, beacon-face-phone;
+    }
+
+    /* The flash peaks a quarter into its cycle; starting it three quarters in puts the peak half way, when the beam is in the lamp. */
+    .beacon-beam::after {
+      animation-delay: calc(var(--turn) * -0.75);
     }
   }
 
@@ -251,18 +256,26 @@
   }
 }
 
-/* beacon-face on phones: out from just after the flash (pointing left) until it is behind the tower (pointing away). */
+/* beacon-turn on phones: right, into the lamp and back to the right. The sine easings keep the speed of a turning beam. */
+@keyframes beacon-turn-phone {
+  0%,
+  100% {
+    transform: scaleX(1) rotate(3deg);
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
+  }
+  50% {
+    transform: scaleX(0) rotate(3deg);
+    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1);
+  }
+}
+
 @keyframes beacon-face-phone {
   0%,
   100% {
     opacity: 0.8;
   }
-  25% {
+  50% {
     opacity: 1;
-  }
-  30%,
-  75% {
-    opacity: 0;
   }
 }
 
@@ -345,6 +358,16 @@
   .lost-eyes,
   ::view-transition-new(root) {
     animation: none;
+  }
+}
+
+/* Safari on iPhone and iPad zooms the page into a field with text under 16px, and leaves it zoomed.
+   The selects do not zoom, but they sit next to those fields. Outside the layers, to win over text-sm. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  [data-slot='select-trigger'] {
+    font-size: 1rem;
   }
 }
 

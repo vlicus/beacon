@@ -137,7 +137,7 @@ export function JobSheet(context: Props) {
 								<h3 id={`${id}-description`} className={SECTION_TITLE}>
 									{t('descriptionTitle')}
 								</h3>
-								<div className='grid gap-3 leading-relaxed text-pretty'>
+								<div className='grid gap-3 text-base leading-relaxed text-pretty'>
 									{blocks.map((block, index) => (
 										<DescriptionPart key={index} block={block} />
 									))}
