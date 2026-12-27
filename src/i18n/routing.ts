@@ -18,7 +18,8 @@ export const routing = defineRouting({
 		'/applied': { en: '/applied', es: '/aplicadas', ca: '/aplicades' },
 		'/archived': { en: '/archived', es: '/archivadas', ca: '/arxivades' },
 		'/sources': { en: '/sources', es: '/fuentes', ca: '/fonts' },
-		'/privacy': { en: '/privacy', es: '/privacidad', ca: '/privacitat' }
+		'/privacy': { en: '/privacy', es: '/privacidad', ca: '/privacitat' },
+		'/panel': '/panel'
 	},
 	localeCookie: { maxAge: LOCALE_COOKIE_MAX_AGE }
 })

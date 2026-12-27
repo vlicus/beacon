@@ -384,5 +384,34 @@
 				"text": "In Tracking, each job's “Remove” button deletes it from your tracking. To delete everything, clear this site's data in your browser."
 			}
 		}
+	},
+	"Panel": {
+		"title": "Visits",
+		"password": "Password",
+		"enter": "Sign in",
+		"wrongPassword": "That password is not right.",
+		"signOut": "Sign out",
+		"period": "Period",
+		"periods": {
+			"24h": "24 hours",
+			"7d": "7 days",
+			"30d": "30 days"
+		},
+		"totals": "{visitors, plural, one {# visitor} other {# visitors}} · {pageviews, plural, one {# page view} other {# page views}}",
+		"note": "Someone who comes back another day counts again. Visits from this browser are no longer counted.",
+		"byHour": "Visitors per hour",
+		"byDay": "Visitors per day",
+		"showTable": "See the numbers in a table",
+		"when": "When",
+		"visitors": "Visitors",
+		"pageviews": "Page views",
+		"countries": "Country",
+		"sources": "Where from",
+		"refs": "Links with ?ref=",
+		"unknown": "Unknown",
+		"noVisits": "No visits in this period.",
+		"noRefs": "Nobody has come through a link with ?ref= in this period.",
+		"tokenRejected": "Vercel does not accept the token: it has probably expired. Create another and change it in ANALYTICS_TOKEN.",
+		"unavailable": "The visits could not be read from Vercel. Reload the page in a while."
 	}
 }

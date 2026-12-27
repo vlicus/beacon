@@ -384,5 +384,34 @@
 				"text": "En Seguimiento, el botón «Quitar» de cada oferta la borra de tu seguimiento. Para borrarlo todo, borra los datos de este sitio en tu navegador."
 			}
 		}
+	},
+	"Panel": {
+		"title": "Visitas",
+		"password": "Contraseña",
+		"enter": "Entrar",
+		"wrongPassword": "Esa contraseña no es correcta.",
+		"signOut": "Salir",
+		"period": "Periodo",
+		"periods": {
+			"24h": "24 horas",
+			"7d": "7 días",
+			"30d": "30 días"
+		},
+		"totals": "{visitors, plural, one {# visitante} other {# visitantes}} · {pageviews, plural, one {# página vista} other {# páginas vistas}}",
+		"note": "Quien vuelve otro día cuenta otra vez. Las visitas de este navegador ya no se cuentan.",
+		"byHour": "Visitantes por hora",
+		"byDay": "Visitantes por día",
+		"showTable": "Ver los números en una tabla",
+		"when": "Cuándo",
+		"visitors": "Visitantes",
+		"pageviews": "Páginas vistas",
+		"countries": "País",
+		"sources": "Desde dónde",
+		"refs": "Enlaces con ?ref=",
+		"unknown": "Sin origen",
+		"noVisits": "Sin visitas en este periodo.",
+		"noRefs": "Nadie ha entrado por un enlace con ?ref= en este periodo.",
+		"tokenRejected": "Vercel no acepta el token: habrá caducado. Crea otro y cámbialo en ANALYTICS_TOKEN.",
+		"unavailable": "No se pudieron leer las visitas de Vercel. Vuelve a cargar la página en un rato."
 	}
 }

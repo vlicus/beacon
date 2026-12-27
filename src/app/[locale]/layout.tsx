@@ -5,12 +5,12 @@ import * as rootParams from 'next/root-params'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import { SiteHeader } from '@components/layout/site-header'
+import { SiteAnalytics } from '@components/site-analytics'
 import { ThemeProvider } from '@components/theme-provider'
 import { Toaster } from '@components/toaster'
 import { routing } from '@i18n/routing'
 import { SITE_URL } from '@lib/site'
 import cn from '@utils/cn'
-import { Analytics } from '@vercel/analytics/next'
 import '../globals.css'
 
 // `--font-sans` is the variable globals.css (shadcn theme) reads for the text font.
@@ -56,7 +56,7 @@ export default async function LocaleLayout(context: LayoutProps<'/[locale]'>) {
 						<Toaster />
 					</NextIntlClientProvider>
 				</ThemeProvider>
-				<Analytics />
+				<SiteAnalytics />
 			</body>
 		</html>
 	)

@@ -118,8 +118,12 @@ You need Node.js 26 (the version CI and Vercel use), pnpm, a Supabase project an
    | `SUPABASE_URL`             | The web app and the scraper        | Vercel and GitHub Actions secrets    |
    | `SUPABASE_PUBLISHABLE_KEY` | The web app, read-only through RLS | Vercel                               |
    | `SESSION_SECRET`           | The web app, only with accounts on | Not set while accounts are off       |
+   | `PANEL_PASSWORD`           | The web app, optional              | Vercel                               |
+   | `ANALYTICS_TOKEN`          | The web app, optional              | Vercel                               |
    | `SUPABASE_SECRET_KEY`      | The scraper only; it bypasses RLS  | GitHub Actions secrets, never Vercel |
    | `HIMALAYAS_SECRET_KEY`     | The scraper only                   | GitHub Actions secrets               |
+
+   `PANEL_PASSWORD` and `ANALYTICS_TOKEN` turn on `/panel`, the owner's private page of visits, read from Vercel Web Analytics. The project it reads is in `src/lib/server/analytics.ts`. A link with `?ref=<name>` is counted apart there.
 
    Leave `NEXT_PUBLIC_ACCOUNTS` empty. Turning the accounts on also needs `supabase/pending/tracked_jobs.sql` applied and the Google provider in Supabase (Authentication) with your own OAuth client, and `http://localhost:3000/**` among the redirect URLs.
 

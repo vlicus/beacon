@@ -384,5 +384,34 @@
 				"text": "A Seguiment, el botó «Treu» de cada oferta l’esborra del teu seguiment. Per esborrar-ho tot, esborra les dades d’aquest lloc al teu navegador."
 			}
 		}
+	},
+	"Panel": {
+		"title": "Visites",
+		"password": "Contrasenya",
+		"enter": "Entra",
+		"wrongPassword": "Aquesta contrasenya no és correcta.",
+		"signOut": "Surt",
+		"period": "Període",
+		"periods": {
+			"24h": "24 hores",
+			"7d": "7 dies",
+			"30d": "30 dies"
+		},
+		"totals": "{visitors, plural, one {# visitant} other {# visitants}} · {pageviews, plural, one {# pàgina vista} other {# pàgines vistes}}",
+		"note": "Qui torna un altre dia compta una altra vegada. Les visites d’aquest navegador ja no es compten.",
+		"byHour": "Visitants per hora",
+		"byDay": "Visitants per dia",
+		"showTable": "Veure els números en una taula",
+		"when": "Quan",
+		"visitors": "Visitants",
+		"pageviews": "Pàgines vistes",
+		"countries": "País",
+		"sources": "Des d’on",
+		"refs": "Enllaços amb ?ref=",
+		"unknown": "Sense origen",
+		"noVisits": "Sense visites en aquest període.",
+		"noRefs": "Ningú no ha entrat per un enllaç amb ?ref= en aquest període.",
+		"tokenRejected": "Vercel no accepta el token: deu haver caducat. Crea’n un altre i canvia’l a ANALYTICS_TOKEN.",
+		"unavailable": "No s’han pogut llegir les visites de Vercel. Torna a carregar la pàgina d’aquí a una estona."
 	}
 }
