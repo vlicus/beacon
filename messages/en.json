@@ -413,5 +413,12 @@
 		"noRefs": "Nobody has come through a link with ?ref= in this period.",
 		"tokenRejected": "Vercel does not accept the token: it has probably expired. Create another and change it in ANALYTICS_TOKEN.",
 		"unavailable": "The visits could not be read from Vercel. Reload the page in a while."
+	},
+	"Blackout": {
+		"title": "Lights out",
+		"help": "The lights are out and a boat is lost. Find it with your light and press it.",
+		"rescue": "Bring the boat to port",
+		"exit": "Turn the lights on",
+		"rescued": "You brought it to port. Thank you, lighthouse keeper."
 	}
 }

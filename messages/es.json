@@ -413,5 +413,12 @@
 		"noRefs": "Nadie ha entrado por un enlace con ?ref= en este periodo.",
 		"tokenRejected": "Vercel no acepta el token: habrá caducado. Crea otro y cámbialo en ANALYTICS_TOKEN.",
 		"unavailable": "No se pudieron leer las visitas de Vercel. Vuelve a cargar la página en un rato."
+	},
+	"Blackout": {
+		"title": "Apagón",
+		"help": "Se ha ido la luz y hay un barco perdido. Búscalo con tu luz y púlsalo.",
+		"rescue": "Llevar el barco a puerto",
+		"exit": "Encender la luz",
+		"rescued": "Lo has traído a puerto. Gracias, farero."
 	}
 }

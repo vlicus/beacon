@@ -413,5 +413,12 @@
 		"noRefs": "Ningú no ha entrat per un enllaç amb ?ref= en aquest període.",
 		"tokenRejected": "Vercel no accepta el token: deu haver caducat. Crea’n un altre i canvia’l a ANALYTICS_TOKEN.",
 		"unavailable": "No s’han pogut llegir les visites de Vercel. Torna a carregar la pàgina d’aquí a una estona."
+	},
+	"Blackout": {
+		"title": "Apagada",
+		"help": "Se n’ha anat la llum i hi ha un vaixell perdut. Busca’l amb la teva llum i prem-lo.",
+		"rescue": "Porta el vaixell a port",
+		"exit": "Encén la llum",
+		"rescued": "L’has portat a port. Gràcies, faroner."
 	}
 }

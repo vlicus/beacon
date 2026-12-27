@@ -181,6 +181,11 @@
     animation: lost-look 6s ease-in-out infinite;
   }
 
+  /* The hidden game's night (blackout.tsx): all dark but a circle of light at the pointer. The same night in both themes. */
+  .blackout-night {
+    background: radial-gradient(circle 7.5rem at var(--light-x) var(--light-y), transparent 35%, rgb(2 6 23 / 0.97));
+  }
+
   /* The header's bottom edge is the sea: a wave line in the border colour, drawn over the beam so the light meets the water.
      It starts under the lighthouse (the left edge of the header's max-w-5xl px-4 content) and runs to the right edge of the page. */
   .sea-line::after {
