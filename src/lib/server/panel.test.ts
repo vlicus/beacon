@@ -27,6 +27,9 @@ test('panelEnv: there is no panel without a token and a password of 20 character
 	assert.equal(panelEnv({ PANEL_PASSWORD: PASSWORD }), null)
 	assert.equal(panelEnv({ PANEL_PASSWORD: 'x'.repeat(19), ANALYTICS_TOKEN: 'token' }), null)
 	assert.equal(panelEnv({ PANEL_PASSWORD: '', ANALYTICS_TOKEN: '' }), null)
+	// fetch's error for a header it can't send has the whole header in it, and the page logs errors.
+	assert.equal(panelEnv({ PANEL_PASSWORD: PASSWORD, ANALYTICS_TOKEN: ' token\n' })?.token, 'token')
+	assert.equal(panelEnv({ PANEL_PASSWORD: PASSWORD, ANALYTICS_TOKEN: 'to\nken' }), null)
 })
 
 test('checkPassword: takes only the exact password', () => {

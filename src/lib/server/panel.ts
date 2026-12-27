@@ -23,10 +23,12 @@ const cookieOptions = (secure: boolean, maxAge: number) => ({ httpOnly: true, sa
 
 type Env = Record<string, string | undefined>
 
-/** Null when either variable is missing: then there is no panel, as in a copy of the repository. */
+/** Null when either variable is missing or wrong: then there is no panel, as in a copy of the repository. */
 export function panelEnv(env: Env = process.env) {
-	const { PANEL_PASSWORD: password = '', ANALYTICS_TOKEN: token } = env
-	if (password.length < MIN_PASSWORD || !token) return null
+	const { PANEL_PASSWORD: password = '', ANALYTICS_TOKEN = '' } = env
+	const token = ANALYTICS_TOKEN.trim()
+	// A line break inside the token would make fetch fail with the token in its message, and so in the logs.
+	if (password.length < MIN_PASSWORD || !/^\S+$/.test(token)) return null
 	return { password, token }
 }
 

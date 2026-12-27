@@ -27,7 +27,8 @@ test('readReport: the totals, the timeline, and each list from most to fewest vi
 			{ country: 'IL', ...visits(0) }
 		],
 		referrerHostname: [
-			{ referrerHostname: '', ...visits(23) },
+			// Vercel sends the source with the first page only: whoever opens a second one is here too.
+			{ referrerHostname: '', ...visits(37) },
 			{ referrerHostname: 'www.linkedin.com', ...visits(4) },
 			{ referrerHostname: 'google.com', ...visits(2) },
 			{ referrerHostname: 'com.linkedin.android', ...visits(5) },
@@ -39,7 +40,9 @@ test('readReport: the totals, the timeline, and each list from most to fewest vi
 		],
 		requestPath: [
 			{ requestPath: '/ref/whatsapp', ...visits(4) },
-			{ requestPath: '/ref/linkedin', ...visits(17) }
+			{ requestPath: '/ref/linkedin', ...visits(17) },
+			// What Vercel adds up past the limit.
+			{ requestPath: 'Others', ...visits(3) }
 		]
 	})
 	assert.deepEqual(await readReport('token', '7d', { fetch, now: NOW }), {
@@ -52,7 +55,7 @@ test('readReport: the totals, the timeline, and each list from most to fewest vi
 			{ name: 'MX', visitors: 5 }
 		],
 		sources: [
-			{ name: '', visitors: 23 },
+			{ name: '', visitors: 21 },
 			{ name: 'LinkedIn', visitors: 12 },
 			{ name: 'Google', visitors: 4 },
 			{ name: 'notlinkedin.com', visitors: 1 }
@@ -103,6 +106,21 @@ test('readReport: says when the token no longer works, and fails on anything els
 	for (const response of [() => new Response('{}', { status: 500 }), () => Response.json({ data: [{ visitors: 'many' }] }), () => new Response('<html>')]) {
 		await assert.rejects(answer(response), (error: Error) => !(error instanceof TokenError) && !String(error).includes('secret-token'))
 	}
+})
+
+test('readReport: no row for visits of unknown source when every visitor has one', async () => {
+	const { fetch } = fakeVercel({
+		environment: [{ environment: 'production', ...visits(2, 5) }],
+		referrerHostname: [
+			{ referrerHostname: '', ...visits(2) },
+			{ referrerHostname: 'linkedin.com', ...visits(2) },
+			{ referrerHostname: 'google.com', ...visits(1) }
+		]
+	})
+	assert.deepEqual((await readReport('token', '7d', { fetch, now: NOW })).sources, [
+		{ name: 'LinkedIn', visitors: 2 },
+		{ name: 'Google', visitors: 1 }
+	])
 })
 
 test('toPeriod: 7 days unless the URL names another', () => {

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import type { AriaAttributes } from 'react'
 import { Suspense } from 'react'
+import { io } from 'next/cache'
 import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server'
@@ -44,6 +45,8 @@ export default async function PanelPage(context: PageProps<'/[locale]/panel'>) {
 /** The password form or the visits. Apart from the page, because the cookie and the URL belong to each request. */
 async function Panel(context: { searchParams: PageProps<'/[locale]/panel'>['searchParams'] }) {
 	const { period, error } = await context.searchParams
+	// The session's end is compared with the current time, which belongs to each request (as on the home page).
+	await io()
 	const env = panelEnv()
 	// Not RenderIf: it is a Client Component, so the visits would reach the browser even while it hides them.
 	if (!env || !isPanelOpen(await cookies(), env.password, process.env.NODE_ENV === 'production')) return <PasswordForm failed={error !== undefined} />

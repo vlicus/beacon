@@ -103,13 +103,20 @@ export async function readReport(token: string, period: Period, options: Options
 		visitsBy('requestPath', { filter: `startswith(requestPath, '${REF_PATH}')` })
 	])
 
+	const visitors = total[0]?.visitors ?? 0
+	// Vercel sends the source with the first page of a visit only, so its row without one also has whoever opened a
+	// second page. The unknown are the visitors left over; someone with two sources makes it a little short.
+	const known = sources.filter(row => row.referrerHostname !== '').map(({ referrerHostname, visitors }) => ({ name: sourceName(referrerHostname), visitors }))
+	const unknown = visitors - known.reduce((sum, row) => sum + row.visitors, 0)
+
 	return {
-		visitors: total[0]?.visitors ?? 0,
+		visitors,
 		pageviews: total[0]?.pageviews ?? 0,
 		unit,
 		timeline: timeline.map(({ timestamp, visitors, pageviews }) => ({ at: timestamp, visitors, pageviews })),
 		countries: toRows(countries.map(({ country, visitors }) => ({ name: country, visitors }))),
-		sources: toRows(sources.map(({ referrerHostname, visitors }) => ({ name: sourceName(referrerHostname), visitors }))),
-		refs: toRows(refs.map(({ requestPath, visitors }) => ({ name: requestPath.slice(REF_PATH.length), visitors })))
+		sources: toRows([...known, { name: '', visitors: unknown }]),
+		// Past the limit Vercel adds up the rest in a row called Others.
+		refs: toRows(refs.filter(row => row.requestPath.startsWith(REF_PATH)).map(({ requestPath, visitors }) => ({ name: requestPath.slice(REF_PATH.length), visitors })))
 	}
 }
