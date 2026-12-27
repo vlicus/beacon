@@ -395,7 +395,8 @@
 		"periods": {
 			"24h": "24 horas",
 			"7d": "7 días",
-			"30d": "30 días"
+			"30d": "30 días",
+			"post": "Desde el 29 dic"
 		},
 		"totals": "{visitors, plural, one {# visitante} other {# visitantes}} · {pageviews, plural, one {# página vista} other {# páginas vistas}}",
 		"note": "Quien vuelve otro día cuenta otra vez. Las visitas de este navegador ya no se cuentan.",

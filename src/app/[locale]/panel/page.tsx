@@ -91,7 +91,7 @@ async function Visits(context: { token: string; period: Period }) {
 		<>
 			<OwnerMark />
 			<div className='mt-6 flex flex-wrap items-center justify-between gap-3'>
-				<nav aria-label={t('period')} className='flex gap-1'>
+				<nav aria-label={t('period')} className='flex flex-wrap gap-1'>
 					{PERIODS.map(item => (
 						<PeriodLink key={item} period={item} current={item === period}>
 							{t(`periods.${item}`)}

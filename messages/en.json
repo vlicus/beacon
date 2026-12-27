@@ -395,7 +395,8 @@
 		"periods": {
 			"24h": "24 hours",
 			"7d": "7 days",
-			"30d": "30 days"
+			"30d": "30 days",
+			"post": "Since 29 Dec"
 		},
 		"totals": "{visitors, plural, one {# visitor} other {# visitors}} · {pageviews, plural, one {# page view} other {# page views}}",
 		"note": "Someone who comes back another day counts again. Visits from this browser are no longer counted.",

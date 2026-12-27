@@ -87,6 +87,20 @@ test('readReport: asks for this project, each period from its start, with the to
 	}
 })
 
+test('readReport: since the post asks from its day, never past the month Vercel keeps, and for nothing before it', async () => {
+	async function sinceAt(now: string) {
+		const { fetch, requests } = fakeVercel({})
+		const report = await readReport('token', 'post', { fetch, now: Date.parse(now) })
+		assert.equal(report.visitors, 0)
+		assert.equal(report.unit, 'day')
+		return requests[0]?.url.searchParams.get('since')
+	}
+	assert.equal(await sinceAt('2026-12-28T23:59:59Z'), undefined)
+	assert.equal(await sinceAt('2026-12-29T09:00:00Z'), '2026-12-29T00:00:00.000Z')
+	assert.equal(await sinceAt('2027-01-15T09:00:00Z'), '2026-12-29T00:00:00.000Z')
+	assert.equal(await sinceAt('2027-02-10T09:00:00Z'), '2027-01-12T00:00:00.000Z')
+})
+
 test('readReport: a period with no visits is zeros and empty lists', async () => {
 	const { fetch } = fakeVercel({})
 	assert.deepEqual(await readReport('token', '24h', { fetch, now: NOW }), {
@@ -126,5 +140,6 @@ test('readReport: no row for visits of unknown source when every visitor has one
 test('toPeriod: 7 days unless the URL names another', () => {
 	assert.equal(toPeriod('24h'), '24h')
 	assert.equal(toPeriod('30d'), '30d')
+	assert.equal(toPeriod('post'), 'post')
 	for (const value of [undefined, '', '1y', ['24h', '30d']]) assert.equal(toPeriod(value), '7d')
 })

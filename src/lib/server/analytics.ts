@@ -9,7 +9,10 @@ const TIMEOUT_MS = 8000
 const HOUR_MS = 60 * 60 * 1000
 const DAY_MS = 24 * HOUR_MS
 
-export const PERIODS = ['24h', '7d', '30d'] as const
+/** The day of the LinkedIn post. Vercel cuts the days in UTC, so it starts at 1:00 in Madrid. */
+const POST_DAY = Date.parse('2026-12-29T00:00:00Z')
+
+export const PERIODS = ['24h', '7d', '30d', 'post'] as const
 export type Period = (typeof PERIODS)[number]
 
 export type Row = { name: string; visitors: number }
@@ -54,12 +57,15 @@ export function toPeriod(value: unknown): Period {
 	return PERIODS.find(period => period === value) ?? '7d'
 }
 
-/** Whole buckets of Vercel's, which cuts the days in UTC: the last 24 hours, or the last days with today. */
+/** Whole buckets of Vercel's, which cuts the days in UTC: the last 24 hours, the last days with today, or since the post. */
 function startOf(period: Period, now: number) {
 	if (period === '24h') return Math.floor(now / HOUR_MS) * HOUR_MS - 23 * HOUR_MS
 	let days = 7
-	if (period === '30d') days = 30
-	return Math.floor(now / DAY_MS) * DAY_MS - (days - 1) * DAY_MS
+	if (period !== '7d') days = 30
+	const start = Math.floor(now / DAY_MS) * DAY_MS - (days - 1) * DAY_MS
+	// shortcut: Vercel keeps one month, so from 28 January this is the same as 30 days; upgrade with the monthly summaries.
+	if (period === 'post') return Math.max(start, POST_DAY)
+	return start
 }
 
 /** Rows with the same name added up, from most to fewest visitors. */
@@ -77,7 +83,10 @@ type Options = { fetch?: typeof globalThis.fetch; now?: number }
 /** Throws rather than show zeros when Vercel does not answer. */
 export async function readReport(token: string, period: Period, options: Options = {}): Promise<Report> {
 	const { fetch = globalThis.fetch, now = Date.now() } = options
-	const range = { since: new Date(startOf(period, now)).toISOString(), until: new Date(now).toISOString() }
+	const start = startOf(period, now)
+	// Before the day of the post there is nothing to ask for.
+	if (start > now) return { visitors: 0, pageviews: 0, unit: 'day', timeline: [], countries: [], sources: [], refs: [] }
+	const range = { since: new Date(start).toISOString(), until: new Date(now).toISOString() }
 
 	async function visitsBy(by: string, extra: Record<string, string> = {}) {
 		const query = new URLSearchParams({ ...PROJECT, ...range, by, limit: '100', ...extra })
