@@ -396,7 +396,7 @@
 			"24h": "24 hores",
 			"7d": "7 dies",
 			"30d": "30 dies",
-			"post": "Des del 29 des."
+			"post": "Des del 28 des."
 		},
 		"totals": "{visitors, plural, one {# visitant} other {# visitants}} · {pageviews, plural, one {# pàgina vista} other {# pàgines vistes}}",
 		"note": "Qui torna un altre dia compta una altra vegada. Les visites d’aquest navegador ja no es compten.",

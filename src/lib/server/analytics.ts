@@ -10,7 +10,7 @@ const HOUR_MS = 60 * 60 * 1000
 const DAY_MS = 24 * HOUR_MS
 
 /** The day of the LinkedIn post. Vercel cuts the days in UTC, so it starts at 1:00 in Madrid. */
-const POST_DAY = Date.parse('2026-12-29T00:00:00Z')
+const POST_DAY = Date.parse('2026-12-28T00:00:00Z')
 
 export const PERIODS = ['24h', '7d', '30d', 'post'] as const
 export type Period = (typeof PERIODS)[number]
@@ -63,7 +63,7 @@ function startOf(period: Period, now: number) {
 	let days = 7
 	if (period !== '7d') days = 30
 	const start = Math.floor(now / DAY_MS) * DAY_MS - (days - 1) * DAY_MS
-	// shortcut: Vercel keeps one month, so from 28 January this is the same as 30 days; upgrade with the monthly summaries.
+	// shortcut: Vercel keeps one month, so from 27 January this is the same as 30 days; upgrade with the monthly summaries.
 	if (period === 'post') return Math.max(start, POST_DAY)
 	return start
 }

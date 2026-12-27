@@ -95,9 +95,9 @@ test('readReport: since the post asks from its day, never past the month Vercel 
 		assert.equal(report.unit, 'day')
 		return requests[0]?.url.searchParams.get('since')
 	}
-	assert.equal(await sinceAt('2026-12-28T23:59:59Z'), undefined)
-	assert.equal(await sinceAt('2026-12-29T09:00:00Z'), '2026-12-29T00:00:00.000Z')
-	assert.equal(await sinceAt('2027-01-15T09:00:00Z'), '2026-12-29T00:00:00.000Z')
+	assert.equal(await sinceAt('2026-12-27T23:59:59Z'), undefined)
+	assert.equal(await sinceAt('2026-12-28T09:00:00Z'), '2026-12-28T00:00:00.000Z')
+	assert.equal(await sinceAt('2027-01-15T09:00:00Z'), '2026-12-28T00:00:00.000Z')
 	assert.equal(await sinceAt('2027-02-10T09:00:00Z'), '2027-01-12T00:00:00.000Z')
 })
 
