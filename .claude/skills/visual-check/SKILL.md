@@ -1,6 +1,6 @@
 ---
 name: visual-check
-description: Use after changing anything visible (layout, spacing, colours, a component, copy that can wrap) to look at the result in a browser across both themes, four widths and both locales before calling it done. Also use when asked to check, compare or measure how a page looks.
+description: Use after changing anything visible (layout, spacing, colours, a component, copy that can wrap) to look at the result in a browser across both themes, four widths and the three locales before calling it done. Also use when asked to check, compare or measure how a page looks.
 ---
 
 # Visual check (themes × widths × locales)
@@ -13,13 +13,13 @@ description: Use after changing anything visible (layout, spacing, colours, a co
 | --- | --- | --- |
 | Theme | light, dark | emulate `prefers-color-scheme`, or click the theme button (see below) |
 | Width | 1440, 820, 390, 320 px | the browser viewport |
-| Locale | en, es | open `/en/…` or `/es/…`: the proxy stores the `NEXT_LOCALE` cookie and redirects to the bare URL |
+| Locale | es, en, ca | open `/es/…`, `/en/…` or `/ca/…`: the proxy stores the `NEXT_LOCALE` cookie and redirects to the bare URL |
 
-Not every change needs all 16 cells. Cover what the change can affect:
+Not every change needs all 24 cells. Cover what the change can affect:
 
-- **Layout or spacing**: every width, one theme, `es` (its copy is usually the longest).
+- **Layout or spacing**: every width, one theme, `es` and `ca` (their copy is usually the longest).
 - **Colour, border, shadow, background**: both themes, one width.
-- **Copy**: both locales at 390 and 1440 px, to catch wrapping and overflow.
+- **Copy**: every locale at 390 and 1440 px, to catch wrapping and overflow.
 - **A new component**: everything.
 
 The only breakpoint Beacon's own components use is `sm` (640 px). Below it, the job Sheet takes the full width. `md` (768 px) only changes the input font size (shadcn's `md:text-sm`).

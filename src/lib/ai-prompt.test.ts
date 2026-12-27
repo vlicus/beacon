@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createTranslator } from 'next-intl'
+import ca from '../../messages/ca.json'
 import en from '../../messages/en.json'
 import es from '../../messages/es.json'
 import { aiPromptValues } from '@lib/ai-prompt'
@@ -20,6 +21,19 @@ test('aiPromptValues gives the page URL, every technology id, the levels, the wo
 	})
 })
 
+/** Every key of a catalog, with its path: "Header.home". */
+function keysOf(value: object, path = ''): string[] {
+	return Object.entries(value).flatMap(([key, child]) => {
+		if (typeof child === 'string') return [path + key]
+		return keysOf(child, `${path}${key}.`)
+	})
+}
+
+test('the three catalogs have the same keys', () => {
+	assert.deepEqual(keysOf(es).toSorted(), keysOf(en).toSorted())
+	assert.deepEqual(keysOf(ca).toSorted(), keysOf(en).toSorted())
+})
+
 /** Every string in a namespace of the catalog, nested ones included. */
 function textsOf(value: unknown): string[] {
 	if (typeof value === 'string') return [value]
@@ -28,7 +42,8 @@ function textsOf(value: unknown): string[] {
 
 for (const [locale, messages] of [
 	['en', en],
-	['es', es]
+	['es', es],
+	['ca', ca]
 ] as const) {
 	test(`the ${locale} prompt has every value and an example URL that Beacon reads whole`, () => {
 		for (const name of ['{baseUrl}', '{techIds}', '{levels}', '{modes}', '{provinceIds}', '{countryIds}']) assert.ok(messages.AiPage.prompt.includes(name), name)

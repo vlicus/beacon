@@ -1,0 +1,388 @@
+{
+	"Metadata": {
+		"title": "Ofertes de tecnologia obertes a Espanya i Llatinoamèrica | Beacon",
+		"description": "Ofertes de tecnologia obertes a Espanya i Llatinoamèrica: en remot, i a Espanya també híbrides i presencials. Filtra per país, tecnologia, modalitat, província, nivell, data i salari.",
+		"ogImageAlt": "El logotip de Beacon: un far amb un feix de llum que travessa la paraula BEACON, sobre el mar"
+	},
+	"Header": {
+		"home": "Beacon, ves a l’inici",
+		"language": "Idioma",
+		"ai": "Fes servir Beacon amb la teva IA",
+		"aiShort": "IA",
+		"mainNav": "Principal",
+		"darkTheme": "Tema fosc"
+	},
+	"Home": {
+		"title": "Ofertes de tecnologia obertes a Espanya i Llatinoamèrica",
+		"subtitle": "Ofertes recents de Himalayas i dels webs de feina de centenars d’empreses, actualitzades dos cops al dia: en remot, i a Espanya també híbrides i presencials. Filtra per país, tecnologia, modalitat, província, nivell, data i salari."
+	},
+	"Jobs": {
+		"searchLabel": "Cerca ofertes",
+		"searchPlaceholder": "Lloc, empresa o tecnologia",
+		"searchButton": "Cerca",
+		"filtersButton": "Filtres",
+		"filtersInUse": "{count, plural, one {# filtre posat} other {# filtres posats}}",
+		"countryLabel": "País",
+		"techLabel": "Tecnologies",
+		"techPlaceholder": "Cerca tecnologies",
+		"techEmpty": "Cap tecnologia coincideix",
+		"removeTech": "Treu {tech}",
+		"moreTechs": "+{count} més",
+		"clearTechs": "Treu totes les tecnologies",
+		"provinceLabel": "Província",
+		"provincePlaceholder": "Cerca província o ciutat",
+		"provinceSpainOnly": "Només a Espanya",
+		"provinceEmpty": "Cap província coincideix",
+		"removeProvince": "Treu {province}",
+		"moreProvinces": "+{count} més",
+		"clearProvinces": "Treu totes les províncies",
+		"levelLabel": "Nivell",
+		"anyLevel": "Qualsevol nivell",
+		"anyMode": "Qualsevol modalitat",
+		"levels": {
+			"JUNIOR": "Júnior",
+			"MID": "Intermedi",
+			"SENIOR": "Sènior",
+			"LEAD": "Líder"
+		},
+		"sinceLabel": "Publicada",
+		"anyDate": "Qualsevol data",
+		"since": {
+			"DAY": "Últimes 24 hores",
+			"WEEK": "Última setmana",
+			"MONTH": "Últim mes"
+		},
+		"salaryLabel": "Salari brut anual",
+		"anySalary": "Qualsevol salari",
+		"salaryFrom": "Des de {amount}",
+		"salaryNote": "Moltes ofertes no indiquen el salari; amb aquest filtre no apareixen.",
+		"provinceNote": "També surten les ofertes en remot.",
+		"summary": "{count, plural, one {Es mostra # oferta} other {Es mostren # ofertes}}",
+		"summaryOfTotal": "Es mostren {count, number} de <strong>{total, plural, one {# oferta} other {# ofertes}}</strong>",
+		"scrollForMore": "baixa per veure’n més",
+		"openTo": "Oberta a {places}{more, plural, =0 {} other { +#}}",
+		"openToWorld": "Oberta a qualsevol país",
+		"cities": "{places}{more, plural, =0 {} other { +#}}",
+		"salaryPerYear": "{salary} bruts l’any",
+		"workMode": {
+			"REMOTE": "Remot",
+			"HYBRID": "Híbrid",
+			"ONSITE": "Presencial"
+		},
+		"uncategorized": "Sense categoria",
+		"uncategorizedHint": "{source} no ha posat cap categoria a aquesta oferta (com ara {categories}). La mostrem per si és de tecnologia.",
+		"via": "via <link>{source}</link>",
+		"newTab": "(s’obre en una pestanya nova)",
+		"published": "Publicada {time}",
+		"workModeLabel": "Modalitat",
+		"workModeUnknown": "Modalitat no indicada",
+		"workModeUnknownHint": "L’oferta no diu si és remota, híbrida o presencial: revisa-la abans d’aplicar-hi.",
+		"notStated": "No indicat",
+		"descriptionTitle": "Descripció",
+		"detailsTitle": "Més detalls",
+		"openToLabel": "Oberta a",
+		"anywhere": "Qualsevol país",
+		"morePlaces": "{count, plural, one {i # país més} other {i # països més}}",
+		"placeLabel": "Ubicació",
+		"moreCities": "{count, plural, one {i # lloc més} other {i # llocs més}}",
+		"categoriesLabel": "Categories",
+		"openJob": "Veure l’oferta a {source}",
+		"share": "Comparteix",
+		"shareText": "{title} a {company}\n{url}\n\nTrobada a Beacon, cercador gratuït d’ofertes tech: {site}",
+		"shareCopied": "Oferta copiada. Enganxa-la on vulguis.",
+		"shareFailed": "No s’ha pogut compartir ni copiar l’oferta",
+		"close": "Tanca",
+		"loading": "S’estan carregant les ofertes…",
+		"loadMore": "Carrega més ofertes",
+		"loadingMore": "S’estan carregant més ofertes…",
+		"retryMore": "No s’han pogut carregar més ofertes. Torna-ho a provar",
+		"end": "No hi ha més ofertes amb aquests filtres.",
+		"backToTop": "Torna a dalt",
+		"emptyTitle": "Cap oferta coincideix amb la teva cerca",
+		"didYouMean": "Volies dir <link>“{query}”</link>?",
+		"emptyHint": "Prova amb altres paraules o treu algun filtre.",
+		"errorTitle": "No s’han pogut carregar les ofertes",
+		"errorHint": "Comprova la connexió i torna-ho a provar.",
+		"retry": "Torna-ho a provar",
+		"opened": "Oberta",
+		"allTrackedTitle": "Ja tens aquestes ofertes a Seguiment",
+		"allTrackedHint": "Prova amb altres filtres per veure’n més."
+	},
+	"NotFound": {
+		"title": "Aquí no hi ha res",
+		"text": "Hem buscat pertot arreu i aquesta pàgina no apareix. Les ofertes sí que són al seu lloc.",
+		"jobs": "Veure ofertes"
+	},
+	"ErrorPage": {
+		"title": "Alguna cosa ha fallat",
+		"text": "No hem pogut mostrar aquesta pàgina. Normalment s’arregla quan ho tornes a provar.",
+		"retry": "Torna-ho a provar",
+		"jobs": "Veure ofertes"
+	},
+	"Sources": {
+		"label": "Estat de les fonts",
+		"all": "Fonts",
+		"updated": "<link>{source}</link>: {count, plural, one {# oferta} other {# ofertes}}, actualitzada {time}",
+		"allUpdated": "<link>{source}</link> actualitzades {time}",
+		"failed": "<link>{source}</link>: l’última actualització va fallar {time}"
+	},
+	"AiPage": {
+		"metaTitle": "Fes servir Beacon amb la teva IA",
+		"metaDescription": "La teva IA llegeix el teu CV i et dona un enllaç a Beacon amb els filtres adequats. Beacon no veu mai el teu CV.",
+		"title": "Fes servir Beacon amb la teva IA",
+		"intro": "La teva IA llegeix el teu CV i et torna un enllaç a Beacon amb els filtres ja posats: país, tecnologia, nivell, modalitat, província i salari. Beacon no veu mai el teu CV: es queda al teu xat.",
+		"stepsTitle": "Com funciona",
+		"steps": {
+			"open": "Obre el xat de la teva IA: Claude, ChatGPT, Gemini o una altra.",
+			"paste": "Prem “Veure el text”, copia’l i enganxa’l al xat.",
+			"cv": "Adjunta el teu CV o enganxa’l després del text, i envia-ho.",
+			"link": "Obre l’enllaç que et torni. Si no el pots prémer, o en prémer-lo no arribes a Beacon, copia’l i enganxa’l a la barra d’adreces. Després pots canviar qualsevol filtre."
+		},
+		"showPrompt": "Veure el text",
+		"dialogTitle": "Text per a la teva IA",
+		"dialogDescription": "Això és exactament el que es copia. Enganxa-ho a la teva IA juntament amb el teu CV.",
+		"promptLabel": "Text per a la teva IA",
+		"copy": "Copia",
+		"copied": "Copiat",
+		"copyFailed": "No s’ha pogut copiar; selecciona el text i copia’l a mà.",
+		"close": "Tanca",
+		"tipsTitle": "Perquè la teva IA llegeixi bé el teu CV",
+		"tips": {
+			"names": "Anomena cada tecnologia pel seu nom habitual: TypeScript, Kubernetes, PostgreSQL.",
+			"pdf": "Fes servir un PDF amb text seleccionable, no un escaneig ni una foto.",
+			"years": "Posa les dates de cada feina, perquè es vegin els teus anys d’experiència.",
+			"place": "Posa la ciutat on vius i si prefereixes treballar en remot, híbrid o presencial, si vols que l’enllaç hi filtri.",
+			"salary": "Indica el salari que busques, si vols que l’enllaç hi filtri."
+		},
+		"prompt": "Llegeix el CV que t’adjunto o enganxo a sota i crea un enllaç a Beacon, una llista d’ofertes de tecnologia obertes a Espanya i Llatinoamèrica (en remot, i a Espanya també híbrides i presencials), amb els filtres que encaixen amb mi.\n\nRegles:\n1. tech: fins a 10 tecnologies del meu CV, fent servir només aquests ids i escrits tal qual: {techIds}. Deixa fora el que no sigui a la llista.\n2. level: 1 o 2 d’aquests valors: {levels}. Menys de 2 anys d’experiència professional: JUNIOR. De 2 a 5 anys: MID. Més de 5 anys: SENIOR. Si dirigeixo persones o equips: LEAD.\n3. country: només si el meu CV o jo diem que visc a Llatinoamèrica, el codi d’aquell país, d’aquesta llista i escrit tal qual: {countryIds}. Si visc a Espanya o no se sap, no el posis.\n4. mode: només si el meu CV o jo diem quina modalitat prefereixo, 1 o 2 d’aquests valors: {modes}. REMOTE és en remot, HYBRID híbrid i ONSITE presencial. Si no, o si poses country (fora d’Espanya totes són en remot), no el posis.\n5. province: només si el meu CV o jo diem on visc a Espanya, l’id d’aquella província, d’aquesta llista i escrit tal qual: {provinceIds}. Si no, no el posis.\n6. salary: només si el meu CV o jo donem una xifra, en euros bruts l’any, sense punts ni espais (per exemple 50000). Si no, no el posis.\n7. No facis servir cap altre paràmetre: ni q, ni since, ni source.\n\nSepara els valors amb comes i sense espais. Respon només amb l’enllaç, com en aquest exemple:\n{baseUrl}?tech=react,typescript&level=SENIOR&mode=HYBRID&province=madrid&salary=50000\ni després una línia que expliqui què has triat. Si ets Gemini, escriu l’enllaç dins d’un bloc de codi, perquè no es converteixi en una cerca de Google."
+	},
+	"SourcesPage": {
+		"metaTitle": "Fonts de les ofertes",
+		"metaDescription": "D’on surten les ofertes de Beacon, quan s’actualitzen i com demanar que se’n retiri una.",
+		"title": "Fonts",
+		"intro": "D’on surten les ofertes de Beacon i com demanar que se’n retiri una.",
+		"originTitle": "D’on surten",
+		"origin": "Beacon llegeix dos cops al dia les ofertes de tecnologia de <himalayas>Himalayas</himalayas> obertes a Espanya i Llatinoamèrica, i les obertes a Espanya dels webs de feina de centenars d’empreses, que publiquen en {count} sistemes de selecció: {systems}. Cada oferta enllaça a l’original sense tocar-la i diu d’on ve.",
+		"statusTitle": "Estat de cada font",
+		"statusNote": "Cada número són les ofertes que aquella font va llegir en l’última actualització, de tots els països. No totes surten a la teva cerca: unes són d’un altre país i d’altres es repeteixen en una altra font.",
+		"companiesTitle": "La llista d’empreses",
+		"companies": "Les empreses surten del <list>StoreSignal ATS job boards directory</list>, amb llicència <license>CC BY 4.0</license>. Beacon no la fa servir sencera: cada setmana la repassa i es queda amb les empreses que tenen ofertes de tecnologia obertes a Espanya.",
+		"takedownTitle": "Retirar ofertes",
+		"takedown": "Si la teva empresa no vol que les seves ofertes surtin a Beacon, o prefereix que només es vegi un extracte de cadascuna, escriu a <mail>{email}</mail> amb el nom de l’empresa i l’enllaç al seu web de feina. Et respondré en uns dies."
+	},
+	"Footer": {
+		"sources": "Fonts",
+		"madeBy": "Fet per {name}",
+		"email": "Correu",
+		"emailLabel": "Envia un correu a {email}",
+		"copyEmail": "Copia el correu",
+		"emailCopied": "Correu copiat",
+		"copyEmailFailed": "No s’ha pogut copiar el correu",
+		"linkedinLabel": "{name} a LinkedIn",
+		"githubLabel": "El codi de Beacon a GitHub",
+		"tracking": "Seguiment",
+		"privacy": "Privacitat",
+		"tour": "Tour",
+		"pagesLabel": "Pàgines de Beacon"
+	},
+	"Tour": {
+		"offerTitle": "És el primer cop que véns?",
+		"offerText": "T’ensenyo com funciona Beacon en 30 segons.",
+		"start": "Comença",
+		"decline": "No, gràcies",
+		"progress": "Pas {step} de {total}",
+		"skip": "Omet",
+		"back": "Enrere",
+		"next": "Següent",
+		"finish": "Acaba",
+		"steps": {
+			"FILTERS": {
+				"title": "Digues on vius i què busques",
+				"text": "Tria el teu país i les teves tecnologies, i la llista canvia a l’instant. També pots filtrar per nivell, data i salari. Al mòbil, gairebé tots són a «Filtres»."
+			},
+			"JOB": {
+				"title": "Obre una oferta i queda desada",
+				"text": "Prem el títol per veure’n la fitxa i, a dins, «Veure l’oferta a…». Beacon la marca com a «Oberta» i, el pròxim cop que carregui la llista, la trobaràs a Seguiment."
+			},
+			"TABS": {
+				"title": "Quatre pestanyes per no perdre’t",
+				"text": "Cada oferta és sempre en una de les quatre."
+			},
+			"STATUS": {
+				"title": "Tu decideixes en quin punt es troba",
+				"text": "Amb aquests botons passes cada oferta d’una pestanya a una altra. Tot es desa només en aquest navegador."
+			},
+			"AI": {
+				"title": "Tens el CV a mà?",
+				"text": "Amb «Fes servir Beacon amb la teva IA», el teu assistent llegeix el teu CV i et dona un enllaç amb la cerca ja feta."
+			}
+		},
+		"tabs": {
+			"JOBS": "Les que encara no has obert",
+			"OPENED": "Les que has obert sense haver-hi aplicat encara",
+			"APPLIED": "Aquelles a les quals ja has aplicat",
+			"ARCHIVED": "Les que has apartat"
+		}
+	},
+	"Toasts": {
+		"label": "Avisos",
+		"close": "Tanca l’avís"
+	},
+	"Tracking": {
+		"saved": "Desada a Seguiment",
+		"moved": {
+			"OPENED": "Oferta moguda a Seguiment",
+			"APPLIED": "Oferta moguda a Aplicades",
+			"ARCHIVED": "Oferta moguda a Arxivades"
+		},
+		"removed": "Oferta treta del seguiment",
+		"undo": "Desfés",
+		"metaTitle": "Seguiment de les teves ofertes",
+		"metaDescription": "Les ofertes que has obert des de Beacon i a les quals encara no has aplicat.",
+		"titles": {
+			"OPENED": "Ofertes per confirmar",
+			"APPLIED": "Ofertes a les quals has aplicat",
+			"ARCHIVED": "Ofertes que has apartat"
+		},
+		"intro": {
+			"OPENED": "Les ofertes que obres des de la seva fitxa arriben aquí. Prem «Hi he aplicat» per passar-ne una a Aplicades o «Arxiva» per apartar-la.",
+			"APPLIED": "Les ofertes que marques amb «Hi he aplicat» es desen aquí. Si t’has equivocat, prem «Per confirmar» perquè torni a Seguiment.",
+			"ARCHIVED": "Les ofertes que arxives es desen aquí. Prem «Hi he aplicat» per passar-ne una a Aplicades o «Per confirmar» perquè torni a Seguiment."
+		},
+		"tabsLabel": "Ofertes, seguiment, aplicades i arxivades",
+		"tabJobs": "Ofertes",
+		"tabTracking": "Seguiment",
+		"signInIntro": "Entra amb el teu compte i Beacon desarà aquí les ofertes que obris, perquè sàpigues a quines has aplicat i les tinguis en qualsevol dispositiu.",
+		"signIn": "Entra amb Google",
+		"accountNote": "El compte és opcional i només serveix per desar el teu seguiment. <link>Què desa Beacon</link>.",
+		"loginFailed": "No s’ha pogut entrar. Torna-ho a provar.",
+		"groups": {
+			"APPLIED": "Aplicades",
+			"ARCHIVED": "Arxivades"
+		},
+		"changed": {
+			"OPENED": "oberta {time}",
+			"APPLIED": "aplicada {time}",
+			"ARCHIVED": "arxivada {time}"
+		},
+		"empty": {
+			"OPENED": "No tens ofertes per confirmar. Obre’n una amb el botó de la seva fitxa i apareixerà aquí.",
+			"APPLIED": "No tens ofertes aplicades. Prem «Hi he aplicat» en una de Seguiment i apareixerà aquí.",
+			"ARCHIVED": "No tens ofertes arxivades. Les que arxivis apareixeran aquí."
+		},
+		"appliedMetaTitle": "Ofertes a les quals has aplicat",
+		"appliedMetaDescription": "Les ofertes que has marcat com a aplicades al teu seguiment.",
+		"archivedMetaTitle": "Ofertes arxivades",
+		"archivedMetaDescription": "Les ofertes que has apartat del teu seguiment.",
+		"errorTitle": "No s’ha pogut carregar el teu seguiment",
+		"retry": "Torna-ho a provar",
+		"saveFailed": "No s’ha pogut desar el canvi. Torna-ho a provar.",
+		"account": "El teu compte",
+		"signedInAs": "Has entrat com a {email}",
+		"signOut": "Tanca la sessió",
+		"signOutAll": "Tanca la sessió a tots els dispositius",
+		"accountFailed": "No s’ha pogut completar. Torna-ho a provar.",
+		"deleteAccount": "Esborra el meu compte",
+		"deleteTitle": "Vols esborrar el teu compte?",
+		"deleteDescription": "S’esborren ara mateix el teu compte de Beacon i tot el teu seguiment. No es pot desfer. El teu compte de Google no canvia.",
+		"deleteConfirm": "Esborra el meu compte",
+		"cancel": "Cancel·la",
+		"close": "Tanca",
+		"localNote": "Les teves ofertes es desen només en aquest navegador. Si n’esborres les dades, es perden. Descarrega una còpia per no perdre-les o per portar-les a un altre dispositiu.",
+		"backup": "Còpia de tot",
+		"backupTitle": "Còpia de totes les teves ofertes",
+		"backupScope": "Una sola còpia desa les tres llistes.",
+		"backupCounts": "Seguiment {opened} · Aplicades {applied} · Arxivades {archived}",
+		"backupDownload": "Descarrega la còpia",
+		"backupRestore": "Recupera una còpia",
+		"backupFile": "beacon-seguiment",
+		"backupRestored": "Còpia recuperada: {added, plural, one {# oferta nova} other {# ofertes noves}} i {updated, plural, one {# actualitzada} other {# actualitzades}}.",
+		"backupNothingNew": "Còpia llegida: ja tenies totes les ofertes al dia.",
+		"backupUnreadable": "{count, plural, one {No s’ha pogut llegir # oferta del fitxer.} other {No s’han pogut llegir # ofertes del fitxer.}}",
+		"backupInvalid": "Aquest fitxer no és una còpia de Beacon, o està malmès. No s’ha canviat res.",
+		"localFailed": "Aquest navegador no deixa desar el teu seguiment: els canvis es perdran quan tanquis la pàgina.",
+		"actions": {
+			"OPENED": "Per confirmar",
+			"APPLIED": "Hi he aplicat",
+			"ARCHIVED": "Arxiva",
+			"REMOVE": "Treu"
+		},
+		"tips": {
+			"OPENED": "Passa-la a Seguiment, si encara no hi has aplicat",
+			"APPLIED": "Passa-la a Aplicades",
+			"ARCHIVED": "Aparta-la a Arxivades",
+			"REMOVE": "Deixa de seguir-la. Torna a la llista si continua oberta"
+		}
+	},
+	"PrivacyPage": {
+		"metaTitle": "Privacitat",
+		"metaDescription": "Què desa Beacon sobre tu, per a què i com esborrar-ho.",
+		"title": "Privacitat",
+		"intro": "Què desa Beacon sobre tu, per a què i com esborrar-ho. Pots cercar i obrir ofertes sense crear cap compte.",
+		"without": {
+			"title": "Sense compte",
+			"text": "Beacon no sap qui ets. El teu navegador desa les teves preferències (idioma, país i tema), si ja has vist el tour, l’última cerca i les ofertes que obres, per marcar-les a la llista. Les ofertes obertes no surten del teu navegador mentre no entris amb un compte."
+		},
+		"with": {
+			"title": "Amb compte",
+			"text": "Quan entres amb Google, Beacon rep i desa el teu correu, el teu nom i la teva foto de perfil. No rep la teva contrasenya ni veu el teu correu de Gmail. També desa les ofertes que obres, el seu estat (per confirmar, aplicada o arxivada) i les dates. Les que vas obrir abans d’entrar en aquell navegador passen al teu compte."
+		},
+		"purpose": {
+			"title": "Per a què",
+			"text": "Només per mantenir el teu seguiment. Beacon no ven les teves dades, no les fa servir per a publicitat i no t’envia correus. Beacon tracta les teves dades per donar-te el servei de seguiment que demanes en crear el compte."
+		},
+		"where": {
+			"title": "On es desa",
+			"text": "El teu compte i el teu seguiment són a Supabase, el servei de base de dades de Beacon, en servidors d’Irlanda (Unió Europea). Cada persona només pot llegir el que és seu. La teva sessió va xifrada en una galeta que només entén el servidor de Beacon. Caduca després de 14 dies sense fer-la servir, o al cap de 30 dies d’haver entrat. Les teves dades es desen fins que esborris el teu compte."
+		},
+		"who": {
+			"title": "Qui ho pot veure",
+			"text": "Qui manté Beacon administra la base de dades, així que pot veure quins comptes existeixen i té accés tècnic al que s’hi desa. No consulta les ofertes de cada persona."
+		},
+		"visits": {
+			"title": "Visites",
+			"text": "Beacon compta les visites amb Vercel Analytics, que no fa servir galetes i descarta l’identificador de cada visita al cap de 24 hores."
+		},
+		"delete": {
+			"title": "Com esborrar-ho",
+			"text": "A Seguiment, el botó «Esborra el meu compte» esborra a l’instant el teu compte i el teu seguiment. Sense compte, n’hi ha prou d’esborrar les dades d’aquest lloc al teu navegador."
+		},
+		"contactTitle": "Responsable i contacte",
+		"contact": "El responsable de les teves dades és {name}. Pots escriure a <mail>{email}</mail>.",
+		"providers": {
+			"title": "Proveïdors",
+			"text": "Hi intervenen Google (entrada), Supabase (base de dades) i Vercel (allotjament). Són empreses que poden tractar dades fora de la Unió Europea."
+		},
+		"country": {
+			"title": "El teu país i la teva IP",
+			"text": "Vercel dedueix el teu país a partir de la teva IP per ensenyar-te les ofertes que et corresponen. Beacon no desa la teva IP. Si entres amb Google, el teu navegador passa per Google i Supabase, que la veuen i poden registrar-la."
+		},
+		"rights": {
+			"title": "Els teus drets",
+			"text": "Pots demanar accedir a les teves dades, corregir-les, esborrar-les, limitar-ne l’ús o oposar-t’hi, o endur-te-les. També pots reclamar davant l’Agència Espanyola de Protecció de Dades (aepd.es)."
+		},
+		"local": {
+			"intro": "Què desa Beacon sobre tu, per a què i com esborrar-ho. No cal cap compte.",
+			"stored": {
+				"title": "Què es desa",
+				"text": "Beacon no sap qui ets. El teu navegador desa les teves preferències (idioma, país i tema), si ja has vist el tour, l’última cerca i les ofertes que obres, amb el seu estat (per confirmar, aplicada o arxivada) i les dates. El teu seguiment no surt del teu navegador: Beacon no el rep. Si descarregues una còpia, el fitxer es queda al teu dispositiu, sense xifrar."
+			},
+			"purpose": {
+				"title": "Per a què",
+				"text": "Per recordar les teves preferències i mantenir el teu seguiment. Beacon no ven les teves dades, no les fa servir per a publicitat i no t’envia correus."
+			},
+			"providers": {
+				"title": "Proveïdors",
+				"text": "Vercel allotja Beacon: rep la teva IP i les pàgines que visites, amb el que cerques, perquè calen per ensenyar-te el web i comptar les visites (interès legítim). Pot tractar dades fora de la Unió Europea. La base de dades d’ofertes és a Supabase, que rep el que cerques, però no la teva IP ni el teu seguiment."
+			},
+			"country": {
+				"title": "El teu país i la teva IP",
+				"text": "Vercel dedueix el teu país a partir de la teva IP per ensenyar-te les ofertes que et corresponen. Beacon no desa la teva IP."
+			},
+			"delete": {
+				"title": "Com esborrar-ho",
+				"text": "A Seguiment, el botó «Treu» de cada oferta l’esborra del teu seguiment. Per esborrar-ho tot, esborra les dades d’aquest lloc al teu navegador."
+			}
+		}
+	}
+}

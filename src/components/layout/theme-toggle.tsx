@@ -39,7 +39,7 @@ export function ThemeToggle() {
 	}
 
 	// The icons switch through CSS, so the server and the browser render the same markup.
-	// `after:` widens the 26 px target to 38×42, mostly rightwards: on phones the "ES" link is only 4 px to the left.
+	// `after:` widens the 26 px target to 38×42, mostly rightwards: on phones the language select is only 8 px to the left.
 	// .gradient-edge and .theme-ring (globals.css) draw the ring, like the AI pill's but grey.
 	return (
 		<Button

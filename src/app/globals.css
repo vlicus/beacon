@@ -147,7 +147,8 @@
 
   /* Phones. The name nearly fills the space before the links, and behind its letters the beam only shows past them:
      it stays bright across the name (25% at 130 px, about where the name ends) and is out where the AI link ends, so
-     it never reaches EN's grey text. That link ends 117 px from the screen's right and the lamp is 32 px in, hence 100vw - 150px.
+     it never reaches the language select. That link ends 112 px from the screen's right and the lamp is 32 px in, so 100vw - 150px
+     leaves 6 px to spare.
      And the lighthouse sits 16 px from the edge, so the beam turned left would be a stub stuck to it: here it never
      goes left. It shrinks into the lamp, which flashes, and grows back to the right, so the light is never out for long.
      Inside the layer, so the unlayered reduced-motion rule below still stops it. */
@@ -201,14 +202,14 @@
     --edge-to: var(--ai-to);
   }
 
-  /* The theme button's ring: the control-border grey, so the AI pill keeps the only colour in the header. */
+  /* The ring of the theme button and the language select: the control-border grey, so the AI pill keeps the only colour in the header. */
   .theme-ring {
     --edge-from: var(--input);
     --edge-to: var(--input);
   }
 }
 
-/* A thin gradient border from --edge-from through --edge-via to --edge-to, for the header's buttons. The inner layer
+/* A thin gradient border from --edge-from through --edge-via to --edge-to, for the header's controls. The inner layer
    fills the padding box over the gradient; hover and the current page tint it. Outside the layers so Button's
    bg-clip-padding and 1px border utilities can't clip the gradient away. */
 .gradient-edge {

@@ -13,7 +13,7 @@ export function SiteNav() {
 	if (pathname === '/ai') current = 'page'
 
 	return (
-		<nav aria-label={t('mainNav')} className='text-sm max-sm:mr-1'>
+		<nav aria-label={t('mainNav')} className='text-sm'>
 			{/* .gradient-edge and .ai-pill (globals.css) draw the gradient border and the hover and current-page tint. */}
 			<Link
 				href='/ai'

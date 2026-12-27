@@ -53,7 +53,7 @@ test('a language picked with the switcher still wins', () => {
 	assert.equal(rewriteOf({ cookie: 'NEXT_LOCALE=en', 'accept-language': 'es-ES' }), 'http://x.test/en/ai')
 })
 
-test('a page answers at its URL in the reader\'s language, and one in the other language redirects there with its query', () => {
+test('a page answers at its URL in the reader\'s language, and one in another language redirects there with its query', () => {
 	const EN = { cookie: 'NEXT_LOCALE=en' }
 	const spanish = proxy(new NextRequest('http://x.test/seguimiento'))
 	assert.equal(spanish.headers.get('x-middleware-rewrite'), 'http://x.test/es/tracking')
@@ -62,4 +62,9 @@ test('a page answers at its URL in the reader\'s language, and one in the other 
 	assert.equal(locationOf('http://x.test/seguimiento?error=login', EN), 'http://x.test/tracking?error=login')
 	assert.equal(locationOf('http://x.test/tracking'), 'http://x.test/seguimiento')
 	assert.equal(locationOf('http://x.test/en/privacy'), 'http://x.test/privacy')
+	const CA = { cookie: 'NEXT_LOCALE=ca' }
+	const catalan = proxy(new NextRequest('http://x.test/seguiment', { headers: CA }))
+	assert.equal(catalan.headers.get('x-middleware-rewrite'), 'http://x.test/ca/tracking')
+	assert.equal(locationOf('http://x.test/seguimiento', CA), 'http://x.test/seguiment')
+	assert.equal(locationOf('http://x.test/seguiment'), 'http://x.test/seguimiento')
 })

@@ -1,24 +1,25 @@
 'use client'
 
-import { Suspense, type MouseEvent } from 'react'
+import { Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations, type Locale } from 'next-intl'
+import { Select } from '@components/ui/select'
 import { getPathname, usePathname } from '@i18n/navigation'
 import { LOCALE_COOKIE_MAX_AGE, LOCALE_NAMES, routing } from '@i18n/routing'
 import { toQueryString } from '@lib/schemas/jobs-query'
 
 /** Switching language keeps the page's query, such as the job filters a link from an AI brings. */
 export function LocaleSwitcher() {
-	// The prerendered header can't know the query: it ships the bare links and the browser adds the query.
+	// The prerendered header can't know the query: it ships the select without it and the browser adds it.
 	return (
-		<Suspense fallback={<LocaleLinks query='' />}>
-			<LocaleLinksWithQuery />
+		<Suspense fallback={<LocaleSelect query='' />}>
+			<LocaleSelectWithQuery />
 		</Suspense>
 	)
 }
 
-function LocaleLinksWithQuery() {
-	return <LocaleLinks query={toQueryString(useSearchParams())} />
+function LocaleSelectWithQuery() {
+	return <LocaleSelect query={toQueryString(useSearchParams())} />
 }
 
 // The same cookie the proxy writes (next-intl's name and SameSite), so either can overwrite the other.
@@ -28,7 +29,7 @@ function storeLocale(locale: string) {
 
 type Props = { query: string }
 
-function LocaleLinks(context: Props) {
+function LocaleSelect(context: Props) {
 	const { query } = context
 	const t = useTranslations('Header')
 	const current = useLocale()
@@ -39,32 +40,32 @@ function LocaleLinks(context: Props) {
 	// The new cookie makes the proxy rewrite to the other language's prerendered page, and refresh swaps it in without a
 	// page load. The URL changes to that language's first, so there is no redirect and the query's commas stay as they
 	// are. Not with router.replace: with refresh after it, going back several pages left the wrong one on screen.
-	function switchTo(event: MouseEvent, locale: Locale) {
-		if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-		event.preventDefault()
-		if (locale === current) return
+	function switchTo(locale: Locale | null) {
+		if (!locale || locale === current) return
 		storeLocale(locale)
 		window.history.replaceState(null, '', getPathname({ href, locale }))
 		router.refresh()
 	}
 
+	// The theme button's grey ring and height, so the header's three controls read as a set. text-sm! beats the 16 px that
+	// globals.css gives selects on touch screens, and `after:` makes the 26 px target 42 px tall.
 	return (
-		<nav aria-label={t('language')} className='flex items-center gap-1 text-sm'>
-			{/* The href is for a new tab or no JS: a full load of /es/…, where the proxy stores the cookie and
-          redirects to the bare URL. */}
-			{routing.locales.map(locale => (
-				<a
-					key={locale}
-					href={getPathname({ href, locale, forcePrefix: true })}
-					onClick={event => switchTo(event, locale)}
-					lang={locale}
-					hrefLang={locale}
-					aria-label={LOCALE_NAMES[locale]}
-					aria-current={locale === current}
-					className='rounded-md px-1.5 py-1 font-medium uppercase sm:px-2 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-current:text-foreground aria-current:underline aria-current:underline-offset-4'>
-					{locale}
-				</a>
-			))}
-		</nav>
+		<Select value={current} onValueChange={switchTo}>
+			<Select.Trigger
+				size='sm'
+				aria-label={`${t('language')}: ${LOCALE_NAMES[current]}`}
+				className='gradient-edge theme-ring relative cursor-pointer gap-0.5 pr-1.5 pl-2.5 text-sm! font-medium uppercase after:absolute after:-inset-y-2 after:inset-x-0 data-[size=sm]:h-6.5 data-[size=sm]:rounded-full'>
+				<Select.Value>{current}</Select.Value>
+			</Select.Trigger>
+			<Select.Content align='end' alignItemWithTrigger={false}>
+				<Select.Group>
+					{routing.locales.map(locale => (
+						<Select.Item key={locale} value={locale} lang={locale}>
+							{LOCALE_NAMES[locale]}
+						</Select.Item>
+					))}
+				</Select.Group>
+			</Select.Content>
+		</Select>
 	)
 }

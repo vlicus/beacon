@@ -9,7 +9,7 @@ This is Next.js 16.5 with `cacheComponents` on. Its APIs differ from older versi
 
 ## A page
 
-Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` in the language of the reader's cookie, answers at the URLs that `pathnames` in `src/i18n/routing.ts` gives it: the folder is in English, and Spanish has its own (see the `i18n` skill). Without its line there, `Link` rejects the page. The locale layout already provides `<html lang>`, the header, `NextIntlClientProvider` and `generateStaticParams` for both locales. `src/app/[locale]/ai/page.tsx` is a complete example: static, with its own `generateMetadata`, sections with `h2`s, and a Client Component (`AiPromptDialog`) inside a Server Component page.
+Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` in the language of the reader's cookie, answers at the URLs that `pathnames` in `src/i18n/routing.ts` gives it: the folder is in English, and Spanish and Catalan have their own (see the `i18n` skill). Without its line there, `Link` rejects the page. The locale layout already provides `<html lang>`, the header, `NextIntlClientProvider` and `generateStaticParams` for every locale. `src/app/[locale]/ai/page.tsx` is a complete example: static, with its own `generateMetadata`, sections with `h2`s, and a Client Component (`AiPromptDialog`) inside a Server Component page.
 
 1. **Page file.** A Server Component shaped like `src/app/[locale]/page.tsx`:
 
@@ -27,7 +27,7 @@ Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` in the l
 
    One `<main>` and one `h1` per page.
 
-2. **Copy.** A PascalCase namespace named after the page, in `messages/en.json` and `messages/es.json`. No hardcoded text in the components, `aria-label` and `sr-only` included. See the `i18n` skill.
+2. **Copy.** A PascalCase namespace named after the page, in every catalog in `messages/`. No hardcoded text in the components, `aria-label` and `sr-only` included. See the `i18n` skill.
 
 3. **Metadata and SEO.** The locale layout sets the site-wide title and description (`Metadata.title`, `Metadata.description`), `metadataBase` (`SITE_URL` in `src/lib/site.ts`) and the Open Graph and Twitter tags with the shared image `public/og.png`. A page that needs its own title and description exports `generateMetadata`, reading `getTranslations` with keys in its own namespace; og:title and og:description follow them. Every page also:
    - sets its canonical, `alternates: { canonical: getPathname({ href: '/<name>', locale: await getLocale() }) }` (see `src/app/[locale]/sources/page.tsx`);
@@ -40,7 +40,7 @@ Pages live under the locale segment: `src/app/[locale]/<name>/page.tsx` in the l
    - A Server Component that reads `cookies()`, `headers()`, `searchParams` or the database without `use cache` also goes inside `<Suspense>`.
    - `pnpm build` fails when a boundary is missing.
 
-5. **Link.** Page links live in `SiteNav` (`src/components/layout/site-nav.tsx`, in the header next to the language switcher): `Link` from `@i18n/navigation`, `aria-current="page"` on the current one, and labels under `Header` in both catalogs. The header is tight at 320 px (logo, page link, EN ES and the theme button, with only about 5 px to spare in Spanish): a long label gets a short visible version below `sm`, with the full one kept as the accessible name (see `Header.ai` and `Header.aiShort`). A new header link needs room made for it; measure at 320 px in both locales.
+5. **Link.** Page links live in `SiteNav` (`src/components/layout/site-nav.tsx`, in the header next to the language switcher): `Link` from `@i18n/navigation`, `aria-current="page"` on the current one, and labels under `Header` in every catalog. The header is tight at 320 px (logo, page link, the language select and the theme button, with about 24 px to spare): a long label gets a short visible version below `sm`, with the full one kept as the accessible name (see `Header.ai` and `Header.aiShort`). A new header link needs room made for it; measure at 320 px in every locale.
 
 6. **Components.** Put them in `src/components/<name>.tsx`, composed from `src/components/ui` (shadcn on Base UI) first. Imports use `@components/…`, `@lib/…` and `@hooks/…`, never `@/…`. Conditional JSX in Client Components uses `Render` (`src/components/render.tsx`), and values are chosen with `if` blocks, not ternaries.
 
@@ -59,7 +59,7 @@ Route Handlers live outside the locale: `src/app/api/<name>/route.ts`. `src/prox
 
 ## Removing a route
 
-Delete its folder, its catalog namespace in both files, its nav link, its lines in `src/app/sitemap.ts` and `src/i18n/routing.ts`, and its tests.
+Delete its folder, its namespace in every catalog, its nav link, its lines in `src/app/sitemap.ts` and `src/i18n/routing.ts`, and its tests.
 
 ## Check
 
@@ -70,4 +70,4 @@ pnpm lint
 pnpm build                # Suspense boundaries; the route table shows ○ static, ◐ partial, ƒ dynamic
 ```
 
-Then open the page in both languages (see the `visual-check` skill). For anything interactive, run the `a11y-review` skill.
+Then open the page in every language (see the `visual-check` skill). For anything interactive, run the `a11y-review` skill.

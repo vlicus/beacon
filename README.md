@@ -2,7 +2,7 @@
 
 Tech jobs you can apply to from Spain and Latin America, remote everywhere and also hybrid and on-site in Spain, with filters that live in the URL.
 
-**Live:** [beacon-radar-ai.vercel.app](https://beacon-radar-ai.vercel.app), in English and Spanish.
+**Live:** [beacon-radar-ai.vercel.app](https://beacon-radar-ai.vercel.app), in Spanish, English and Catalan.
 
 Beacon lists tech jobs open to applicants in Spain and Latin America from two kinds of source: [Himalayas](https://himalayas.app), and the job boards of hundreds of companies on eight hiring systems (Ashby, Greenhouse, SmartRecruiters, Teamtailor, Workable, Recruitee, Lever and BambooHR). You filter by country, technology, work mode, province, seniority, posting date and minimum salary; outside Spain every job is remote. Every filter is part of the URL, so a search can be bookmarked, shared, or written by someone else.
 
@@ -10,7 +10,7 @@ That last part is what the **Use Beacon with your AI** page (`/ai`) is for. It g
 
 ## Tracking your applications
 
-The jobs you open move from the list to the tracking page (`/seguimiento`), where you say whether you applied. The ones you applied to go to `/aplicadas`, and the ones you put aside to `/archivadas`. In English these pages are `/tracking`, `/applied` and `/archived`: every page's URL is in the reader's language. All of it stays in your browser: there is no account, and Beacon never receives it. The [Privacy page](https://beacon-radar-ai.vercel.app/privacidad) (`/privacidad`) says what is kept and how to delete it.
+The jobs you open move from the list to the tracking page (`/seguimiento`), where you say whether you applied. The ones you applied to go to `/aplicadas`, and the ones you put aside to `/archivadas`. In English these pages are `/tracking`, `/applied` and `/archived`, and in Catalan `/seguiment`, `/aplicades` and `/arxivades`: every page's URL is in the reader's language. All of it stays in your browser: there is no account, and Beacon never receives it. The [Privacy page](https://beacon-radar-ai.vercel.app/privacidad) (`/privacidad`) says what is kept and how to delete it.
 
 A short tour explains all this on the home page. New readers are offered it once, and the footer's Tour link (`/?tour=1`) starts it again.
 
@@ -137,7 +137,7 @@ You need Node.js 26 (the version CI and Vercel use), pnpm, a Supabase project an
 
    To try a fix in minutes, `--quick=<source>` reads and saves only one source, and of Himalayas only Spain. It deletes no jobs and leaves no log. The workflow offers the same choice when it is started by hand.
 
-6. Start the app and open http://localhost:3000. URLs carry no language: the app shows your browser's language, or Spanish if it is neither, until you pick one in the header, which a cookie remembers:
+6. Start the app and open http://localhost:3000. URLs carry no language: the app is in Spanish until you pick another language in the header, which a cookie remembers:
 
    ```sh
    pnpm dev

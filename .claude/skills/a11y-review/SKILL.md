@@ -10,7 +10,7 @@ The rules this project already follows, as a checklist to run against a new or c
 ## Keyboard
 
 - Everything clickable is a real `<a>`, a `<button>` or a Base UI primitive from `src/components/ui`. No `onClick` on a `div` or `span`. A job title, for example, is the Sheet's trigger, which is a button (`job-sheet.tsx`).
-- Tab to the element: a focus ring must be visible in both themes. Write `outline-none` only together with `focus-visible:ring-3 focus-visible:ring-ring/50`, as in `locale-switcher.tsx` and the job title in `job-sheet.tsx`.
+- Tab to the element: a focus ring must be visible in both themes. Write `outline-none` only together with `focus-visible:ring-3 focus-visible:ring-ring/50`, as in `site-nav.tsx` and the job title in `job-sheet.tsx`.
 - Keep Base UI's built-in behaviour: the Sheet and Dialog trap focus, close with Escape and return focus to their trigger; the Select moves with the arrow keys; the level ToggleGroup is one tab stop, with the arrow keys between levels and Space to press one; in the technology Combobox, Enter picks an option and Backspace removes the last chip. Do not replace a primitive with a hand-made version to get a look.
 - A button that is disabled while it works keeps keyboard focus with `focusableWhenDisabled`, as "Cargar más" in `job-list.tsx` does. A plain `disabled` drops focus to `<body>`.
 - Anything loaded on scroll also has a button. The infinite list's sentinel holds "Cargar más" (`job-list.tsx`), so the keyboard can always reach the next page.
@@ -20,7 +20,7 @@ The rules this project already follows, as a checklist to run against a new or c
 
 ## Names and text
 
-- Every `aria-label`, `title` and `sr-only` text comes from `messages/en.json` and `messages/es.json` (`useTranslations` or `getTranslations`), with the key in both files. Examples: `Header.home` on the logo link, `Sources.label` on the source status list.
+- Every `aria-label`, `title` and `sr-only` text comes from the catalogs in `messages/` (`useTranslations` or `getTranslations`), with the key in all of them. Examples: `Header.home` on the logo link, `Sources.label` on the source status list.
 - Check that the name reaches the control. A `<Label htmlFor>` names an input or a Select trigger (`search-form.tsx`, `tech-filter.tsx`). A group has no input to point at: give it `aria-labelledby` on the visible label, as the level ToggleGroup in `search-form.tsx` does; Base UI's Switch (a `<span role="switch">`) needs the same. A Select trigger without a visible label gets an `aria-label`.
 - A note that explains a control joins its name through `aria-describedby`, as the salary note does on the salary Select (`search-form.tsx`).
 - An icon-only button inside a shadcn component may ship without a name: `ComboboxChip` takes `removeLabel` (`Jobs.removeTech`, "Quitar React").
@@ -53,12 +53,12 @@ The rules this project already follows, as a checklist to run against a new or c
 - State is never shown by colour alone:
   - The date of a fresh job is in the primary colour, and its text already says "hace 3 horas".
   - A failed source has a red dot and the word "falló".
-  - The current language is underlined and sets `aria-current`.
+  - The current language is written on the switcher and ticked in its list.
 
 ## Structure
 
-- Each page renders its own `<main>` (`src/app/[locale]/page.tsx`). There is no skip link yet; the header has four links and the theme button before the content.
-- `<html lang>` follows the locale (`src/app/[locale]/layout.tsx`). Do not hardcode a language anywhere else. A link to another language carries its own `lang` and `hrefLang` (`locale-switcher.tsx`).
+- Each page renders its own `<main>` (`src/app/[locale]/page.tsx`). There is no skip link yet; the header has two links, the language select and the theme button before the content.
+- `<html lang>` follows the locale (`src/app/[locale]/layout.tsx`). Do not hardcode a language anywhere else. A language's own name carries its `lang` (`locale-switcher.tsx`).
 - Targets are at least 24×24 px (WCAG 2.5.8), and icon-only controls aim for 44 px on touch. A small control widens its hit area with an `after:` pseudo-element instead of growing: the 28 px close buttons of the Sheet and the Dialog reach 46 px with `after:absolute after:-inset-2.5` (the inset counts from inside the 1 px border). They also come first in the popup's DOM, so the tab order matches their place at the top, and the popup focuses them on open.
 
 ## How to check

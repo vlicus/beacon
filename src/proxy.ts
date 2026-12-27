@@ -9,7 +9,7 @@ export default function proxy(request: NextRequest) {
 	const toCountry = countryRedirect(request)
 	if (toCountry) return toCountry
 
-	// Spanish unless the reader picked English with the switcher (its cookie): most readers speak Spanish, whatever
+	// Spanish unless the reader picked another language with the switcher (its cookie): most readers speak Spanish, whatever
 	// their browser asks for. Not localeDetection: false, which would ignore the cookie too.
 	const headers = new Headers(request.headers)
 	headers.delete('accept-language')
