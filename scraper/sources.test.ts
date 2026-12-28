@@ -141,9 +141,46 @@ test('fetchAllJobs waits Retry-After on a 429 and asks for the same page again',
 	)
 })
 
-test('fetchAllJobs fails on a server error', async () => {
-	const { fetch } = fakeFetch([new Response(null, { status: 500 })])
-	await assert.rejects(fetchAllJobs({ ...NO_LIMIT, fetch, sleep: async () => {}, key: 'k' }), /500/)
+test('fetchAllJobs asks for the same page again after a failed connection or a server error', async () => {
+	const failures = [
+		() => {
+			throw new TypeError('fetch failed')
+		},
+		() => new Response(null, { status: 502 })
+	]
+	const second = () => {
+		const fail = failures.shift()
+		if (fail) return fail()
+		return page(2)
+	}
+	const { fetch, requests } = fakeFetch([page(3), second])
+	const found = await fetchAllJobs({ ...NO_LIMIT, fetch, sleep: async () => {}, key: 'k' })
+
+	assert.equal(found.length, 5)
+	assert.deepEqual(
+		inSpain(requests).map(request => searchOf(request).page),
+		['1', '2', '2', '2', '3']
+	)
+})
+
+test('fetchAllJobs gives up on the third failed connection, and says why it failed', async () => {
+	const down = () => {
+		throw new TypeError('fetch failed', { cause: new Error('read ECONNRESET') })
+	}
+	const { fetch, requests } = fakeFetch([page(3), down])
+	await assert.rejects(fetchAllJobs({ ...NO_LIMIT, fetch, sleep: async () => {}, key: 'k' }), (error: unknown) => {
+		assert.ok(error instanceof PartialFetchError)
+		assert.equal(error.jobs.length, 3)
+		assert.match(error.message, /ES page 2: .*fetch failed.*ECONNRESET/)
+		return true
+	})
+	assert.equal(requests.length, 4)
+})
+
+test('fetchAllJobs does not ask again when the key is rejected', async () => {
+	const { fetch, requests } = fakeFetch([new Response(null, { status: 401 })])
+	await assert.rejects(fetchAllJobs({ ...NO_LIMIT, fetch, sleep: async () => {}, key: 'k' }), /401/)
+	assert.equal(requests.length, 1)
 })
 
 test('fetchAllJobs that fails partway hands over the pages it already read', async () => {

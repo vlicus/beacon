@@ -141,21 +141,35 @@ export async function fetchAllJobs(deps: Deps, searches = SEARCHES): Promise<unk
 	return jobs
 }
 
+/** One page's body. A 429, a server error or a failed connection is asked again, MAX_ATTEMPTS times in all. */
 async function getPage(search: Search, page: number, { fetch, sleep, key }: Deps): Promise<unknown> {
+	const name = `Himalayas ${search.country} page ${page}`
 	for (let attempt = 1; ; attempt++) {
-		const res = await fetch(`${search.url}&page=${page}`, {
-			headers: { Authorization: `Bearer ${key}` },
-			signal: AbortSignal.timeout(30_000)
-		})
-		if (res.status === 429 && attempt < MAX_ATTEMPTS) {
-			// Retry-After may also be an HTTP date; then wait a minute.
-			let seconds = Number(res.headers.get('retry-after'))
-			if (!Number.isFinite(seconds) || seconds <= 0) seconds = 60
-			await sleep(seconds * 1000)
-			continue
+		let failure: Error
+		let retry = true
+		let seconds = NaN
+		try {
+			const res = await fetch(`${search.url}&page=${page}`, {
+				headers: { Authorization: `Bearer ${key}` },
+				signal: AbortSignal.timeout(30_000)
+			})
+			if (res.ok) return await res.json()
+			failure = new Error(`${name} answered ${res.status}`)
+			// Any other status, like a rejected key, would answer the same again.
+			retry = res.status === 429 || res.status >= 500
+			seconds = Number(res.headers.get('retry-after'))
+		} catch (error) {
+			// fetch only says "fetch failed": the reason is in its cause.
+			const { cause } = error as Error
+			let reason = String(error)
+			if (cause) reason += ` (${String(cause)})`
+			failure = new Error(`${name}: ${reason}`, { cause: error })
 		}
-		if (!res.ok) throw new Error(`Himalayas ${search.country} page ${page} answered ${res.status}`)
-		return res.json()
+		if (!retry || attempt >= MAX_ATTEMPTS) throw failure
+		// Retry-After may be missing or an HTTP date; then wait a minute.
+		if (!Number.isFinite(seconds) || seconds <= 0) seconds = 60
+		console.warn(`${failure.message}; asking again in ${seconds} s`)
+		await sleep(seconds * 1000)
 	}
 }
 
