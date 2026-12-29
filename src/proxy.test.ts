@@ -5,10 +5,19 @@ import proxy from './proxy'
 
 test('a prefixed URL stores the language for a year and redirects to the bare URL, commas kept', () => {
 	// Next's server hands the proxy the query already re-encoded, as /es/ai?tech=react,typescript arrives.
-	const response = proxy(new NextRequest('http://x.test/es/ai?tech=react%2Ctypescript'))
+	const response = proxy(new NextRequest('http://x.test/en/ai?tech=react%2Ctypescript'))
 	assert.equal(response.status, 307)
 	assert.equal(response.headers.get('location'), 'http://x.test/ai?tech=react,typescript')
-	assert.match(response.headers.get('set-cookie') ?? '', /NEXT_LOCALE=es;.*Max-Age=31536000/i)
+	assert.match(response.headers.get('set-cookie') ?? '', /NEXT_LOCALE=en;.*Max-Age=31536000/i)
+})
+
+test('a reader who picked no language gets no cookie, and /es only stores Spanish over another language', () => {
+	const cookieOf = (url: string, headers: Record<string, string> = {}) => proxy(new NextRequest(url, { headers })).headers.get('set-cookie')
+	assert.equal(cookieOf('http://x.test/'), null)
+	assert.equal(cookieOf('http://x.test/', { 'accept-language': 'en-US,en;q=0.9' }), null)
+	assert.equal(cookieOf('http://x.test/privacy'), null)
+	assert.equal(cookieOf('http://x.test/es/ai'), null)
+	assert.match(cookieOf('http://x.test/es/ai', { cookie: 'NEXT_LOCALE=en' }) ?? '', /NEXT_LOCALE=es;/)
 })
 
 const MEXICO = { 'x-vercel-ip-country': 'MX' }

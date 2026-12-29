@@ -10,9 +10,10 @@ export default function proxy(request: NextRequest) {
 	if (toCountry) return toCountry
 
 	// Spanish unless the reader picked another language with the switcher (its cookie): most readers speak Spanish, whatever
-	// their browser asks for. Not localeDetection: false, which would ignore the cookie too.
+	// their browser asks for. Not localeDetection: false, which would ignore the cookie too. Set, not deleted: next-intl
+	// stores a language that differs from this header, and one nobody picked must not leave a cookie.
 	const headers = new Headers(request.headers)
-	headers.delete('accept-language')
+	headers.set('accept-language', routing.defaultLocale)
 	const response = intl(new NextRequest(request.url, { headers }))
 	// Its redirect from /es?… to /?… re-encodes the query: put the commas back, as toQueryString does (every "%2C" was a comma).
 	const location = response.headers.get('location')

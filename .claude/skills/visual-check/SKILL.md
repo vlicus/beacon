@@ -13,7 +13,7 @@ description: Use after changing anything visible (layout, spacing, colours, a co
 | --- | --- | --- |
 | Theme | light, dark | emulate `prefers-color-scheme`, or click the theme button (see below) |
 | Width | 1440, 820, 390, 320 px | the browser viewport |
-| Locale | es, en, ca | open `/es/…`, `/en/…` or `/ca/…`: the proxy stores the `NEXT_LOCALE` cookie and redirects to the bare URL |
+| Locale | es, en, ca | open `/es/…`, `/en/…` or `/ca/…`: the proxy stores the `NEXT_LOCALE` cookie (`/es/…` only over another language's) and redirects to the bare URL |
 
 Not every change needs all 24 cells. Cover what the change can affect:
 
